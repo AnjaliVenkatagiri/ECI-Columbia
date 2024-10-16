@@ -1,0 +1,238 @@
+import {
+    Controller,
+    Post,
+    Body,
+    UnauthorizedException,
+    UploadedFile,
+    UseInterceptors,
+    Res,
+    HttpStatus,
+    // Res,
+  } from '@nestjs/common';
+import {columbiaService} from '../../../../services/co-line/src/app/co-service'
+import * as fs from 'fs';
+import { ApiTags, ApiBody } from '@nestjs/swagger';
+import { CommonResponseModel } from '../../../../libs/shared-models/src/index';;
+import { MasterDto } from './dto/master-dto';
+import { InputDto } from './dto/input-dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Express, Response } from 'express';
+import * as multer from 'multer';
+import { FileFilterCallback, Multer } from 'multer';
+import path from 'path';
+import { createReadStream } from 'fs';
+
+
+@ApiTags('col')
+@Controller('col')
+export class AuthController {
+  constructor(private readonly gtnservice: columbiaService, ) {}
+
+  @Post('/getInputData')
+  async getInputData(): Promise<CommonResponseModel> {
+    try {
+      // console.log(req,'0000')
+      return this.gtnservice.getInputData();
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+
+@Post('/addInputData')
+  async addInputData(@Body() req: any): Promise<CommonResponseModel> {
+    try {
+      console.log(req, '0000');
+      return this.gtnservice.addInputData(req);
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  @Post('/getDropdownData')
+  async getDropdownData(): Promise<CommonResponseModel> {
+    try {
+      console.log('0000')
+      return this.gtnservice.getDropdownData();
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  // @Post('/getDropdownPortData')
+  // async getDropdownPortData(@Body() req:any): Promise<CommonResponseModel> {
+  //   try {
+  //     console.log(req, 'hello1')
+  //     // console.log(req,'0000')
+  //     return this.gtnservice.getDropdownPortData(req);
+  //   } catch (err) {
+  //     console.log(err, '----');
+  //   }
+  // }
+
+  @Post('/savePortAndCountryData')
+  async savePortAndCountryData(@Body() req:any): Promise<CommonResponseModel> {
+    try {
+      console.log(req, 'hello1')
+      // console.log(req,'0000')
+      return this.gtnservice.savePortAndCountryData(req);
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  @Post('/getDefaultData')
+  async getDefaultData(@Body() req:any): Promise<CommonResponseModel> {
+    try {
+      console.log(req, 'hello1')
+      // console.log(req,'0000')
+      return this.gtnservice.getDefaultData(req);
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  @Post('/getSelectedData')
+  async getSelectedData(@Body() req:any): Promise<CommonResponseModel> {
+    try {
+      console.log(req, 'hello1')
+      // console.log(req,'0000')
+      return this.gtnservice.getSelectedData(req);
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  // @Post('/columbiaGtn')
+  // async columbiaGtn(@Body() req:any): Promise<void> {
+  //   try {
+  //     console.log(req, 'hello1')
+  //     // console.log(req,'0000')
+  //     return this.gtnservice.columbiaGtn(req);
+  //   } catch (err) {
+  //     console.log(err, '----');
+  //   }
+  // }
+
+  @Post('/callGtn')
+  async callGtn(@Body() req:any): Promise<void> {
+    try {
+      console.log(req, 'hello1')
+      // console.log(req,'0000')
+      return this.gtnservice.callGtn(req);
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  @Post('/getDropdownPortData')
+  async getDropdownPortData(@Body() req:any): Promise<CommonResponseModel> {
+    try {
+      console.log(req, 'hello1')
+      // console.log(req,'0000')
+      return this.gtnservice.getDropdownPortData(req);
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+  @Post('/deleteRecord')
+  async deleteRecord(@Body() req: any): Promise<any> {
+    try {
+      console.log(req.id, 'jbkjbkj');
+      return this.gtnservice.deleteRecord(req);
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  @Post('/deleteRecord1')
+  async deleteRecord1(@Body() req: any): Promise<any> {
+    try {
+      console.log(req.id, 'jbkjbkj');
+      return this.gtnservice.deleteRecord1(req);
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  @Post('/')
+  async downloadFile(@Body() body, @Res() res: Response) {
+    const { fileName } = body;
+    const filePath = path.join(
+      __dirname,
+      '..',
+      '..',
+      '..',
+      'downloads',
+      fileName
+    ); // Adjust path as needed
+    console.log(filePath, 'filePath');
+
+    if (fs.existsSync(filePath)) {
+      // Set the headers for the file download
+      res.setHeader(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${fileName}"`
+      );
+
+      // Stream the file to the response
+      const fileStream = fs.createReadStream(filePath);
+
+      fileStream.on('error', (err) => {
+        console.error('File stream error:', err);
+        res.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Error reading file');
+      });
+
+      fileStream.pipe(res).on('finish', () => {
+        console.log('File successfully streamed');
+      });
+    } else {
+      res.status(HttpStatus.NOT_FOUND).send('File not found');
+    }
+  }
+
+
+  // @Post('/saveExcelValuesToInput')
+  // @UseInterceptors(FileInterceptor('file'))
+  // async saveExcelValuesToInput(
+  //   @UploadedFile() file: Express.Multer.File
+  // ): Promise<CommonResponseModel> {
+  //   try {
+  //     // Pass the file buffer to the service
+  //     return await this.gtnservice.saveExcelValuesToInput(file.buffer);
+  //   } catch (err) {
+  //     console.error('Error handling file upload:', err);
+  //     return new CommonResponseModel(
+  //       false,
+  //       0,
+  //       'Error handling file upload',
+  //       err
+  //     );
+  //   }
+  // }
+
+  @Post('/saveExcelValuesToInput')
+  @UseInterceptors(FileInterceptor('file'))
+  async saveExcelValuesToInput(
+    @UploadedFile() file: Multer.File
+  ): Promise<CommonResponseModel> {
+    try {
+      // Pass the file buffer to the service
+      return await this.gtnservice.saveExcelValuesToInput(file.buffer);
+    } catch (err) {
+      console.error('Error handling file upload:', err);
+      return new CommonResponseModel(
+        false,
+        0,
+        'Error handling file upload',
+        err
+      );
+    }
+  }
+
+
+}

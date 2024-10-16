@@ -1,0 +1,26 @@
+{
+  "name": "co-line",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "services/co-line/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "co-line:build",
+        "runBuildTargetDependencies": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "co-line:build:development"
+        },
+        "production": {
+          "buildTarget": "co-line:build:production"
+        }
+      }
+    }
+  }
+}

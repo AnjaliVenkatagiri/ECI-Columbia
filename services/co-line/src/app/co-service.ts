@@ -1,0 +1,710 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, DataSource, Like } from 'typeorm';
+import { unlink } from 'fs';
+import {
+  ColumbiaInputEntity,
+  DropdownColumbiaEntity,
+} from './entity/input-entity';
+import { promises as fsPromises } from 'fs';
+import * as fs from 'fs';
+import axios from 'axios';
+import pdfParse from 'pdf-parse';
+import puppeteer from 'puppeteer';
+import * as XLSX from 'XLSX';
+
+import {
+  ApproveInputIdReq,
+  CommonResponseModel,
+  StatusEnum,
+} from '../../../../libs/shared-models/src';
+import path from 'path';
+import { InputDto } from './dto/input-dto';
+
+@Injectable()
+export class columbiaService {
+  constructor(
+    @InjectRepository(ColumbiaInputEntity)
+    private inputRepo: Repository<ColumbiaInputEntity>,
+    @InjectRepository(DropdownColumbiaEntity)
+    private dropRepo: Repository<DropdownColumbiaEntity>
+  ) {}
+
+  async getSelectedData(req: any): Promise<CommonResponseModel> {
+    try {
+      // console.log('999999');
+      // const data = await this.masterRepo.find()
+      let query = `SELECT * FROM columbia_input_entity WHERE id IN (${req.ids.join(
+        ','
+      )})`;
+      const save = await this.inputRepo.query(query);
+      if (save.length) {
+        return new CommonResponseModel(true, 1, 'Data retireved', save);
+      } else {
+        return new CommonResponseModel(false, 0, 'No Data');
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async getInputData(): Promise<CommonResponseModel> {
+    try {
+      console.log('999999');
+      // const data = await this.masterRepo.find()
+      let query = `SELECT * FROM columbia_input_entity WHERE is_active = 1`;
+      const save = await this.inputRepo.query(query);
+      if (save.length) {
+        return new CommonResponseModel(true, 1, 'Data retireved', save);
+      } else {
+        return new CommonResponseModel(false, 0, 'No Data');
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async savePortAndCountryData(req: any): Promise<CommonResponseModel> {
+    try {
+      console.log(
+        '999999sssssssss',
+        req.req[0],
+        req.req1[0],
+        req.req.length,
+        req.req1.length,
+        req.req
+      );
+      for (let i = 0; i < req.req.length; i++) {
+        console.log(
+          req.req[i],
+          ' ',
+          req.req[i].port,
+          ' ',
+          req.req[i].country,
+          ' ',
+          i,
+          'hello'
+        );
+        const sql = `UPDATE columbia_input_entity
+    SET frezze='FREZZE', country = '${req.req[i].country}', loading_port = '${req.req[i].port}', discharge_port = '${req.req1[i].port}', country_discharge = '${req.req1[i].country}'
+    WHERE id='${req.req[i].id}'`;
+
+        const save = await this.dropRepo.query(sql);
+      }
+
+      //     for(let i = 0; i<req.req.length; i++){
+      // console.log(req.req[i].port)
+      //     }
+
+      return new CommonResponseModel(true, 1, 'Data saved');
+    } catch (err) {
+      return new CommonResponseModel(false, 0, 'No Data');
+    }
+  }
+
+  async getDropdownPortData(req: any): Promise<CommonResponseModel> {
+    try {
+      console.log('999999', req);
+
+      // const save = await this.dropRepo.find({ country: req.country })
+      // console.log(save, 'save')
+
+      const sql = `SELECT * FROM dropdown_columbia WHERE country='${req.country}'`;
+      // const sql = `SELECT id AS id, port AS port, DISTINCT(country) AS country FROM dropdown_columbia HAVING COUNT(DISTINCT country) > 1`;
+      const save = await this.dropRepo.query(sql);
+      console.log(save, 'save');
+
+      if (save.length) {
+        return new CommonResponseModel(true, 1, 'Data retireved', save);
+      } else {
+        return new CommonResponseModel(false, 0, 'No Data');
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async getDefaultData(req: any): Promise<CommonResponseModel> {
+    try {
+      console.log('999999', req);
+
+      // const save = await this.dropRepo.find({ country: req.country })
+      // console.log(save, 'save')
+
+      const sql = `SELECT * FROM columbia_input_entity WHERE country_discharge='${req.country}' AND is_active=1`;
+      // const sql = `SELECT id AS id, port AS port, DISTINCT(country) AS country FROM dropdown_columbia HAVING COUNT(DISTINCT country) > 1`;
+      const save = await this.inputRepo.query(sql);
+      console.log(save, 'save');
+
+      if (save.length) {
+        return new CommonResponseModel(true, 1, 'Data retireved', save);
+      } else {
+        return new CommonResponseModel(false, 0, 'No Data');
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async getDropdownData(): Promise<CommonResponseModel> {
+    try {
+      console.log('999999');
+      // const data = await this.masterRepo.find()
+      // let query = `SELECT * FROM columbia_input_entity WHERE is_active = 1`;
+
+      const distinctCountries = await this.dropRepo
+        .createQueryBuilder('drop')
+        .select('DISTINCT drop.country')
+        .getRawMany();
+
+      if (distinctCountries.length) {
+        return new CommonResponseModel(
+          true,
+          1,
+          'Data retireved',
+          distinctCountries
+        );
+      } else {
+        return new CommonResponseModel(false, 0, 'No Data');
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async deleteRecord1(req: any): Promise<CommonResponseModel> {
+    console.log(req.id, req, 'idddd');
+    try {
+      const update = await this.inputRepo.update(
+        { id: req.id },
+        { isActive: false }
+      );
+
+      return new CommonResponseModel(true, 1, 'Record deleted successfully');
+    } catch (error) {
+      return new CommonResponseModel(false, 0, 'Something went wrong while');
+    }
+  }
+  // async deleteRecord1(req: any): Promise<CommonResponseModel> {
+  //   console.log(req.id, req, 'idddd');
+  //   try {
+  //     const update = await this.inputRepo.update(
+  //       { id: req.id },
+  //       { isActive: false }
+  //     );
+
+  //     return new CommonResponseModel(true, 1, 'Record deleted successfully');
+  //   } catch (error) {
+  //     return new CommonResponseModel(false, 0, 'Something went wrong while');
+  //   }
+  // }
+
+  async deleteRecord(req: any): Promise<CommonResponseModel> {
+    console.log(req.id, req, 'idddd');
+    const update = await this.inputRepo.update(
+      { id: req.id },
+      { isActive: false }
+    );
+    const sql = `SELECT * FROM columbia_input_entity WHERE id=${req.id}`;
+    const data = await this.inputRepo.query(sql);
+    console.log(data, 'updatekjkb');
+    data[0].ci;
+
+    const folderPath = path.join(__dirname, '../../../INV & PL/');
+    const filePath = path.join(folderPath, `${data[0].po}INV.pdf`);
+    const filePath1 = path.join(folderPath, `${data[0].po}PL.pdf`);
+    try {
+      fs.unlinkSync(filePath);
+      fs.unlinkSync(filePath1);
+      console.log(`File ${filePath} deleted successfully.`);
+    } catch (err) {
+      console.error(`Error deleting file ${filePath}:`, err);
+    }
+
+    if (update.affected)
+      return new CommonResponseModel(true, 1, 'Record deleted successfully');
+    return new CommonResponseModel(false, 0, 'Something went wrong while');
+  }
+
+  async deleteSelectedCheckData(req: any): Promise<CommonResponseModel> {
+    console.log(req, 'idddd');
+    try {
+      // const sql = `SELECT * FROM input_entity WHERE id IN (${req})`;
+      const sql = `UPDATE input_entity SET columbia_input_entity = '0' WHERE id IN (${req})`;
+      const data = await this.inputRepo.query(sql);
+      return new CommonResponseModel(
+        true,
+        1,
+        'Record deleted successfully',
+        data
+      );
+    } catch (error) {
+      return new CommonResponseModel(false, 0, 'Something went wrong while');
+    }
+  }
+
+  // async addInputData(req: InputDto): Promise<CommonResponseModel> {
+  //   try {
+  //     console.log(req, '999999');
+  //     const entity = new ColumbiaInputEntity();
+  //     entity.ciNumber = req.ciNumber;
+  //     entity.ansNumber = req.ansNumber;
+  //     entity.bookingNumber = req.bookingNumber;
+  //     entity.loadingPort = req.loadingPort;
+  //     entity.dischargePort = req.dischargePort;
+  //     entity.vesselName = req.vesselName;
+  //     entity.typeOfShipment = req.typeOfShipment;
+  //     entity.idr = req.idr;
+  //     entity.status = req.status;
+  //     const data = await this.inputRepo.save(entity);
+  //     if (data) {
+  //       return new CommonResponseModel(true, 1, 'Created Successfully', data);
+  //     } else {
+  //       return new CommonResponseModel(false, 0, 'No Data');
+  //     }
+  //   } catch (err) {
+  //     throw err;
+  //   }
+  // }
+  async addInputData(req: InputDto): Promise<CommonResponseModel> {
+    try {
+      console.log(req, '999999');
+      const entity = new ColumbiaInputEntity();
+      entity.ciNumber = req.ciNumber;
+      entity.ansNumber = req.ansNumber;
+      entity.bookingNumber = req.bookingNumber;
+      entity.vesselName = req.vesselName;
+      entity.typeOfShipment = req.typeOfShipment;
+      entity.idr = req.idr;
+      entity.status = req.status;
+      const data = await this.inputRepo.save(entity);
+      if (data) {
+        return new CommonResponseModel(true, 1, 'Created Successfully', data);
+      } else {
+        return new CommonResponseModel(false, 0, 'No Data');
+      }
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async saveExcelValuesToInput(
+    fileBuffer: Buffer
+  ): Promise<CommonResponseModel> {
+    try {
+      // Convert buffer to string if necessary and then to workbook
+      const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
+
+      // Assuming the first sheet is the one you want
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+
+      // Convert the worksheet to JSON
+      const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+      const saveData: ColumbiaInputEntity[] = [];
+      for (const rec of jsonData) {
+        const entity = new ColumbiaInputEntity();
+        entity.ciNumber = rec['CI Number'];
+        entity.ansNumber = rec['ASN Number'];
+        entity.bookingNumber = rec['Booking Number'];
+        entity.loadingPort = rec['Loading Port (City Code)'];
+        entity.dischargePort = rec['Discharge Port (City Name)'];
+        entity.vesselName = rec['Vessel Name'];
+        entity.typeOfShipment = rec['Type of Shipment'];
+        entity.idr = rec['IDR'];
+        saveData.push(entity);
+      }
+
+      const data = await this.inputRepo.save(saveData);
+      console.log(data, '000066666666666666');
+
+      if (data) {
+        return new CommonResponseModel(true, 1, 'Uploaded successfully', data);
+      } else {
+        return new CommonResponseModel(false, 0, 'Failed to create', []);
+      }
+    } catch (err) {
+      console.error('Error reading or processing the file:', err);
+      return new CommonResponseModel(
+        false,
+        0,
+        'Error reading or processing the file',
+        err
+      );
+    }
+  }
+
+  // Function to process PDF files
+  async downloadPdf(
+    pdfUrl: string,
+    fileName: string,
+    cookies: any[]
+  ): Promise<void> {
+    try {
+      // Define output directories and paths
+      const downloadDir = path.join(__dirname, '../../../downloads');
+      // const moveDir = path.join(__dirname, '../../../modified_pdf');
+      // const downloadDir = 'D:\\DIGITAL SIGN(INV&PL)';
+
+      // Ensure the download and move directories exist
+      if (!fs.existsSync(downloadDir)) {
+        fs.mkdirSync(downloadDir, { recursive: true });
+      }
+      // if (!fs.existsSync(moveDir)) {
+      //   fs.mkdirSync(moveDir, { recursive: true });
+      // }
+
+      const downloadPath = path.join(downloadDir, fileName);
+      // const movePath = path.join(moveDir, fileName);
+
+      // Prepare headers for the request
+      const headers = {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
+        Accept: 'application/pdf',
+        Referer: 'https://network.infornexus.com/',
+        Cookie: cookies
+          .map((cookie) => `${cookie.name}=${cookie.value}`)
+          .join('; '),
+      };
+
+      // Download the PDF
+      const response = await axios.get(pdfUrl, {
+        headers,
+        responseType: 'arraybuffer',
+      });
+      if (response.status === 200) {
+        fs.writeFileSync(downloadPath, Buffer.from(response.data));
+        console.log('PDF downloaded and saved as:', downloadPath);
+
+        // Move the PDF to the modified_pdf folder
+        // fs.renameSync(downloadPath, movePath);
+        // console.log('PDF moved to:', movePath);
+
+        // Extract text from the PDF in the modified_pdf folder
+        const data = await pdfParse(fs.readFileSync(downloadPath));
+        // console.log('Extracted Text:', data.text);
+
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+      } else {
+        console.error('Failed to download PDF:', response.status);
+      }
+    } catch (error) {
+      console.error('Error while downloading or processing PDF:', error);
+    }
+  }
+
+  // gtn function
+  async columbiaGtn(boNo: any, ciNo:any) {
+    // console.log(req, 'reeq', req.boNo[0]);
+    // for (let i = 0; i < req.boNo.length; i++) {
+      // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
+      const browser = await puppeteer.launch({ headless: false });
+      // const browser = await puppeteer.launch({
+      //   headless: true, // Run in headless mode
+      //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
+      // });
+      const page = await browser.newPage();
+      await page.setViewport({ width: 1000, height: 600 });
+      let pdfUrlPL = null;
+      let pdfUrlINV = null;
+      try {
+        await page.goto('https://network.infornexus.com/login');
+
+        // Log in
+        await page.type('input[name="userid"]', 'balaji.pandu@shahi');
+        await page.type('input[name="uPassword"]', 'SEPL@1234');
+        await page.click('input#loginButton');
+        console.log('Login button clicked');
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        await page.click('#submitbutton');
+
+        //PL downloadin*********************************************************************
+        // // Navigate to applications and invoice options for Packing List
+        await page.waitForSelector('#navmenu__applications', { visible: true });
+        await page.click('#navmenu__applications');
+
+        await page.waitForSelector('#navmenu__inprogresspackinglists', {
+          visible: true,
+        });
+        await page.click('#navmenu__inprogresspackinglists');
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+
+        // Enter the booking number and apply filter for Packing List
+        const inputSelector1 =
+          '#fixed-outer-filter-content > div > div > div.expanded-builder-panel-wrapper > div > div:nth-child(2) > span > span.has1values > span > input';
+        await page.waitForSelector(inputSelector1, { visible: true });
+        // await page.type(inputSelector1, 'MAA2091799'); //take booking number
+        await page.type(inputSelector1, boNo);
+        await page.click(
+          '#fixed-outer-filter-content > div > div > div.expanded-builder-panel-wrapper > span > button.btn.btn-primary'
+        );
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        await page.setRequestInterception(true);
+
+        page.on('request', (request) => {
+          const url = request.url();
+          if (url.includes('PackingManifestPDF.jsp')) {
+            pdfUrlPL = url;
+            console.log('Captured Packing List PDF URL:', pdfUrlPL);
+          }
+          if (url.includes('CommercialInvoicePDF.jsp')) {
+            pdfUrlINV = url;
+            console.log('Captured Invoice PDF URL:', pdfUrlINV);
+          }
+          request.continue();
+        });
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        try {
+          // Wait for the table element to be present
+          const tableSelector =
+            '#active > div > span > div > div > div.flexresults.hoverFocuses.singleFocus > table';
+          await page.waitForSelector(tableSelector, { visible: true });
+
+          // Check if the table contains "No Results"**********
+          const noResultsSelector = 'table tbody tr.noresults';
+          const noResults = await page.$(noResultsSelector);
+
+          if (noResults) {
+            console.log('No Results found for 1111', '3424014633');
+            return; // Exit the current iteration and proceed with the next ciNo
+          }
+          // Extract data from the table
+          const rows = await page.evaluate(() => {
+            const tableRows = Array.from(
+              document.querySelectorAll('table tbody tr')
+            );
+            return tableRows.map((row) => {
+              const issueDate = (
+                row.querySelector('td:nth-child(4) span') as HTMLElement
+              )?.innerText.trim();
+              return { issueDate };
+            });
+          });
+
+          const row = rows.find(({ issueDate }) => issueDate);
+
+          if (row && row.issueDate) {
+            console.log('Invoice Issue Date:', row.issueDate);
+            console.log('--------------------');
+          }
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          // Wait for and double-click the invoice number
+          const invoiceNumberSelector = `#active > div > span > div > div > div.flexresults.hoverFocuses.singleFocus > table > tbody > tr > td.preserveLineBreaks.first-cell-content > span > span > span > a:nth-child(2)`;
+          await page.waitForSelector(invoiceNumberSelector, { visible: true });
+          await page.click(invoiceNumberSelector, { clickCount: 2 });
+          console.log('Invoice number clicked.');
+
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+
+          // Wait for and hover over the specified element
+          // Wait for all matching div elements with inline style, or other identifiers
+          const hoverElements1 = await page.$$('div[style*="cursor: pointer"]');
+
+          // Check if there are at least two matches
+          if (hoverElements1.length >= 2) {
+            // Hover over the second element (index 1)
+            await hoverElements1[1].hover();
+          }
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+
+          // PL PDF
+          const viewPdfOptionSelector1 = "a[href*='javascript:loadPDF();']"; //need to check this selector while testing
+          const viewPdfOption = await page.$(viewPdfOptionSelector1);
+          if (viewPdfOption) {
+            await viewPdfOption.click();
+            console.log('View PDF option clicked.');
+          }
+          // Wait longer after the click to ensure the request is captured
+          await new Promise((resolve) => setTimeout(resolve, 8000));
+          if (pdfUrlPL) {
+            console.log('PDF URL captured:', pdfUrlPL);
+
+            // Get cookies for the request
+            const cookies = await page.cookies();
+            // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
+            const fileName1 = `${ciNo}PL.pdf`;
+            await this.downloadPdf(pdfUrlPL, fileName1, cookies);
+            // await this.handlePDFDownload(req);
+            await new Promise((resolve) => setTimeout(resolve, 8000));
+
+            // Close the modal
+            const closeButtonSelector1 = '#rsModalCloseButton0';
+            await page.waitForSelector(closeButtonSelector1, {
+              visible: true,
+            });
+            const closeButton = await page.$(closeButtonSelector1);
+            if (closeButton) {
+              await closeButton.click();
+              console.log('Close button clicked.');
+            }
+          }
+        } catch (error) {
+          console.error('Error occurred during PDF handling:', error);
+          return;
+        }
+        // ******************************INVOICE CREATION******************************************
+        await page.waitForSelector('#navmenu__create', { visible: true });
+        const navMenu = await page.$('#navmenu__create');
+        if (navMenu) {
+          await navMenu.click();
+        }
+        await page.waitForSelector('#navmenu__invoicebymanifest', {
+          visible: true,
+        });
+        await page.click('#navmenu__invoicebymanifest');
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        const invoice_input = '#MISinvoiceNumber';
+        await page.waitForSelector(invoice_input, { visible: true });
+        // await page.type(invoice_input, '3424014633'); //ci_number from front end
+        await page.type(invoice_input, ciNo);
+        // filter
+        await page.click(
+          '#MIS > table > tbody > tr:nth-child(2) > td > table.listfilter > tbody > tr:nth-child(3) > td > table > tbody > tr > td:nth-child(1) > table > tbody > tr > td > a > span'
+        );
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        // select all
+        await page.click(
+          '#MIS > table > tbody > tr:nth-child(3) > td > table:nth-child(2) > tbody > tr > td > table > tbody > tr > td:nth-child(1) > div > table > tbody > tr > td > a'
+        );
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        // Add
+        await page.click(
+          '#MIS > table > tbody > tr:nth-child(3) > td > table:nth-child(3) > tbody > tr > td > input'
+        );
+        console.log('click on add');
+        // select all-2
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await page.click(
+          '#MISSelections > table:nth-child(2) > tbody > tr:nth-child(1) > td > table > tbody > tr > td:nth-child(1) > div > table > tbody > tr > td > a'
+        );
+        console.log('click on select all');
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        // Create
+        await page.click(
+          '#MISSelections > table:nth-child(2) > tbody > tr:nth-child(2) > td:nth-child(2) > input'
+        );
+        console.log('click on create');
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        // 	***Invoice - Identification***
+        // Wait for and get the selected month, day, and year from the dropdowns
+        // Wait for and get the selected month, day, and year from the dropdowns
+        const selectedMonth = await page.$eval(
+          '#CommercialInvoice_shipDate_month option:checked',
+          (el: any) => el.textContent
+        );
+        const selectedDay = await page.$eval(
+          '#CommercialInvoice_shipDate_day option:checked',
+          (el: any) => el.textContent
+        );
+        const selectedYear = await page.$eval(
+          '#CommercialInvoice_shipDate_year option:checked',
+          (el: any) => el.textContent
+        );
+
+        console.log(
+          `Selected date: ${selectedMonth}/${selectedDay}/${selectedYear}`
+        );
+
+        // Step 2: Create a JavaScript Date object with the selected values
+        const currentDate = new Date(
+          `${selectedYear}-${selectedMonth.padStart(
+            2,
+            '0'
+          )}-${selectedDay.padStart(2, '0')}`
+        );
+
+        // Step 3: Increment the date by 1 day
+        currentDate.setDate(currentDate.getDate() + 1);
+
+        const newMonth = currentDate.getMonth() + 1; // Months are 0-based in JavaScript
+        const newDay = currentDate.getDate();
+        const newYear = currentDate.getFullYear();
+
+        // Step 4: Set the new date values in the expected shipment date fields
+        await page.select(
+          '#CommercialInvoice_expectedShipmentDate_month',
+          newMonth.toString()
+        );
+        await page.select(
+          '#CommercialInvoice_expectedShipmentDate_day',
+          newDay.toString().padStart(2, '0')
+        );
+        await page.select(
+          '#CommercialInvoice_expectedShipmentDate_year',
+          newYear.toString()
+        );
+
+        // Dispatch 'change' event after setting new date values
+        await page.evaluate(() => {
+          const monthElement = document.querySelector(
+            '#CommercialInvoice_expectedShipmentDate_month'
+          );
+          const dayElement = document.querySelector(
+            '#CommercialInvoice_expectedShipmentDate_day'
+          );
+          const yearElement = document.querySelector(
+            '#CommercialInvoice_expectedShipmentDate_year'
+          );
+
+          if (monthElement) monthElement.dispatchEvent(new Event('change'));
+          if (dayElement) dayElement.dispatchEvent(new Event('change'));
+          if (yearElement) yearElement.dispatchEvent(new Event('change'));
+        });
+
+        console.log(
+          `Updated expected shipment date: ${newMonth}/${newDay}/${newYear}`
+        );
+        // Additional terms
+        // Wait for the anchor link to be available on the page
+        await page.waitForSelector(
+          'a[href="javascript:jumpToStep(\'AdditionalTerms\')"]'
+        );
+        // Select the anchor link by its href attribute
+        const additionalTermsLink = await page.$(
+          'a[href="javascript:jumpToStep(\'AdditionalTerms\')"]'
+        );
+        if (additionalTermsLink) {
+          // Click on the link
+          await additionalTermsLink.click();
+        }
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        // Select all checkboxes
+        const checkboxSelectors = [
+          'input[name="CommercialInvoice_phrase__1_ackOfTerm_checkbox"]',
+          'input[name="CommercialInvoice_phrase__2_ackOfTerm_checkbox"]',
+          'input[name="CommercialInvoice_phrase__3_ackOfTerm_checkbox"]',
+        ];
+
+        for (const selector of checkboxSelectors) {
+          // Check if the checkbox is already selected
+          const isChecked = await page.$eval(
+            selector,
+            (checkbox: HTMLInputElement) => checkbox.checked
+          );
+
+          // If not checked, click the checkbox to select it
+          if (!isChecked) {
+            await page.click(selector);
+            console.log(`Selected checkbox: ${selector}`);
+          }
+        }
+      } catch (error) {
+        console.error('Error clicking invoice number:', error);
+        return;
+      }
+    // }
+  }
+
+  async callGtn(req:any): Promise<any> {
+    try {
+      for(let i = 0; i< req.boNo.length; i++){
+        await this.columbiaGtn(req.boNo[i], req.ciNo[i]);
+      }
+    } catch (error) {
+      console.error(error, '----error');
+      throw error;
+    }
+  }
+}
