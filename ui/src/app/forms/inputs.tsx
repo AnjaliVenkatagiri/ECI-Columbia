@@ -28,7 +28,7 @@ import {
   InputReq,
   StatusEnum,
   // } from '../../../../../columbia/libs/shared-models/src';
-} from '../../../../../denim/libs/shared-models/src';
+} from '../../../../../columbia-1-1/libs/shared-models/src';
 import { DataSave } from './input-entity';
 const axios = require('axios');
 import CircularProgress from '@mui/material/CircularProgress';
@@ -2141,16 +2141,29 @@ const InputData: React.FC = () => {
   };
 
   const handleRunBot = async () => {
-    console.log(mainData, 'mainDta')
+    console.log(mainData, 'mainDta');
     console.log(selectedRows, 'selectedRows');
     // console.log(boNo, 'bono');
     // console.log(coNo, 'cino');
-    const resp = await axios.post(`http://localhost:4015/api/col/getSelectedData`, { ids: selectedRows });
+    const resp = await axios.post(
+      `http://localhost:4015/api/col/getSelectedData`,
+      { ids: selectedRows }
+    );
     console.log(resp.data.data, 'resp');
-    let boArr = resp.data.data.map((item:any) => item.booking_number);
-    let ciArr = resp.data.data.map((item:any) => item.ci_number);
+    let boArr = resp.data.data.map((item: any) => item.booking_number);
+    let ciArr = resp.data.data.map((item: any) => item.ci_number);
+    let ansNo = resp.data.data.map((item: any) => item.ans_number);
+    let loadPort = resp.data.data.map((item: any) => item.loading_port);
+    let loadPortCountry = resp.data.data.map((item: any) => item.country);
+    let dischargePort = resp.data.data.map((item: any) => item.discharge_port);
+    let dischargePortCountry = resp.data.data.map(
+      (item: any) => item.country_discharge
+    );
+    let vesselName = resp.data.data.map((item: any) => item.vessel_name);
+    let typeShip = resp.data.data.map((item: any) => item.type_of_shipment);
+    let idr = resp.data.data.map((item: any) => item.idr);
 
-    console.log(boArr, ciArr)
+    console.log(boArr, ciArr);
 
     setLoading(true);
     await axios
@@ -2158,7 +2171,15 @@ const InputData: React.FC = () => {
       .post(`http://localhost:4015/api/col/callGtn`, {
         ids: selectedRows,
         ciNo: ciArr,
-        boNo: boArr
+        boNo: boArr,
+        ansNo: ansNo,
+        loadPort: loadPort,
+        loadPortCountry: loadPortCountry,
+        dischargePort: dischargePort,
+        dischargePortCountry: dischargePortCountry,
+        vesselName: vesselName,
+        typeShip: typeShip,
+        idr: idr,
       })
       .then((response: { data: any }) => {
         // Handle success
