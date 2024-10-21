@@ -114,6 +114,15 @@ export class AuthController {
   //   }
   // }
 
+  @Post('/uploadFileBot')
+  async uploadFileBot(): Promise<any> {
+    try {
+      return this.gtnservice.uploadFileBot();
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
   @Post('/callGtn')
   async callGtn(@Body() req:any): Promise<void> {
     try {

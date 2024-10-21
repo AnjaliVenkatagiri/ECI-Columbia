@@ -396,315 +396,467 @@ export class columbiaService {
   }
 
   // gtn function
-  async columbiaGtn(boNo: any, ciNo:any) {
+  async columbiaGtn(
+    boNo: any,
+    ciNo: any,
+    ansNo: any,
+    loadPort: any,
+    loadPortCountry: any,
+    dischargePort: any,
+    dischargePortCountry: any,
+    vesselName: any,
+    typeShip: any,
+    idr: any
+  ) {
     // console.log(req, 'reeq', req.boNo[0]);
     // for (let i = 0; i < req.boNo.length; i++) {
-      // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
-      const browser = await puppeteer.launch({ headless: false });
-      // const browser = await puppeteer.launch({
-      //   headless: true, // Run in headless mode
-      //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
-      // });
-      const page = await browser.newPage();
-      await page.setViewport({ width: 1000, height: 600 });
-      let pdfUrlPL = null;
-      let pdfUrlINV = null;
+    // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
+    const browser = await puppeteer.launch({ headless: false });
+    // const browser = await puppeteer.launch({
+    //   headless: true, // Run in headless mode
+    //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
+    // });
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1000, height: 600 });
+    let pdfUrlPL = null;
+    let pdfUrlINV = null;
+    try {
+      await page.goto('https://network.infornexus.com/login');
+
+      // Log in
+      await page.type('input[name="userid"]', 'balaji.pandu@shahi');
+      await page.type('input[name="uPassword"]', 'SEPL@1234');
+      await page.click('input#loginButton');
+      console.log('Login button clicked');
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await page.click('#submitbutton');
+
+      //PL downloadin*********************************************************************
+      // // Navigate to applications and invoice options for Packing List
+      await page.waitForSelector('#navmenu__applications', { visible: true });
+      await page.click('#navmenu__applications');
+
+      await page.waitForSelector('#navmenu__inprogresspackinglists', {
+        visible: true,
+      });
+      await page.click('#navmenu__inprogresspackinglists');
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+
+      // Enter the booking number and apply filter for Packing List
+      const inputSelector1 =
+        '#fixed-outer-filter-content > div > div > div.expanded-builder-panel-wrapper > div > div:nth-child(2) > span > span.has1values > span > input';
+      await page.waitForSelector(inputSelector1, { visible: true });
+      // await page.type(inputSelector1, 'MAA2091799'); //take booking number
+      await page.type(inputSelector1, boNo);
+      await page.click(
+        '#fixed-outer-filter-content > div > div > div.expanded-builder-panel-wrapper > span > button.btn.btn-primary'
+      );
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await page.setRequestInterception(true);
+
+      page.on('request', (request) => {
+        const url = request.url();
+        if (url.includes('PackingManifestPDF.jsp')) {
+          pdfUrlPL = url;
+          console.log('Captured Packing List PDF URL:', pdfUrlPL);
+        }
+        if (url.includes('CommercialInvoicePDF.jsp')) {
+          pdfUrlINV = url;
+          console.log('Captured Invoice PDF URL:', pdfUrlINV);
+        }
+        request.continue();
+      });
+      await new Promise((resolve) => setTimeout(resolve, 5000));
       try {
-        await page.goto('https://network.infornexus.com/login');
+        // Wait for the table element to be present
+        const tableSelector =
+          '#active > div > span > div > div > div.flexresults.hoverFocuses.singleFocus > table';
+        await page.waitForSelector(tableSelector, { visible: true });
 
-        // Log in
-        await page.type('input[name="userid"]', 'balaji.pandu@shahi');
-        await page.type('input[name="uPassword"]', 'SEPL@1234');
-        await page.click('input#loginButton');
-        console.log('Login button clicked');
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        await page.click('#submitbutton');
+        // Check if the table contains "No Results"**********
+        const noResultsSelector = 'table tbody tr.noresults';
+        const noResults = await page.$(noResultsSelector);
 
-        //PL downloadin*********************************************************************
-        // // Navigate to applications and invoice options for Packing List
-        await page.waitForSelector('#navmenu__applications', { visible: true });
-        await page.click('#navmenu__applications');
-
-        await page.waitForSelector('#navmenu__inprogresspackinglists', {
-          visible: true,
-        });
-        await page.click('#navmenu__inprogresspackinglists');
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-
-        // Enter the booking number and apply filter for Packing List
-        const inputSelector1 =
-          '#fixed-outer-filter-content > div > div > div.expanded-builder-panel-wrapper > div > div:nth-child(2) > span > span.has1values > span > input';
-        await page.waitForSelector(inputSelector1, { visible: true });
-        // await page.type(inputSelector1, 'MAA2091799'); //take booking number
-        await page.type(inputSelector1, boNo);
-        await page.click(
-          '#fixed-outer-filter-content > div > div > div.expanded-builder-panel-wrapper > span > button.btn.btn-primary'
-        );
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        await page.setRequestInterception(true);
-
-        page.on('request', (request) => {
-          const url = request.url();
-          if (url.includes('PackingManifestPDF.jsp')) {
-            pdfUrlPL = url;
-            console.log('Captured Packing List PDF URL:', pdfUrlPL);
-          }
-          if (url.includes('CommercialInvoicePDF.jsp')) {
-            pdfUrlINV = url;
-            console.log('Captured Invoice PDF URL:', pdfUrlINV);
-          }
-          request.continue();
-        });
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        try {
-          // Wait for the table element to be present
-          const tableSelector =
-            '#active > div > span > div > div > div.flexresults.hoverFocuses.singleFocus > table';
-          await page.waitForSelector(tableSelector, { visible: true });
-
-          // Check if the table contains "No Results"**********
-          const noResultsSelector = 'table tbody tr.noresults';
-          const noResults = await page.$(noResultsSelector);
-
-          if (noResults) {
-            console.log('No Results found for 1111', '3424014633');
-            return; // Exit the current iteration and proceed with the next ciNo
-          }
-          // Extract data from the table
-          const rows = await page.evaluate(() => {
-            const tableRows = Array.from(
-              document.querySelectorAll('table tbody tr')
-            );
-            return tableRows.map((row) => {
-              const issueDate = (
-                row.querySelector('td:nth-child(4) span') as HTMLElement
-              )?.innerText.trim();
-              return { issueDate };
-            });
+        if (noResults) {
+          console.log('No Results found for 1111', '3424014633');
+          return; // Exit the current iteration and proceed with the next ciNo
+        }
+        // Extract data from the table
+        const rows = await page.evaluate(() => {
+          const tableRows = Array.from(
+            document.querySelectorAll('table tbody tr')
+          );
+          return tableRows.map((row) => {
+            const issueDate = (
+              row.querySelector('td:nth-child(4) span') as HTMLElement
+            )?.innerText.trim();
+            return { issueDate };
           });
-
-          const row = rows.find(({ issueDate }) => issueDate);
-
-          if (row && row.issueDate) {
-            console.log('Invoice Issue Date:', row.issueDate);
-            console.log('--------------------');
-          }
-          await new Promise((resolve) => setTimeout(resolve, 5000));
-          // Wait for and double-click the invoice number
-          const invoiceNumberSelector = `#active > div > span > div > div > div.flexresults.hoverFocuses.singleFocus > table > tbody > tr > td.preserveLineBreaks.first-cell-content > span > span > span > a:nth-child(2)`;
-          await page.waitForSelector(invoiceNumberSelector, { visible: true });
-          await page.click(invoiceNumberSelector, { clickCount: 2 });
-          console.log('Invoice number clicked.');
-
-          await new Promise((resolve) => setTimeout(resolve, 5000));
-
-          // Wait for and hover over the specified element
-          // Wait for all matching div elements with inline style, or other identifiers
-          const hoverElements1 = await page.$$('div[style*="cursor: pointer"]');
-
-          // Check if there are at least two matches
-          if (hoverElements1.length >= 2) {
-            // Hover over the second element (index 1)
-            await hoverElements1[1].hover();
-          }
-          await new Promise((resolve) => setTimeout(resolve, 3000));
-
-          // PL PDF
-          const viewPdfOptionSelector1 = "a[href*='javascript:loadPDF();']"; //need to check this selector while testing
-          const viewPdfOption = await page.$(viewPdfOptionSelector1);
-          if (viewPdfOption) {
-            await viewPdfOption.click();
-            console.log('View PDF option clicked.');
-          }
-          // Wait longer after the click to ensure the request is captured
-          await new Promise((resolve) => setTimeout(resolve, 8000));
-          if (pdfUrlPL) {
-            console.log('PDF URL captured:', pdfUrlPL);
-
-            // Get cookies for the request
-            const cookies = await page.cookies();
-            // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-            const fileName1 = `${ciNo}PL.pdf`;
-            await this.downloadPdf(pdfUrlPL, fileName1, cookies);
-            // await this.handlePDFDownload(req);
-            await new Promise((resolve) => setTimeout(resolve, 8000));
-
-            // Close the modal
-            const closeButtonSelector1 = '#rsModalCloseButton0';
-            await page.waitForSelector(closeButtonSelector1, {
-              visible: true,
-            });
-            const closeButton = await page.$(closeButtonSelector1);
-            if (closeButton) {
-              await closeButton.click();
-              console.log('Close button clicked.');
-            }
-          }
-        } catch (error) {
-          console.error('Error occurred during PDF handling:', error);
-          return;
-        }
-        // ******************************INVOICE CREATION******************************************
-        await page.waitForSelector('#navmenu__create', { visible: true });
-        const navMenu = await page.$('#navmenu__create');
-        if (navMenu) {
-          await navMenu.click();
-        }
-        await page.waitForSelector('#navmenu__invoicebymanifest', {
-          visible: true,
         });
-        await page.click('#navmenu__invoicebymanifest');
+
+        const row = rows.find(({ issueDate }) => issueDate);
+
+        if (row && row.issueDate) {
+          console.log('Invoice Issue Date:', row.issueDate);
+          console.log('--------------------');
+        }
         await new Promise((resolve) => setTimeout(resolve, 5000));
-        const invoice_input = '#MISinvoiceNumber';
-        await page.waitForSelector(invoice_input, { visible: true });
-        // await page.type(invoice_input, '3424014633'); //ci_number from front end
-        await page.type(invoice_input, ciNo);
-        // filter
-        await page.click(
-          '#MIS > table > tbody > tr:nth-child(2) > td > table.listfilter > tbody > tr:nth-child(3) > td > table > tbody > tr > td:nth-child(1) > table > tbody > tr > td > a > span'
-        );
+        // Wait for and double-click the invoice number
+        const invoiceNumberSelector = `#active > div > span > div > div > div.flexresults.hoverFocuses.singleFocus > table > tbody > tr > td.preserveLineBreaks.first-cell-content > span > span > span > a:nth-child(2)`;
+        await page.waitForSelector(invoiceNumberSelector, { visible: true });
+        await page.click(invoiceNumberSelector, { clickCount: 2 });
+        console.log('Invoice number clicked.');
+
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+
+        // Wait for and hover over the specified element
+        // Wait for all matching div elements with inline style, or other identifiers
+        const hoverElements1 = await page.$$('div[style*="cursor: pointer"]');
+
+        // Check if there are at least two matches
+        if (hoverElements1.length >= 2) {
+          // Hover over the second element (index 1)
+          await hoverElements1[1].hover();
+        }
         await new Promise((resolve) => setTimeout(resolve, 3000));
-        // select all
-        await page.click(
-          '#MIS > table > tbody > tr:nth-child(3) > td > table:nth-child(2) > tbody > tr > td > table > tbody > tr > td:nth-child(1) > div > table > tbody > tr > td > a'
-        );
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        // Add
-        await page.click(
-          '#MIS > table > tbody > tr:nth-child(3) > td > table:nth-child(3) > tbody > tr > td > input'
-        );
-        console.log('click on add');
-        // select all-2
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        await page.click(
-          '#MISSelections > table:nth-child(2) > tbody > tr:nth-child(1) > td > table > tbody > tr > td:nth-child(1) > div > table > tbody > tr > td > a'
-        );
-        console.log('click on select all');
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        // Create
-        await page.click(
-          '#MISSelections > table:nth-child(2) > tbody > tr:nth-child(2) > td:nth-child(2) > input'
-        );
-        console.log('click on create');
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        // 	***Invoice - Identification***
-        // Wait for and get the selected month, day, and year from the dropdowns
-        // Wait for and get the selected month, day, and year from the dropdowns
-        const selectedMonth = await page.$eval(
-          '#CommercialInvoice_shipDate_month option:checked',
-          (el: any) => el.textContent
-        );
-        const selectedDay = await page.$eval(
-          '#CommercialInvoice_shipDate_day option:checked',
-          (el: any) => el.textContent
-        );
-        const selectedYear = await page.$eval(
-          '#CommercialInvoice_shipDate_year option:checked',
-          (el: any) => el.textContent
-        );
 
-        console.log(
-          `Selected date: ${selectedMonth}/${selectedDay}/${selectedYear}`
-        );
-
-        // Step 2: Create a JavaScript Date object with the selected values
-        const currentDate = new Date(
-          `${selectedYear}-${selectedMonth.padStart(
-            2,
-            '0'
-          )}-${selectedDay.padStart(2, '0')}`
-        );
-
-        // Step 3: Increment the date by 1 day
-        currentDate.setDate(currentDate.getDate() + 1);
-
-        const newMonth = currentDate.getMonth() + 1; // Months are 0-based in JavaScript
-        const newDay = currentDate.getDate();
-        const newYear = currentDate.getFullYear();
-
-        // Step 4: Set the new date values in the expected shipment date fields
-        await page.select(
-          '#CommercialInvoice_expectedShipmentDate_month',
-          newMonth.toString()
-        );
-        await page.select(
-          '#CommercialInvoice_expectedShipmentDate_day',
-          newDay.toString().padStart(2, '0')
-        );
-        await page.select(
-          '#CommercialInvoice_expectedShipmentDate_year',
-          newYear.toString()
-        );
-
-        // Dispatch 'change' event after setting new date values
-        await page.evaluate(() => {
-          const monthElement = document.querySelector(
-            '#CommercialInvoice_expectedShipmentDate_month'
-          );
-          const dayElement = document.querySelector(
-            '#CommercialInvoice_expectedShipmentDate_day'
-          );
-          const yearElement = document.querySelector(
-            '#CommercialInvoice_expectedShipmentDate_year'
-          );
-
-          if (monthElement) monthElement.dispatchEvent(new Event('change'));
-          if (dayElement) dayElement.dispatchEvent(new Event('change'));
-          if (yearElement) yearElement.dispatchEvent(new Event('change'));
-        });
-
-        console.log(
-          `Updated expected shipment date: ${newMonth}/${newDay}/${newYear}`
-        );
-        // Additional terms
-        // Wait for the anchor link to be available on the page
-        await page.waitForSelector(
-          'a[href="javascript:jumpToStep(\'AdditionalTerms\')"]'
-        );
-        // Select the anchor link by its href attribute
-        const additionalTermsLink = await page.$(
-          'a[href="javascript:jumpToStep(\'AdditionalTerms\')"]'
-        );
-        if (additionalTermsLink) {
-          // Click on the link
-          await additionalTermsLink.click();
+        // PL PDF
+        const viewPdfOptionSelector1 = "a[href*='javascript:loadPDF();']"; //need to check this selector while testing
+        const viewPdfOption = await page.$(viewPdfOptionSelector1);
+        if (viewPdfOption) {
+          await viewPdfOption.click();
+          console.log('View PDF option clicked.');
         }
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        // Select all checkboxes
-        const checkboxSelectors = [
-          'input[name="CommercialInvoice_phrase__1_ackOfTerm_checkbox"]',
-          'input[name="CommercialInvoice_phrase__2_ackOfTerm_checkbox"]',
-          'input[name="CommercialInvoice_phrase__3_ackOfTerm_checkbox"]',
-        ];
+        // Wait longer after the click to ensure the request is captured
+        await new Promise((resolve) => setTimeout(resolve, 8000));
+        if (pdfUrlPL) {
+          console.log('PDF URL captured:', pdfUrlPL);
 
-        for (const selector of checkboxSelectors) {
-          // Check if the checkbox is already selected
-          const isChecked = await page.$eval(
-            selector,
-            (checkbox: HTMLInputElement) => checkbox.checked
-          );
+          // Get cookies for the request
+          const cookies = await page.cookies();
+          // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
+          const fileName1 = `${ciNo}PL.pdf`;
+          await this.downloadPdf(pdfUrlPL, fileName1, cookies);
+          // await this.handlePDFDownload(req);
+          await new Promise((resolve) => setTimeout(resolve, 8000));
 
-          // If not checked, click the checkbox to select it
-          if (!isChecked) {
-            await page.click(selector);
-            console.log(`Selected checkbox: ${selector}`);
+          // Close the modal
+          const closeButtonSelector1 = '#rsModalCloseButton0';
+          await page.waitForSelector(closeButtonSelector1, {
+            visible: true,
+          });
+          const closeButton = await page.$(closeButtonSelector1);
+          if (closeButton) {
+            await closeButton.click();
+            console.log('Close button clicked.');
           }
         }
       } catch (error) {
-        console.error('Error clicking invoice number:', error);
+        console.error('Error occurred during PDF handling:', error);
         return;
       }
+      // ******************************INVOICE CREATION******************************************
+      await page.waitForSelector('#navmenu__create', { visible: true });
+      const navMenu = await page.$('#navmenu__create');
+      if (navMenu) {
+        await navMenu.click();
+      }
+      await page.waitForSelector('#navmenu__invoicebymanifest', {
+        visible: true,
+      });
+      await page.click('#navmenu__invoicebymanifest');
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      const invoice_input = '#MISinvoiceNumber';
+      await page.waitForSelector(invoice_input, { visible: true });
+      // await page.type(invoice_input, '3424014633'); //ci_number from front end
+      await page.type(invoice_input, ciNo);
+      // filter
+      await page.click(
+        '#MIS > table > tbody > tr:nth-child(2) > td > table.listfilter > tbody > tr:nth-child(3) > td > table > tbody > tr > td:nth-child(1) > table > tbody > tr > td > a > span'
+      );
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      // select all
+      await page.click(
+        '#MIS > table > tbody > tr:nth-child(3) > td > table:nth-child(2) > tbody > tr > td > table > tbody > tr > td:nth-child(1) > div > table > tbody > tr > td > a'
+      );
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      // Add
+      await page.click(
+        '#MIS > table > tbody > tr:nth-child(3) > td > table:nth-child(3) > tbody > tr > td > input'
+      );
+      console.log('click on add');
+      // select all-2
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await page.click(
+        '#MISSelections > table:nth-child(2) > tbody > tr:nth-child(1) > td > table > tbody > tr > td:nth-child(1) > div > table > tbody > tr > td > a'
+      );
+      console.log('click on select all');
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      // Create
+      await page.click(
+        '#MISSelections > table:nth-child(2) > tbody > tr:nth-child(2) > td:nth-child(2) > input'
+      );
+      console.log('click on create');
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      // 	***Invoice - Identification***
+      // Wait for and get the selected month, day, and year from the dropdowns
+      // Wait for and get the selected month, day, and year from the dropdowns
+      const selectedMonth = await page.$eval(
+        '#CommercialInvoice_shipDate_month option:checked',
+        (el: any) => el.textContent
+      );
+      const selectedDay = await page.$eval(
+        '#CommercialInvoice_shipDate_day option:checked',
+        (el: any) => el.textContent
+      );
+      const selectedYear = await page.$eval(
+        '#CommercialInvoice_shipDate_year option:checked',
+        (el: any) => el.textContent
+      );
+
+      console.log(
+        `Selected date: ${selectedMonth}/${selectedDay}/${selectedYear}`
+      );
+
+      // Step 2: Create a JavaScript Date object with the selected values
+      const currentDate = new Date(
+        `${selectedYear}-${selectedMonth.padStart(
+          2,
+          '0'
+        )}-${selectedDay.padStart(2, '0')}`
+      );
+
+      // Step 3: Increment the date by 1 day
+      currentDate.setDate(currentDate.getDate() + 1);
+
+      const newMonth = currentDate.getMonth() + 1; // Months are 0-based in JavaScript
+      const newDay = currentDate.getDate();
+      const newYear = currentDate.getFullYear();
+
+      // Step 4: Set the new date values in the expected shipment date fields
+      await page.select(
+        '#CommercialInvoice_expectedShipmentDate_month',
+        newMonth.toString()
+      );
+      await page.select(
+        '#CommercialInvoice_expectedShipmentDate_day',
+        newDay.toString().padStart(2, '0')
+      );
+      await page.select(
+        '#CommercialInvoice_expectedShipmentDate_year',
+        newYear.toString()
+      );
+
+      // Dispatch 'change' event after setting new date values
+      await page.evaluate(() => {
+        const monthElement = document.querySelector(
+          '#CommercialInvoice_expectedShipmentDate_month'
+        );
+        const dayElement = document.querySelector(
+          '#CommercialInvoice_expectedShipmentDate_day'
+        );
+        const yearElement = document.querySelector(
+          '#CommercialInvoice_expectedShipmentDate_year'
+        );
+
+        if (monthElement) monthElement.dispatchEvent(new Event('change'));
+        if (dayElement) dayElement.dispatchEvent(new Event('change'));
+        if (yearElement) yearElement.dispatchEvent(new Event('change'));
+      });
+
+      console.log(
+        `Updated expected shipment date: ${newMonth}/${newDay}/${newYear}`
+      );
+      // Additional terms
+      // Wait for the anchor link to be available on the page
+      await page.waitForSelector(
+        'a[href="javascript:jumpToStep(\'AdditionalTerms\')"]'
+      );
+      // Select the anchor link by its href attribute
+      const additionalTermsLink = await page.$(
+        'a[href="javascript:jumpToStep(\'AdditionalTerms\')"]'
+      );
+      if (additionalTermsLink) {
+        // Click on the link
+        await additionalTermsLink.click();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      // Select all checkboxes
+      const checkboxSelectors = [
+        'input[name="CommercialInvoice_phrase__1_ackOfTerm_checkbox"]',
+        'input[name="CommercialInvoice_phrase__2_ackOfTerm_checkbox"]',
+        'input[name="CommercialInvoice_phrase__3_ackOfTerm_checkbox"]',
+      ];
+
+      for (const selector of checkboxSelectors) {
+        // Check if the checkbox is already selected
+        const isChecked = await page.$eval(
+          selector,
+          (checkbox: HTMLInputElement) => checkbox.checked
+        );
+
+        // If not checked, click the checkbox to select it
+        if (!isChecked) {
+          await page.click(selector);
+          console.log(`Selected checkbox: ${selector}`);
+        }
+      }
+    } catch (error) {
+      console.error('Error clicking invoice number:', error);
+      return;
+    }
     // }
   }
 
-  async callGtn(req:any): Promise<any> {
+  async callGtn(req: any): Promise<any> {
+    console.log(req, 'kjvhibjknkln');
     try {
-      for(let i = 0; i< req.boNo.length; i++){
-        await this.columbiaGtn(req.boNo[i], req.ciNo[i]);
+      for (let i = 0; i < req.boNo.length; i++) {
+        await this.columbiaGtn(
+          req.boNo[i],
+          req.ciNo[i],
+          req.ansNo[i],
+          req.loadPort[i],
+          req.loadPortCountry[i],
+          req.dischargePort[i],
+          req.dischargePortCountry[i],
+          req.vesselName[i],
+          req.typeShip[i],
+          req.idr[i]
+        );
       }
     } catch (error) {
       console.error(error, '----error');
       throw error;
     }
+  }
+
+  async uploadFileBot(): Promise<any> {
+    const browser = await puppeteer.launch({ headless: false });
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1000, height: 600 });
+    try {
+      await page.goto(
+        'https://auth.damco.com/adfs/ls/?wtrealm=https%3A%2F%2Fportal.damco.com&wctx=WsFedOwinState%3D2gwHxZ9kp2RVC8rrnzA4M05mpavEkpTBrwApyukh7fylMgrBBS8BwHXPMSU2z96EglaTIyJFXWSHFSvgz0oACDp6HYWsEm64KQXOm3S9OqdUi8pv_-GedV5o6eeHlWbx&wa=wsignin1.0'
+      );
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      // Log in
+      await page.type(
+        'input#ctl00_ContentPlaceHolder1_UsernameTextBox',
+        'SIVAKA'
+      );
+      await page.type(
+        'input#ctl00_ContentPlaceHolder1_PasswordTextBox',
+        'Shahi@111'
+      );
+      await page.waitForSelector(
+        'input#ctl00_ContentPlaceHolder1_SubmitButton',
+        { visible: true }
+      );
+      await page.click('input#ctl00_ContentPlaceHolder1_SubmitButton');
+
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // shipper
+      await page.waitForSelector('#MyDamcoMenu_navigation > li > a', {
+        visible: true,
+      });
+      await page.click('#MyDamcoMenu_navigation > li > a');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // shipper
+      await page.waitForSelector('#MyDamcoMenu_navigation > li > a', {
+        visible: true,
+      });
+      await page.click('#MyDamcoMenu_navigation > li > a');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      //document number
+      // await page.setViewport({ width: 1000, height: 600 });
+      const iframeElement = await page.waitForSelector('#applicationIframe');
+      const mainFrame = await iframeElement.contentFrame();
+      await mainFrame.waitForSelector('#quick_search_Doc_No', {
+        visible: true,
+      });
+      await mainFrame.type('#quick_search_Doc_No', 'MAA2091799');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // search
+      await mainFrame.waitForSelector('#searchDocNobtn', {
+        visible: true,
+      });
+      await mainFrame.click('#searchDocNobtn');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      //Document management
+      await mainFrame.waitForSelector(
+        '#dojox_grid__View_0 > div > div > div > div > table > tbody > tr > td:nth-child(5) > a > center > img',
+        {
+          visible: true,
+        }
+      );
+      await mainFrame.click(
+        '#dojox_grid__View_0 > div > div > div > div > table > tbody > tr > td:nth-child(5) > a > center > img'
+      );
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      //select all
+      await mainFrame.waitForSelector('#selectAllCheckBox', {
+        visible: true,
+      });
+      await mainFrame.click('#selectAllCheckBox');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      //check
+      await mainFrame.waitForSelector('#mainSo0_0 > table > tbody', {
+        visible: true,
+      });
+      console.log('Table is visible');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // await mainFrame.evaluate(() => {
+      //   const rows = Array.from(
+      //     document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
+      //   );
+      //   const foundItems = [];
+      //   console.log(rows, 'rows')
+
+      //   // for (const row of rows) {
+      //   //   console.log(';Hello')
+      //   //   const spanElement = row.querySelector("td:nth-child(1)");
+      //   //   if (spanElement) {
+      //   //     const text = spanElement.textContent.trim();
+      //   //     console.log(text, 'text')
+      //   //     if (text === 'Commercial Invoice' || text === 'Packing List') {
+      //   //       foundItems.push(text);
+      //   //       console.log('Item found:', text);
+      //   //     }
+      //   //   }
+      //   // }
+
+      //   if (foundItems.length > 0) {
+      //     console.log('Already exists:', foundItems.join(', '));
+      //   } else {
+      //     console.log('No items found.');
+      //   }
+      // });
+
+      const rowCount = await mainFrame.evaluate(() => {
+        return document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
+          .length;
+      });
+      console.log('Number of rows:', rowCount);
+      console.log('already out!!!!!');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // if(rowCount !== 3){
+        await mainFrame.waitForSelector('#DocManUploadDocumentAction_document', {
+          visible: true,
+        });
+      await mainFrame.select('#DocManUploadDocumentAction_document', '2');
+      
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      // }
+    } catch (error) {}
   }
 }
