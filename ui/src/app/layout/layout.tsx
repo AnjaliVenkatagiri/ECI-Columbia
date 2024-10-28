@@ -31,13 +31,13 @@ const DrawerHeader = styled('div')(({ theme }) => ({
 }));
 
 const colors = {
-  darkMode: {
+  dayMode: {
     primaryColor: '#283593', // Dark Indigo
     secondaryColor: '#FFB74D', // Amber (Accent Color)
     backgroundColor: '#212121', // Dark Background
     textColor: '#E0E0E0', // Light Gray Text
   },
-  dayMode: {
+  darkMode: {
     primaryColor: '#03A9F4', // Light Blue
     secondaryColor: '#4CAF50', // Green (Accent Color)
     backgroundColor: '#FFFFFF', // Light Background
@@ -99,11 +99,11 @@ export function BasicLayout() {
       key: 'input',
       path: '/inputdata',
     },
-    {
-      label: 'Master',
-      key: 'master',
-      path: '/masterdata',
-    },
+    // {
+    //   label: 'Master',
+    //   key: 'master',
+    //   path: '/masterdata',
+    // },
   ];
 
   return (

@@ -1,6 +1,9 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import { CommonAxiosService } from '../common-axios';
-import { ApproveInputIdReq } from '../../../../shared-models/src/index';
+import {
+  ApproveInputIdReq,
+  CommonResponseModel,
+} from '../../../../shared-models/src/index';
 export class INPUTservice extends CommonAxiosService {
   private getURLwithMainEndPoint(childUrl: string) {
     return '/col/' + childUrl;
@@ -28,7 +31,7 @@ export class INPUTservice extends CommonAxiosService {
   }
 
   async getDropdownData(config?: AxiosRequestConfig): Promise<any> {
-    console.log('hello')
+    console.log('hello');
     return await this.axiosPostCall(
       this.getURLwithMainEndPoint('getDropdownData'),
       config
@@ -47,10 +50,17 @@ export class INPUTservice extends CommonAxiosService {
     );
   }
 
-  async getDefaultData(
-    req: any,
-    config?: AxiosRequestConfig
-  ): Promise<any> {
+  async uploadFileBot(): Promise<any> {
+    try {
+      return await this.axiosPostCall(
+        this.getURLwithMainEndPoint('uploadFileBot')
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async getDefaultData(req: any, config?: AxiosRequestConfig): Promise<any> {
     console.log(req, 'hi');
     return await this.axiosPostCall(
       this.getURLwithMainEndPoint('getDefaultData'),
@@ -91,7 +101,7 @@ export class INPUTservice extends CommonAxiosService {
   }
 
   async getInputData() {
-    console.log('shared service')
+    console.log('shared service');
     return await this.axiosPostCall(
       this.getURLwithMainEndPoint('getInputData')
     );
@@ -133,4 +143,14 @@ export class INPUTservice extends CommonAxiosService {
       return false;
     }
   }
+
+  // async uploadFileBot(): Promise<any> {
+  //   try {
+  //     return await this.axiosPostCall(
+  //       this.getURLwithMainEndPoint('uploadFileBot')
+  //     );
+  //   } catch (error) {
+  //     console.error('Delete error:', error);
+  //   }
+  // }
 }

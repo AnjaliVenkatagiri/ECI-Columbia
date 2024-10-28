@@ -1863,6 +1863,7 @@ const InputData: React.FC = () => {
               : selectedRows.length === mainData.length
           }
           onChange={handleHeaderCheckboxSelection}
+          style={{color:'black'}}
           // disabled={false}
           // className='unfrozen-row'
         />
@@ -1873,6 +1874,7 @@ const InputData: React.FC = () => {
           onChange={() => {
             handleRowSelection(params.row.id);
           }}
+          style={{color:'black'}}
           // disabled={false}
           className="unfrozen-row"
         />
@@ -1889,6 +1891,163 @@ const InputData: React.FC = () => {
     { field: 'ci_number', headerName: 'CI Number', flex: 1 },
     { field: 'ans_number', headerName: 'ANS Number', flex: 1 },
     { field: 'booking_number', headerName: 'Booking Number', flex: 1 },
+    // {
+    //   field: 'country',
+    //   headerName: 'Loading Port Country',
+    //   flex: 1,
+    //   renderCell: (params: any) => {
+    //     // const defaultCountry = countriesLoading.find(
+    //     //   (country) => country.country === params.row.country
+    //     // );
+    //     return params.row.frezze === 'FREZZE' ? (
+    //       params.row.country
+    //     ) : (
+    //       <Autocomplete
+    //         options={countriesLoading}
+    //         getOptionLabel={(option) => option?.country || ''}
+    //         // defaultValue={defaultCountry}
+    //         renderInput={(params) => (
+    //           <TextField
+    //             {...params}
+    //             label="Select Country"
+    //             variant="outlined"
+    //             size="small"
+    //           />
+    //         )}
+    //         onChange={(event, value) => {
+    //           // Handle the selection change
+    //           console.log(value);
+    //           getDropdownPortData(value);
+    //         }}
+    //         style={{ width: '100%', marginTop: '8px' }}
+    //       />
+    //     );
+    //   },
+    // },
+    // {
+    //   field: 'loading_port',
+    //   headerName: 'Loading Port',
+    //   flex: 1,
+    //   renderCell: (params: any) =>
+    //     params.row.frezze === 'FREZZE' ? (
+    //       params.row.loading_port
+    //     ) : (
+    //       <Autocomplete
+    //         options={formetedData}
+    //         getOptionLabel={(option) => option?.port || ''}
+    //         defaultValue={params.row.loading_port}
+    //         renderInput={(params) => (
+    //           <TextField
+    //             {...params}
+    //             label="Select Port"
+    //             variant="outlined"
+    //             size="small"
+    //             key={params.id}
+    //           />
+    //         )}
+    //         onChange={(event, value) => {
+    //           // Handle the selection change
+    //           console.log(value, params.row.id);
+    //           // getDropdownPortData(value);
+    //           // setCPData((prev)=> [...prev, value])
+    //           const req = new DataSave();
+    //           req.country = value?.country;
+    //           req.port = value?.port;
+    //           req.id = params.row.id;
+    //           addValue(req);
+    //           console.log(cpData, 'spData');
+    //         }}
+    //         style={{ width: '100%', marginTop: '8px' }}
+    //         key={params.row.id}
+    //       />
+    //     ),
+    // },
+    // {
+    //   field: 'country_discharge',
+    //   headerName: 'Discharge Port Country',
+    //   flex: 1,
+    //   renderCell: (params: any) => {
+    //     // const defaultCountry = countriesDischarge.find(
+    //     //   (country) => country.country === params.row.country_discharge
+    //     // );
+
+    //     // console.log(
+    //     //   params.row.country_discharge,
+    //     //   'params.row.country_discharge'
+    //     // );
+
+    //     // if (defaultCountry) {
+    //     //   // getDefaultData(defaultCountry);
+    //     // }
+
+    //     return params.row.frezze === 'FREZZE' ? (
+    //       params.row.country_discharge
+    //     ) : (
+    //       <Autocomplete
+    //         options={countriesDischarge}
+    //         getOptionLabel={(option) => option.country}
+    //         // defaultValue={defaultCountry}
+    //         renderInput={(params) => (
+    //           <TextField
+    //             {...params}
+    //             label="Select Country"
+    //             variant="outlined"
+    //             size="small"
+    //           />
+    //         )}
+    //         onChange={(event, value) => {
+    //           // Handle the selection change
+    //           console.log(value);
+    //           getDropdownPortData1(value);
+    //         }}
+    //         style={{ width: '100%', marginTop: '8px' }}
+    //       />
+    //     );
+    //   },
+    // },
+    // {
+    //   field: 'discharge_port',
+    //   headerName: 'Discharge Port',
+    //   flex: 1,
+    //   renderCell: (params: any) => {
+    //     // const defaultPort = formetedData1.find(
+    //     //   (port) => port.port === params.row.discharge_port
+    //     // );
+    //     // console.log(params.row.discharge_port, 'params.row.discharge_port')
+    //     return params.row.frezze === 'FREZZE' ? (
+    //       params.row.discharge_port
+    //     ) : (
+    //       <Autocomplete
+    //         options={formetedData1}
+    //         getOptionLabel={(option) => option?.port || ''}
+    //         defaultValue={params.row.discharge_port}
+    //         renderInput={(params) => (
+    //           <TextField
+    //             {...params}
+    //             label="Select Port"
+    //             variant="outlined"
+    //             size="small"
+    //           />
+    //         )}
+    //         onChange={(event, value) => {
+    //           // Handle the selection change
+    //           console.log(value);
+    //           // getDropdownPortData(value);
+    //           const req = new DataSave();
+    //           req.country = value?.country;
+    //           req.port = value?.port;
+    //           req.id = params.row.id;
+    //           addValue1(req);
+    //           console.log(cpData1, 'spData1');
+    //         }}
+    //         style={{ width: '100%', marginTop: '8px' }}
+    //       />
+    //     );
+    //   },
+    // },
+    { field: 'vessel_name', headerName: 'Vessel Name', flex: 1 },
+    { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
+    { field: 'idr', headerName: 'IDR', flex: 1 },
     {
       field: 'country',
       headerName: 'Loading Port Country',
@@ -2043,9 +2202,6 @@ const InputData: React.FC = () => {
         );
       },
     },
-    { field: 'vessel_name', headerName: 'Vessel Name', flex: 1 },
-    { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
-    { field: 'idr', headerName: 'IDR', flex: 1 },
   ];
 
   const columnsAdd: GridColDef[] = [
@@ -2439,6 +2595,7 @@ const InputData: React.FC = () => {
   //   setLoading1(false);
   // };
 
+
   const handleChange = (event: React.ChangeEvent<{}>, newValue: StatusEnum) => {
     setValue(newValue);
     setTabName(newValue);
@@ -2492,6 +2649,37 @@ const InputData: React.FC = () => {
       }
     });
   };
+
+  const handleDownload = async () => {
+    try {
+      const response = await axios.post('http://localhost:4015/api/col/downloadFileExcel', {}, {
+        responseType: 'blob',
+      });
+
+      console.log(response, 'hvjkbkkk')
+  
+      const blob = new Blob([response.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'COLUMBIA-GTN.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+  
+    } catch (error) {
+      console.error('Download error:', error);
+    }
+  };
+
+  const handleUploadFile = () =>{
+    service.uploadFileBot().then((res:any)=>{
+      
+    })
+  }
+  
+  
 
   return (
     <>
@@ -2567,6 +2755,16 @@ const InputData: React.FC = () => {
                   disabled={disabled}
                 >
                   {/* {loading1 ? <CircularIndeterminate /> : 'Download'} */}
+                </Button>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  onClick={handleUploadFile}
+                  sx={{ marginTop: -1, marginBottom: 2, marginLeft: 2 }}
+                  endIcon={<UploadFileIcon />}
+                  
+                >
+                  Upload Files
                 </Button>
                 <Button
                   variant="contained"
@@ -2777,7 +2975,7 @@ const InputData: React.FC = () => {
           {' '}
           {/* Added mt: 4 to move it down */}
           <Typography variant="h6">Upload File</Typography>
-          <Button variant="contained" color="primary">
+          <Button variant="contained" onClick={handleDownload} color="primary">
             Download Input Format Excel
           </Button>
           <input
