@@ -2674,9 +2674,9 @@ const InputData: React.FC = () => {
   };
 
   const handleUploadFile = () =>{
-    service.uploadFileBot().then((res:any)=>{
+    // service.uploadFileBot().then((res:any)=>{
       
-    })
+    // })
   }
   
   
