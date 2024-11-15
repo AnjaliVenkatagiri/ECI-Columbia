@@ -3,6 +3,9 @@ import { CommonAxiosService } from '../common-axios';
 import { ApproveInputIdReq } from '../../../shared-models/src/index';
 
 export class INPUTservice extends CommonAxiosService {
+  uploadFileBot() {
+    throw new Error('Method not implemented.');
+  }
   private getURLwithMainEndPoint(childUrl: string) {
     return '/col/' + childUrl;
   }

@@ -122,6 +122,48 @@ export class AuthController {
   //   }
   // }
 
+  @Post('/uploadFileBot')
+  async uploadFileBot(): Promise<any> {
+    try {
+      return this.gtnservice.uploadFileBot();
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
+
+  @Post('/downloadFileExcel')
+  async downloadFileExcel(@Res() res: Response): Promise<any> {
+    try {
+      const result = await this.gtnservice.downloadFileExcel(res);
+      // res.status(HttpStatus.BAD_REQUEST).json(result); // Remove this
+    } catch (err) {
+      res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+        success: false,
+        message: 'An unexpected error occurred.',
+        error: err.message,
+      });
+    }
+  }
+  
+
+
+  // @Post('fillFedexExcelTemplate')
+  // @ApiBody({ type: slaIdDTO })
+  // async fillFedexExcelTemplate(@Body() id: any, @Res() res: Response): Promise<void> {
+  //   try {
+  //     const result = await this.fileService.fillFedexExcelTemplate(id, res);
+
+  //     res.status(HttpStatus.BAD_REQUEST).json(result);
+  //   } catch (error) {
+  //     res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+  //       success: false,
+  //       message: 'An unexpected error occurred.',
+  //       error: error.message,
+  //     });
+  //   }
+  // }
+
+
   @Post('/callGtn')
   async callGtn(@Body() req: any): Promise<void> {
     try {

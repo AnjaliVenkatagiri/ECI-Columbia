@@ -12,13 +12,15 @@ import axios from 'axios';
 import pdfParse from 'pdf-parse';
 import puppeteer from 'puppeteer';
 import * as XLSX from 'XLSX';
+import * as ExcelJS from 'exceljs';
+import { Response } from 'express';
 
 import {
   ApproveInputIdReq,
   CommonResponseModel,
   StatusEnum,
 } from '../../../../libs/shared-models/src';
-import path from 'path';
+import path, { resolve } from 'path';
 import { InputDto } from './dto/input-dto';
 
 @Injectable()
@@ -1051,6 +1053,45 @@ export class columbiaService {
     }
   }
 
+  async downloadFileExcel(res: Response): Promise<any> {
+    try {
+      const templatePath = resolve(
+        __dirname,
+        '..',
+        '..',
+        '..',
+        'downloads',
+        'COLUMBIA-GTN.xlsx'
+      );
+      console.log('templatePath', templatePath);
+
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.readFile(templatePath);
+
+      // const worksheet = workbook.getWorksheet(1);
+
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename=COLUMBIA-GTN.xlsx'
+      );
+      res.setHeader(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+
+      await workbook.xlsx.write(res);
+
+      res.end();
+    } catch (error) {
+      console.error('Error processing the Excel file:', error);
+      res.status(500).json({
+        success: false,
+        message:
+          'An error occurred while generating the file: ' + error.message,
+      });
+    }
+  }
+
   async uploadFileBot(): Promise<any> {
     const browser = await puppeteer.launch({ headless: false });
     const page = await browser.newPage();
@@ -1078,11 +1119,11 @@ export class columbiaService {
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
       // shipper
-      // await page.waitForSelector('#MyDamcoMenu_navigation > li > a', {
-      //   visible: true,
-      // });
-      // await page.click('#MyDamcoMenu_navigation > li > a');
-      // await new Promise((resolve) => setTimeout(resolve, 3000));
+      await page.waitForSelector('#MyDamcoMenu_navigation > li > a', {
+        visible: true,
+      });
+      await page.click('#MyDamcoMenu_navigation > li > a');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
 
       // shipper
       await page.waitForSelector('#MyDamcoMenu_navigation > li > a', {
@@ -1098,7 +1139,7 @@ export class columbiaService {
       await mainFrame.waitForSelector('#quick_search_Doc_No', {
         visible: true,
       });
-      await mainFrame.type('#quick_search_Doc_No', 'MAA2091799');
+      await mainFrame.type('#quick_search_Doc_No', 'MAA2091808');
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
       // search
@@ -1120,63 +1161,151 @@ export class columbiaService {
       );
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
-      //select all
-      await mainFrame.waitForSelector('#selectAllCheckBox', {
-        visible: true,
-      });
-      await mainFrame.click('#selectAllCheckBox');
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      const isSelectorPresent =
+        (await page.$(
+          '#DocManSearchOption > div.secbody > div > table:nth-child(2)'
+        )) === null;
 
-      //check
-      await mainFrame.waitForSelector('#mainSo0_0 > table > tbody', {
-        visible: true,
-      });
-      console.log('Table is visible');
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-
-      // await mainFrame.evaluate(() => {
-      //   const rows = Array.from(
-      //     document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
-      //   );
-      //   const foundItems = [];
-      //   console.log(rows, 'rows')
-
-      //   // for (const row of rows) {
-      //   //   console.log(';Hello')
-      //   //   const spanElement = row.querySelector("td:nth-child(1)");
-      //   //   if (spanElement) {
-      //   //     const text = spanElement.textContent.trim();
-      //   //     console.log(text, 'text')
-      //   //     if (text === 'Commercial Invoice' || text === 'Packing List') {
-      //   //       foundItems.push(text);
-      //   //       console.log('Item found:', text);
-      //   //     }
-      //   //   }
-      //   // }
-
-      //   if (foundItems.length > 0) {
-      //     console.log('Already exists:', foundItems.join(', '));
-      //   } else {
-      //     console.log('No items found.');
-      //   }
-      // });
-
-      const rowCount = await mainFrame.evaluate(() => {
-        return document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
-          .length;
-      });
-      console.log('Number of rows:', rowCount);
-      console.log('already out!!!!!');
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-
-      // if(rowCount !== 3){
-        await mainFrame.waitForSelector('#DocManUploadDocumentAction_document', {
+      if (isSelectorPresent) {
+        console.log('Selector is present');
+        //select all
+        await mainFrame.waitForSelector('#selectAllCheckBox', {
           visible: true,
         });
-      await mainFrame.select('#DocManUploadDocumentAction_document', '2');
-      
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      // }
-    } catch (error) {}
+        await mainFrame.click('#selectAllCheckBox');
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        //check
+        await mainFrame.waitForSelector('#mainSo0_0 > table > tbody', {
+          visible: true,
+        });
+        console.log('Table is visible');
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        // await mainFrame.evaluate(() => {
+        //   const rows = Array.from(
+        //     document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
+        //   );
+        //   const foundItems = [];
+        //   console.log(rows, 'rows')
+
+        //   // for (const row of rows) {
+        //   //   console.log(';Hello')
+        //   //   const spanElement = row.querySelector("td:nth-child(1)");
+        //   //   if (spanElement) {
+        //   //     const text = spanElement.textContent.trim();
+        //   //     console.log(text, 'text')
+        //   //     if (text === 'Commercial Invoice' || text === 'Packing List') {
+        //   //       foundItems.push(text);
+        //   //       console.log('Item found:', text);
+        //   //     }
+        //   //   }
+        //   // }
+
+        //   if (foundItems.length > 0) {
+        //     console.log('Already exists:', foundItems.join(', '));
+        //   } else {
+        //     console.log('No items found.');
+        //   }
+        // });
+
+        const rowCount = await mainFrame.evaluate(() => {
+          return document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
+            .length;
+        });
+        console.log('Number of rows:', rowCount);
+        console.log('already out!!!!!');
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        // // // if(rowCount !== 3){
+        // await mainFrame.waitForSelector(
+        //   '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
+        //   {
+        //     visible: true,
+        //   }
+        // );
+        // await mainFrame.select(
+        //   '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
+        //   '2'
+        // );
+
+        // await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        // await mainFrame.waitForSelector(
+        //   '#UpdTblId > tbody > tr > td:nth-child(2) > #DocManUploadDocumentAction_document',
+        //   {
+        //     visible: true,
+        //   }
+        // );
+        // await mainFrame.click(
+        //   '#UpdTblId > tbody > tr > td:nth-child(2) > #DocManUploadDocumentAction_document'
+        // );
+
+        // await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        // await mainFrame.waitForSelector(
+        //   '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
+        //   {
+        //     visible: true,
+        //   }
+        // );
+        // await mainFrame.select(
+        //   '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
+        //   '4'
+        // );
+
+        // await new Promise((resolve) => setTimeout(resolve, 3000));
+        // // }
+      } else {
+        console.log('Selector is not present');
+        // // if(rowCount !== 3){
+        await mainFrame.waitForSelector(
+          '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
+          {
+            visible: true,
+          }
+        );
+        await mainFrame.select(
+          '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
+          '2'
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        await mainFrame.waitForSelector('#DocManUploadDocumentAction_upload', {
+          visible: true,
+        });
+        await mainFrame.click('#DocManUploadDocumentAction_upload');
+
+        // await mainFrame.waitForSelector(
+        //   '#UpdTblId > tbody > tr > td:nth-child(2) > #DocManUploadDocumentAction_document',
+        //   {
+        //     visible: true,
+        //   }
+        // );
+        // await mainFrame.click(
+        //   '#UpdTblId > tbody > tr > td:nth-child(2) > #DocManUploadDocumentAction_document'
+        // );
+
+        // await new Promise((resolve) => setTimeout(resolve, 3000));
+
+        // await mainFrame.waitForSelector(
+        //   '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
+        //   {
+        //     visible: true,
+        //   }
+        // );
+        // await mainFrame.select(
+        //   '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
+        //   '4'
+        // );
+
+        // await new Promise((resolve) => setTimeout(resolve, 3000));
+        // // }
+      }
+      return 'true';
+    } catch (error) {
+      console.log(error)
+    }
   }
 }

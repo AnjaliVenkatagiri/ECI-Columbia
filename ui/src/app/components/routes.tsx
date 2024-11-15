@@ -20,7 +20,7 @@ export const AppRoutes = () => {
       <Route errorElement={<ExceptionComponent statusCode={403} statusMessage='Sorry, you are not authorized to access this page.' />}>
           <Route path='/' key='/' element={
               <ChildProtectionWrapper>
-                  <InputData />
+                  <BasicLayout />
                </ChildProtectionWrapper>
           }  >
              <Route path="/inputdata" element={<InputData/>} />
