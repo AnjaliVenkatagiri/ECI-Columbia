@@ -28,7 +28,9 @@ import {
   InputReq,
   StatusEnum,
   // } from '../../../../../columbia/libs/shared-models/src';
-} from '../../../../../columbia-1-1/libs/shared-models/src';
+} from '../../../../../columbia-1/libs/shared-models/src'
+// '../../../../../columbia-1-1/libs/shared-models/src';
+
 import { DataSave } from './input-entity';
 const axios = require('axios');
 import CircularProgress from '@mui/material/CircularProgress';

@@ -1,18 +1,18 @@
 import {
-    Controller,
-    Post,
-    Body,
-    UnauthorizedException,
-    UploadedFile,
-    UseInterceptors,
-    Res,
-    HttpStatus,
-    // Res,
-  } from '@nestjs/common';
-import {columbiaService} from '../../../../services/co-line/src/app/co-service'
+  Controller,
+  Post,
+  Body,
+  UnauthorizedException,
+  UploadedFile,
+  UseInterceptors,
+  Res,
+  HttpStatus,
+  // Res,
+} from '@nestjs/common';
+import { columbiaService } from '../../../../services/co-line/src/app/co-service';
 import * as fs from 'fs';
 import { ApiTags, ApiBody } from '@nestjs/swagger';
-import { CommonResponseModel } from '../../../../libs/shared-models/src/index';;
+import { CommonResponseModel } from '../../../../libs/shared-models/src/index';
 import { MasterDto } from './dto/master-dto';
 import { InputDto } from './dto/input-dto';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -22,11 +22,10 @@ import { FileFilterCallback, Multer } from 'multer';
 import path from 'path';
 import { createReadStream } from 'fs';
 
-
 @ApiTags('col')
 @Controller('col')
 export class AuthController {
-  constructor(private readonly gtnservice: columbiaService, ) {}
+  constructor(private readonly gtnservice: columbiaService) {}
 
   @Post('/getInputData')
   async getInputData(): Promise<CommonResponseModel> {
@@ -38,8 +37,17 @@ export class AuthController {
     }
   }
 
+  @Post('/uploadFileBot')
+  async uploadFileBot(): Promise<CommonResponseModel> {
+    try {
+      // console.log(req,'0000')
+      return this.gtnservice.uploadFileBot();
+    } catch (err) {
+      console.log(err, '----');
+    }
+  }
 
-@Post('/addInputData')
+  @Post('/addInputData')
   async addInputData(@Body() req: any): Promise<CommonResponseModel> {
     try {
       console.log(req, '0000');
@@ -52,7 +60,7 @@ export class AuthController {
   @Post('/getDropdownData')
   async getDropdownData(): Promise<CommonResponseModel> {
     try {
-      console.log('0000')
+      console.log('0000');
       return this.gtnservice.getDropdownData();
     } catch (err) {
       console.log(err, '----');
@@ -71,9 +79,9 @@ export class AuthController {
   // }
 
   @Post('/savePortAndCountryData')
-  async savePortAndCountryData(@Body() req:any): Promise<CommonResponseModel> {
+  async savePortAndCountryData(@Body() req: any): Promise<CommonResponseModel> {
     try {
-      console.log(req, 'hello1')
+      console.log(req, 'hello1');
       // console.log(req,'0000')
       return this.gtnservice.savePortAndCountryData(req);
     } catch (err) {
@@ -82,9 +90,9 @@ export class AuthController {
   }
 
   @Post('/getDefaultData')
-  async getDefaultData(@Body() req:any): Promise<CommonResponseModel> {
+  async getDefaultData(@Body() req: any): Promise<CommonResponseModel> {
     try {
-      console.log(req, 'hello1')
+      console.log(req, 'hello1');
       // console.log(req,'0000')
       return this.gtnservice.getDefaultData(req);
     } catch (err) {
@@ -93,9 +101,9 @@ export class AuthController {
   }
 
   @Post('/getSelectedData')
-  async getSelectedData(@Body() req:any): Promise<CommonResponseModel> {
+  async getSelectedData(@Body() req: any): Promise<CommonResponseModel> {
     try {
-      console.log(req, 'hello1')
+      console.log(req, 'hello1');
       // console.log(req,'0000')
       return this.gtnservice.getSelectedData(req);
     } catch (err) {
@@ -115,9 +123,9 @@ export class AuthController {
   // }
 
   @Post('/callGtn')
-  async callGtn(@Body() req:any): Promise<void> {
+  async callGtn(@Body() req: any): Promise<void> {
     try {
-      console.log(req, 'hello1')
+      console.log(req, 'hello1');
       // console.log(req,'0000')
       return this.gtnservice.callGtn(req);
     } catch (err) {
@@ -126,9 +134,9 @@ export class AuthController {
   }
 
   @Post('/getDropdownPortData')
-  async getDropdownPortData(@Body() req:any): Promise<CommonResponseModel> {
+  async getDropdownPortData(@Body() req: any): Promise<CommonResponseModel> {
     try {
-      console.log(req, 'hello1')
+      console.log(req, 'hello1');
       // console.log(req,'0000')
       return this.gtnservice.getDropdownPortData(req);
     } catch (err) {
@@ -195,7 +203,6 @@ export class AuthController {
     }
   }
 
-
   // @Post('/saveExcelValuesToInput')
   // @UseInterceptors(FileInterceptor('file'))
   // async saveExcelValuesToInput(
@@ -233,6 +240,4 @@ export class AuthController {
       );
     }
   }
-
-
 }

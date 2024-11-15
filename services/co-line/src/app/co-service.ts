@@ -579,6 +579,7 @@ export class columbiaService {
       await page.waitForSelector(invoice_input, { visible: true });
       // await page.type(invoice_input, '3424014633'); //ci_number from front end
       await page.type(invoice_input, ciNo);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
       // filter
       await page.click(
         '#MIS > table > tbody > tr:nth-child(2) > td > table.listfilter > tbody > tr:nth-child(3) > td > table > tbody > tr > td:nth-child(1) > table > tbody > tr > td > a > span'
@@ -1048,5 +1049,134 @@ export class columbiaService {
       console.error(error, '----error');
       throw error;
     }
+  }
+
+  async uploadFileBot(): Promise<any> {
+    const browser = await puppeteer.launch({ headless: false });
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1000, height: 600 });
+    try {
+      await page.goto(
+        'https://auth.damco.com/adfs/ls/?wtrealm=https%3A%2F%2Fportal.damco.com&wctx=WsFedOwinState%3D2gwHxZ9kp2RVC8rrnzA4M05mpavEkpTBrwApyukh7fylMgrBBS8BwHXPMSU2z96EglaTIyJFXWSHFSvgz0oACDp6HYWsEm64KQXOm3S9OqdUi8pv_-GedV5o6eeHlWbx&wa=wsignin1.0'
+      );
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      // Log in
+      await page.type(
+        'input#ctl00_ContentPlaceHolder1_UsernameTextBox',
+        'SIVAKA'
+      );
+      await page.type(
+        'input#ctl00_ContentPlaceHolder1_PasswordTextBox',
+        'Shahi@111'
+      );
+      await page.waitForSelector(
+        'input#ctl00_ContentPlaceHolder1_SubmitButton',
+        { visible: true }
+      );
+      await page.click('input#ctl00_ContentPlaceHolder1_SubmitButton');
+
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // shipper
+      // await page.waitForSelector('#MyDamcoMenu_navigation > li > a', {
+      //   visible: true,
+      // });
+      // await page.click('#MyDamcoMenu_navigation > li > a');
+      // await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // shipper
+      await page.waitForSelector('#MyDamcoMenu_navigation > li > a', {
+        visible: true,
+      });
+      await page.click('#MyDamcoMenu_navigation > li > a');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      //document number
+      // await page.setViewport({ width: 1000, height: 600 });
+      const iframeElement = await page.waitForSelector('#applicationIframe');
+      const mainFrame = await iframeElement.contentFrame();
+      await mainFrame.waitForSelector('#quick_search_Doc_No', {
+        visible: true,
+      });
+      await mainFrame.type('#quick_search_Doc_No', 'MAA2091799');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // search
+      await mainFrame.waitForSelector('#searchDocNobtn', {
+        visible: true,
+      });
+      await mainFrame.click('#searchDocNobtn');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      //Document management
+      await mainFrame.waitForSelector(
+        '#dojox_grid__View_0 > div > div > div > div > table > tbody > tr > td:nth-child(5) > a > center > img',
+        {
+          visible: true,
+        }
+      );
+      await mainFrame.click(
+        '#dojox_grid__View_0 > div > div > div > div > table > tbody > tr > td:nth-child(5) > a > center > img'
+      );
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      //select all
+      await mainFrame.waitForSelector('#selectAllCheckBox', {
+        visible: true,
+      });
+      await mainFrame.click('#selectAllCheckBox');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      //check
+      await mainFrame.waitForSelector('#mainSo0_0 > table > tbody', {
+        visible: true,
+      });
+      console.log('Table is visible');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // await mainFrame.evaluate(() => {
+      //   const rows = Array.from(
+      //     document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
+      //   );
+      //   const foundItems = [];
+      //   console.log(rows, 'rows')
+
+      //   // for (const row of rows) {
+      //   //   console.log(';Hello')
+      //   //   const spanElement = row.querySelector("td:nth-child(1)");
+      //   //   if (spanElement) {
+      //   //     const text = spanElement.textContent.trim();
+      //   //     console.log(text, 'text')
+      //   //     if (text === 'Commercial Invoice' || text === 'Packing List') {
+      //   //       foundItems.push(text);
+      //   //       console.log('Item found:', text);
+      //   //     }
+      //   //   }
+      //   // }
+
+      //   if (foundItems.length > 0) {
+      //     console.log('Already exists:', foundItems.join(', '));
+      //   } else {
+      //     console.log('No items found.');
+      //   }
+      // });
+
+      const rowCount = await mainFrame.evaluate(() => {
+        return document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
+          .length;
+      });
+      console.log('Number of rows:', rowCount);
+      console.log('already out!!!!!');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // if(rowCount !== 3){
+        await mainFrame.waitForSelector('#DocManUploadDocumentAction_document', {
+          visible: true,
+        });
+      await mainFrame.select('#DocManUploadDocumentAction_document', '2');
+      
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      // }
+    } catch (error) {}
   }
 }
