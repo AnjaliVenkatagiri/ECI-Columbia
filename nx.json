@@ -15,7 +15,6 @@
     ],
     "sharedGlobals": ["{workspaceRoot}/.gitlab-ci.yml"]
   },
-  "nxCloudId": "670ce90688670b0b363e3144",
   "plugins": [
     {
       "plugin": "@nx/webpack/plugin",

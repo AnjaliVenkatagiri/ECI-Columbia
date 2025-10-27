@@ -30,7 +30,7 @@ export class columbiaService {
     private inputRepo: Repository<ColumbiaInputEntity>,
     @InjectRepository(DropdownColumbiaEntity)
     private dropRepo: Repository<DropdownColumbiaEntity>
-  ) {}
+  ) { }
 
   async getSelectedData(req: any): Promise<CommonResponseModel> {
     try {
@@ -377,7 +377,7 @@ export class columbiaService {
         responseType: 'arraybuffer',
       });
       if (response.status === 200) {
-        fs.writeFileSync(downloadPath, Buffer.from(response.data));
+        fs.writeFileSync(downloadPath, new Uint8Array(response.data));
         console.log('PDF downloaded and saved as:', downloadPath);
 
         // Move the PDF to the modified_pdf folder
@@ -522,22 +522,16 @@ export class columbiaService {
 
         // Wait for and hover over the specified element
         // Wait for all matching div elements with inline style, or other identifiers
-        const hoverElements1 = await page.$$('div[style*="cursor: pointer"]');
+        // Wait for the "Print / PDF" button and click it
+        const printButton = await page.waitForSelector('button.btn-menu.popupmenu-trigger[title="Print / PDF"]', { visible: true });
+        await page.evaluate((btn) => btn.click(), printButton);
+        console.log('Clicking "Print / PDF"');
 
-        // Check if there are at least two matches
-        if (hoverElements1.length >= 2) {
-          // Hover over the second element (index 1)
-          await hoverElements1[1].hover();
-        }
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-
-        // PL PDF
-        const viewPdfOptionSelector1 = "a[href*='javascript:loadPDF();']"; //need to check this selector while testing
-        const viewPdfOption = await page.$(viewPdfOptionSelector1);
-        if (viewPdfOption) {
-          await viewPdfOption.click();
-          console.log('View PDF option clicked.');
-        }
+        // Wait for the PDF option and click it
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const viewPdfOption = await page.waitForSelector('a[href="javascript:loadPDF();"][role="menuitem"]', { visible: true });
+        await viewPdfOption.click();
+        console.log('Clicked view PDF option');
         // Wait longer after the click to ensure the request is captured
         await new Promise((resolve) => setTimeout(resolve, 8000));
         if (pdfUrlPL) {
@@ -548,6 +542,7 @@ export class columbiaService {
           // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
           const fileName1 = `${ciNo}PL.pdf`;
           await this.downloadPdf(pdfUrlPL, fileName1, cookies);
+          console.log("Downloaded Packing list", fileName1)
           // await this.handlePDFDownload(req);
           await new Promise((resolve) => setTimeout(resolve, 8000));
 
@@ -781,7 +776,6 @@ export class columbiaService {
       });
       await page.type('input[name="CommercialInvoice_vesselName"]', vesselName);
       // Actual Dispatch date
-      // Actual Dispatch date
       await new Promise((resolve) => setTimeout(resolve, 1000));
       const currentDate1 = new Date(
         `${expectedYear}-${expectedMonth}-${expectedDay}`
@@ -966,9 +960,8 @@ export class columbiaService {
             // Click on the link
             await previewTermsLink.click();
           }
-          await new Promise((resolve) => setTimeout(resolve, 5000));
           // validate
-          await new Promise((resolve) => setTimeout(resolve, 5000));
+          await new Promise((resolve) => setTimeout(resolve, 8000));
           // Trigger the onclick event using JavaScript execution
           await page.evaluate(() => {
             const button = document.querySelector(
@@ -979,18 +972,21 @@ export class columbiaService {
             }
           });
           await new Promise((resolve) => setTimeout(resolve, 5000));
-          const hoverElements2 = await page.$$('div[onclick]');
-          if (hoverElements2.length >= 2) {
-            await hoverElements2[1].hover();
+          // Wait for the "Print / PDF" button and click it
+          const printButton1 = await page.waitForSelector('button.btn-menu.popupmenu-trigger[title="Print / PDF"]', { visible: true });
+          await page.evaluate((btn) => btn.click(), printButton1);
+          console.log('Clicking "Print / PDF"');
+
+          // Wait for the PDF option and click it
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+          const viewPdfOption1 = await page.waitForSelector('a[href^="javascript:loadDocumentPDF"][role="menuitem"]', { visible: true });
+          await viewPdfOption1.click();
+          console.log('Clicked view PDF option');
+          if (viewPdfOption1) {
             console.log('Hovered over the second matching element.');
             await new Promise((resolve) => setTimeout(resolve, 3000));
-            // Finacial PDF
-            const viewPdfOptionSelector2 = "a[href*='loadDocumentPDF']";
-            const viewPdfOption2 = await page.$(viewPdfOptionSelector2);
-            if (!viewPdfOption2) throw new Error('View PDF option not found');
-
-            await viewPdfOption2.click();
             console.log('View PDF option clicked.');
+
             // Wait longer after the click to ensure the request is captured
             await new Promise((resolve) => setTimeout(resolve, 8000));
             if (pdfUrlPL) {

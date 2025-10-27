@@ -1863,7 +1863,7 @@ const InputData: React.FC = () => {
               : selectedRows.length === mainData.length
           }
           onChange={handleHeaderCheckboxSelection}
-          style={{color:'black'}}
+          style={{ color: 'black' }}
           // disabled={false}
           // className='unfrozen-row'
         />
@@ -1874,7 +1874,7 @@ const InputData: React.FC = () => {
           onChange={() => {
             handleRowSelection(params.row.id);
           }}
-          style={{color:'black'}}
+          style={{ color: 'black' }}
           // disabled={false}
           className="unfrozen-row"
         />
@@ -2302,7 +2302,8 @@ const InputData: React.FC = () => {
     // console.log(boNo, 'bono');
     // console.log(coNo, 'cino');
     const resp = await axios.post(
-      `http://172.20.50.183:4015/api/col/getSelectedData`,
+      `http://localhost:4015/api/col/getSelectedData`,
+      // `http://172.20.50.183:4015/api/col/getSelectedData`,
       { ids: selectedRows }
     );
     console.log(resp.data.data, 'resp');
@@ -2324,7 +2325,8 @@ const InputData: React.FC = () => {
     setLoading(true);
     await axios
       // .post(`http://localhost:3020/api/gtn/runGtn`, { ids: selectedRows })
-      .post(`http://172.20.50.183:4015/api/col/callGtn`, {
+      .post(`http://localhost:4015/api/col/callGtn`, {
+        // .post(`http://172.20.50.183:4015/api/col/callGtn`, {
         ids: selectedRows,
         ciNo: ciArr,
         boNo: boArr,
@@ -2595,7 +2597,6 @@ const InputData: React.FC = () => {
   //   setLoading1(false);
   // };
 
-
   const handleChange = (event: React.ChangeEvent<{}>, newValue: StatusEnum) => {
     setValue(newValue);
     setTabName(newValue);
@@ -2652,13 +2653,20 @@ const InputData: React.FC = () => {
 
   const handleDownload = async () => {
     try {
-      const response = await axios.post('http://172.20.50.183:4015/api/col/downloadFileExcel', {}, {
-        responseType: 'blob',
-      });
+      const response = await axios.post(
+        'http://localhost:4015/api/col/downloadFileExcel',
+        {},
+        {
+          // const response = await axios.post('http://172.20.50.183:4015/api/col/downloadFileExcel', {}, {
+          responseType: 'blob',
+        }
+      );
 
-      console.log(response, 'hvjkbkkk')
-  
-      const blob = new Blob([response.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      console.log(response, 'hvjkbkkk');
+
+      const blob = new Blob([response.data], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2667,19 +2675,15 @@ const InputData: React.FC = () => {
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
-  
     } catch (error) {
       console.error('Download error:', error);
     }
   };
 
-  const handleUploadFile = () =>{
+  const handleUploadFile = () => {
     // service.uploadFileBot().then((res:any)=>{
-      
     // })
-  }
-  
-  
+  };
 
   return (
     <>
@@ -2762,7 +2766,6 @@ const InputData: React.FC = () => {
                   onClick={handleUploadFile}
                   sx={{ marginTop: -1, marginBottom: 2, marginLeft: 2 }}
                   endIcon={<UploadFileIcon />}
-                  
                 >
                   Upload Files
                 </Button>
@@ -2862,7 +2865,15 @@ const InputData: React.FC = () => {
       </Card>
 
       <Drawer anchor="right" open={drawerOpen} onClose={handleDrawerToggle}>
-        <Box sx={{ width: 500, p: 2, mt: 10 }}>
+        <Box
+          sx={(theme) => ({
+            width: 500,
+            p: 2,
+            mt: 10,
+            bgcolor: theme.palette.background.paper, // ensures proper background
+            color: theme.palette.text.primary, // ensures text is visible
+          })}
+        >
           <Typography variant="h6" gutterBottom fontWeight="bold">
             Add New Line
           </Typography>
@@ -2874,6 +2885,8 @@ const InputData: React.FC = () => {
               onChange={handleInputChange}
               fullWidth
               margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
             />
             <TextField
               name="ansNumber"
@@ -2882,6 +2895,8 @@ const InputData: React.FC = () => {
               onChange={handleInputChange}
               fullWidth
               margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
             />
             <TextField
               name="bookingNumber"
@@ -2890,46 +2905,9 @@ const InputData: React.FC = () => {
               onChange={handleInputChange}
               fullWidth
               margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
             />
-
-            {/* Dropdown for Loading Port */}
-            {/* <FormControl fullWidth margin="normal">
-              <InputLabel id="loadingPort-label">Loading Port</InputLabel>
-              <Select
-                labelId="loadingPort-label"
-                name="loadingPort"
-                value={formData.loadingPort}
-                // onChange={handleInputChange}
-                label="Loading Port"
-              >
-                <MenuItem value="">
-                  <em>Loading Port</em>
-                </MenuItem>
-                <MenuItem value="Port A">Port A</MenuItem>
-                <MenuItem value="Port B">Port B</MenuItem>
-                <MenuItem value="Port C">Port C</MenuItem>
-              </Select>
-            </FormControl> */}
-
-            {/* Dropdown for Discharge Port */}
-            {/* <FormControl fullWidth margin="normal">
-              <InputLabel id="dischargePort-label">Discharge Port</InputLabel>
-              <Select
-                labelId="dischargePort-label"
-                name="dischargePort"
-                value={formData.dischargePort}
-                // onChange={handleInputChange}
-                label="Discharge Port"
-              >
-                <MenuItem value="">
-                  <em>Discharge Port</em>
-                </MenuItem>
-                <MenuItem value="Port X">Port X</MenuItem>
-                <MenuItem value="Port Y">Port Y</MenuItem>
-                <MenuItem value="Port Z">Port Z</MenuItem>
-              </Select>
-            </FormControl> */}
-
             <TextField
               name="vesselName"
               label="Vessel Name"
@@ -2937,6 +2915,8 @@ const InputData: React.FC = () => {
               onChange={handleInputChange}
               fullWidth
               margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
             />
             <TextField
               name="typeOfShipment"
@@ -2945,6 +2925,8 @@ const InputData: React.FC = () => {
               onChange={handleInputChange}
               fullWidth
               margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
             />
             <TextField
               name="idr"
@@ -2953,6 +2935,8 @@ const InputData: React.FC = () => {
               onChange={handleInputChange}
               fullWidth
               margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
             />
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
               <Button
@@ -2966,6 +2950,7 @@ const InputData: React.FC = () => {
           </form>
         </Box>
       </Drawer>
+
       <Drawer
         anchor="right"
         open={fileUploadDrawerOpen}

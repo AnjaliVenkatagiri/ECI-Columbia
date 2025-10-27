@@ -37,15 +37,15 @@ export class AuthController {
     }
   }
 
-  @Post('/uploadFileBot')
-  async uploadFileBot(): Promise<CommonResponseModel> {
-    try {
-      // console.log(req,'0000')
-      return this.gtnservice.uploadFileBot();
-    } catch (err) {
-      console.log(err, '----');
-    }
-  }
+  // @Post('/uploadFileBot')
+  // async uploadFileBot(): Promise<CommonResponseModel> {
+  //   try {
+  //     // console.log(req,'0000')
+  //     return this.gtnservice.uploadFileBot();
+  //   } catch (err) {
+  //     console.log(err, '----');
+  //   }
+  // }
 
   @Post('/addInputData')
   async addInputData(@Body() req: any): Promise<CommonResponseModel> {
