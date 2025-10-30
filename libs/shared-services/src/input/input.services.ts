@@ -137,4 +137,14 @@ export class INPUTservice extends CommonAxiosService {
       return false;
     }
   }
+
+  async getCiData(req: any, config?: AxiosRequestConfig): Promise<any> {
+    console.log('Fetching CI data for:', req);
+    return await this.axiosPostCall(
+      this.getURLwithMainEndPoint('getCiData'),
+      req,
+      config
+    );
+  }
+
 }

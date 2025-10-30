@@ -42,6 +42,8 @@ export class ColumbiaInputEntity {
     @Column({ name: 'frezze', type: 'varchar'})
     frezze: string;
 
+    @Column({ name: 'remarks', type: 'varchar'})
+    remarks: string;
     
     @CreateDateColumn({
         name: 'created_at',

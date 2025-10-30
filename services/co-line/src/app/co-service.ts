@@ -424,12 +424,10 @@ export class columbiaService {
     let pdfUrlINV = null;
     try {
       await page.goto('https://network.infornexus.com/login');
-
       // Log in
       await page.type('input[name="userid"]', 'balaji.pandu@shahi');
       await page.type('input[name="uPassword"]', 'SEPL@1234');
       await page.click('input#loginButton');
-      console.log('Login button clicked');
       await new Promise((resolve) => setTimeout(resolve, 5000));
       await page.click('#submitbutton');
 
@@ -437,6 +435,7 @@ export class columbiaService {
       // // Navigate to applications and invoice options for Packing List
       await page.waitForSelector('#navmenu__applications', { visible: true });
       await page.click('#navmenu__applications');
+      console.log('Logged in');
 
       await page.waitForSelector('#navmenu__inprogresspackinglists', {
         visible: true,
@@ -559,7 +558,15 @@ export class columbiaService {
         }
       } catch (error) {
         console.error('Error occurred during PDF handling:', error);
-        return;
+        await this.inputRepo.update(
+          { ciNumber: ciNo },
+          {
+            status: 'FAILED',
+            remarks: error.message || 'Error occurred during PDF handling:'
+          }
+        );
+
+        return { status: 'FAILED', ciNo, remarks: error.message };
       }
       // ******************************INVOICE CREATION******************************************
       await page.waitForSelector('#navmenu__create', { visible: true });
@@ -1018,11 +1025,26 @@ export class columbiaService {
       } else {
         console.log('Iframe not found');
       }
-
-      // }
+      console.log("Completed Successfully!!!");
+      await this.inputRepo.update(
+        { ciNumber: ciNo },
+        {
+          status: 'COMPLETED',
+        }
+      );
+      return { status: 'COMPLETED' };
     } catch (error) {
       console.error('Error clicking invoice number:', error);
-      return;
+
+      await this.inputRepo.update(
+        { ciNumber: ciNo },
+        {
+          status: 'FAILED',
+          remarks: error.message || 'Error clicking invoice number'
+        }
+      );
+
+      return { status: 'FAILED', ciNo, remarks: error.message };
     }
   }
 
@@ -1304,4 +1326,17 @@ export class columbiaService {
       console.log(error)
     }
   }
+
+  async getCiData(req: any): Promise<CommonResponseModel> {
+    const ids = req; // adjust if needed
+    console.log('Fetching PO details for:', ids);
+
+    // Example DB fetch or mock response
+    const data = await this.inputRepo.find({
+      where: { id: (ids) }, // if using TypeORM
+    });
+
+    return new CommonResponseModel(true, data.length, 'PO Data fetched', data);
+  }
+
 }

@@ -25,7 +25,7 @@ import { createReadStream } from 'fs';
 @ApiTags('col')
 @Controller('col')
 export class AuthController {
-  constructor(private readonly gtnservice: columbiaService) {}
+  constructor(private readonly gtnservice: columbiaService) { }
 
   @Post('/getInputData')
   async getInputData(): Promise<CommonResponseModel> {
@@ -144,8 +144,6 @@ export class AuthController {
       });
     }
   }
-  
-
 
   // @Post('fillFedexExcelTemplate')
   // @ApiBody({ type: slaIdDTO })
@@ -162,7 +160,6 @@ export class AuthController {
   //     });
   //   }
   // }
-
 
   @Post('/callGtn')
   async callGtn(@Body() req: any): Promise<void> {
@@ -185,6 +182,7 @@ export class AuthController {
       console.log(err, '----');
     }
   }
+  
   @Post('/deleteRecord')
   async deleteRecord(@Body() req: any): Promise<any> {
     try {
@@ -245,6 +243,67 @@ export class AuthController {
     }
   }
 
+  @Post('/handlePDFDownload')
+  async handlePDFDownload(@Body() req: any, @Res() res: Response) {
+    try {
+      const { ciNumber, type } = req;
+      if (!ciNumber) {
+        return res.status(HttpStatus.BAD_REQUEST).send('ciNumber is required');
+      }
+
+      // ✅ Always use project root so it works after deployment too
+      const downloadDir = path.resolve(__dirname, '../../../downloads');
+
+      // ✅ Build both paths
+      const invPath = path.join(downloadDir, `${ciNumber}INV.pdf`);
+      const plPath = path.join(downloadDir, `${ciNumber}PL.pdf`);
+
+      console.log(`Checking files for CI: ${ciNumber}`);
+      console.log('INV Path:', invPath);
+      console.log('PL Path:', plPath);
+
+      const invExists = fs.existsSync(invPath);
+      const plExists = fs.existsSync(plPath);
+
+      // No files found
+      if (!invExists && !plExists) {
+        console.log(`❌ No files found for CI: ${ciNumber}`);
+        return res
+          .status(HttpStatus.NOT_FOUND)
+          .send('No INV or PL files found for this CI number');
+      }
+
+      // If neither type specified — return metadata for frontend
+      if (!type) {
+        const files: any[] = [];
+        if (invExists) files.push({ type: 'INV', fileName: `${ciNumber}INV.pdf` });
+        if (plExists) files.push({ type: 'PL', fileName: `${ciNumber}PL.pdf` });
+        return res.status(HttpStatus.OK).json(files);
+      }
+
+      // ✅ If type is given, stream only that file
+      const filePath = type === 'PL' ? plPath : invPath;
+      if (!fs.existsSync(filePath)) {
+        return res
+          .status(HttpStatus.NOT_FOUND)
+          .send(`${type} file not found for this CI number`);
+      }
+
+      console.log(`✅ Sending ${type} for CI: ${ciNumber}`);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${path.basename(filePath)}"`
+      );
+
+      const fileStream = fs.createReadStream(filePath);
+      fileStream.pipe(res);
+    } catch (err) {
+      console.error('🚨 Error in handlePDFDownload:', err);
+      res.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Error downloading file');
+    }
+  }
+
   // @Post('/saveExcelValuesToInput')
   // @UseInterceptors(FileInterceptor('file'))
   // async saveExcelValuesToInput(
@@ -282,4 +341,16 @@ export class AuthController {
       );
     }
   }
+
+  @Post('/getCiData')
+  async getCiData(@Body() req: any): Promise<CommonResponseModel> {
+    try {
+      console.log('Received PO Data Request:', req);
+      return this.gtnservice.getCiData(req);
+    } catch (err) {
+      console.error('Error in getCiData:', err);
+      throw err;
+    }
+  }
+
 }

@@ -35,7 +35,6 @@ import CircularProgress from '@mui/material/CircularProgress';
 // import CircularIndeterminate from '../icon/inProgress';
 // import { InputGap } from '../../../../services/columbia-service/src/app/dto/input-gap.dto';
 import { InputGap } from '../../../../services/co-line/src/app/dto/input-gap.dto';
-
 import DownloadIcon from '@mui/icons-material/Download';
 import path, { resolve } from 'path';
 import * as fs from 'fs';
@@ -98,7 +97,7 @@ const InputData: React.FC = () => {
   const arr: any[] = [];
   const [cpData, setCPData] = useState<any[]>([]);
   const [cpData1, setCPData1] = useState<any[]>([]);
-
+  
   const tabData = [
     {
       key: StatusEnum.OPEN,
@@ -2411,196 +2410,84 @@ const InputData: React.FC = () => {
     });
   }
 
-  // const downloadFiles = async () => {
-  //   setLoading1(true);
-  //   await new Promise((resolve) => setTimeout(resolve, 2000));
-  //   console.log(selectedRows, 'selectedRows');
-  //   const ids = selectedRows;
-  //   if (selectedRows.length !== 0) {
-  //     service.getPoData(ids).then(async (item: { status: any; data: any; }) => {
-  //       if (item.status) {
-  //         console.log(item.data, 'kjjgbkjbkj');
-  //         let i = 0;
-  //         // item.data.map(async (res) => {
-  //         //   console.log(res, i++, 'jhvhjvjb')
-  //         //   try {
-  //         //     const response = await axios.post(
-  //         //       // `http://172.20.50.183:3020/api/gtn/handlePDFDownload/`,
-  //         //       `http://localhost:3020/api/gtn/handlePDFDownload/`,
-  //         //       { po: res.po },
-  //         //       { responseType: 'blob' }
-  //         //     );
+  const downloadFiles = async () => {
+    setLoading1(true);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    console.log(selectedRows, 'selectedRows');
+    const ids = selectedRows;
+    if (ids.length === 0) {
+      setDisable(false);
+      setLoading1(false);
+      return;
+    }
+    try {
+      const item = await service.getCiData(ids);
+      if (item.status) {
+        console.log(item.data, 'Fetched CI data');
+        for (const res of item.data) {
+          const payload = { ciNumber: res.ciNumber }; // ✅ match backend
+          console.log('Fetching metadata for', res.ciNumber);
+          try {
+            // 1️⃣ Fetch available file types (INV / PL)
+            const metaResponse = await axios.post(
+              `http://localhost:4015/api/col/handlePDFDownload`,
+              payload
+            );
 
-  //         //     console.log(response, 'responsesss')
+            console.log('Metadata response:', metaResponse.data);
 
-  //         //     const blob = new Blob([response.data], { type: 'application/pdf' });
+            if (Array.isArray(metaResponse.data)) {
+              // 2️⃣ Download each available file
+              for (const file of metaResponse.data) {
+                try {
+                  console.log(`Downloading ${file.type} for ${res.ciNumber}`);
 
-  //         //     const downloadUrl = window.URL.createObjectURL(blob);
-  //         //     const link = document.createElement('a');
-  //         //     link.href = downloadUrl;
-  //         //     link.download = `${res.po}INV.pdf`;
-  //         //     document.body.appendChild(link);
-  //         //     link.click();
-  //         //     document.body.removeChild(link);
-  //         //     window.URL.revokeObjectURL(downloadUrl);
-
-  //         //     // setSelectedRows([]);
-  //         //   } catch (error) {
-  //         //     console.error('Error downloading file:', error);
-  //         //   }
-
-  //         //   await new Promise(resolve => setTimeout(resolve, 1000));
-
-  //         //   try {
-  //         //     const response = await axios.post(
-  //         //       // `http://172.20.50.183:3020/api/gtn/handlePDFDownload1/`,
-  //         //       `http://localhost:3020/api/gtn/handlePDFDownload1/`,
-  //         //       { po: res.po },
-  //         //       { responseType: 'blob' }
-  //         //     );
-
-  //         //     console.log(response, 'responsesss')
-
-  //         //     const blob = new Blob([response.data], { type: 'application/pdf' });
-
-  //         //     const downloadUrl = window.URL.createObjectURL(blob);
-
-  //         //     const link = document.createElement('a');
-  //         //     link.href = downloadUrl;
-  //         //     link.download = `${res.po}PL.pdf`;
-
-  //         //     document.body.appendChild(link);
-  //         //     link.click();
-  //         //     document.body.removeChild(link);
-  //         //     window.URL.revokeObjectURL(downloadUrl);
-
-  //         //     // setSelectedRows([]);
-  //         //   } catch (error) {
-  //         //     console.error('Error downloading file:', error);
-  //         //   }
-  //         // })
-  //         for (const res of item.data) {
-  //           try {
-  //             const response = await axios.post(
-  //               `http://172.20.50.183:3020/api/gtn/handlePDFDownload/`,
-  //               { po: res.po },
-  //               { responseType: 'blob' }
-  //             );
-
-  //             const blob = new Blob([response.data], {
-  //               type: 'application/pdf',
-  //             });
-  //             const downloadUrl = window.URL.createObjectURL(blob);
-  //             const link = document.createElement('a');
-  //             link.href = downloadUrl;
-  //             link.download = `${res.po}INV.pdf`;
-  //             document.body.appendChild(link);
-  //             link.click();
-  //             document.body.removeChild(link);
-  //             window.URL.revokeObjectURL(downloadUrl);
-  //           } catch (error) {
-  //             console.error('Error downloading file:', error);
-  //           }
-
-  //           // Delay between requests if needed
-  //           await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  //           try {
-  //             const response = await axios.post(
-  //               `http://172.20.50.183:3020/api/gtn/handlePDFDownload1/`,
-  //               { po: res.po },
-  //               { responseType: 'blob' }
-  //             );
-
-  //             const blob = new Blob([response.data], {
-  //               type: 'application/pdf',
-  //             });
-  //             const downloadUrl = window.URL.createObjectURL(blob);
-  //             const link = document.createElement('a');
-  //             link.href = downloadUrl;
-  //             link.download = `${res.po}PL.pdf`;
-  //             document.body.appendChild(link);
-  //             link.click();
-  //             document.body.removeChild(link);
-  //             window.URL.revokeObjectURL(downloadUrl);
-  //           } catch (error) {
-  //             console.error('Error downloading file:', error);
-  //           }
-  //         }
-  //       }
-  //     });
-  //     setDisable(false);
-  //   } else {
-  //     // service.getAllPoData().then((item) => {
-  //     //   if (item.status) {
-  //     //     item.data.map(async (res) => {
-  //     //       try {
-  //     //         const response = await axios.post(
-  //     //           `http://172.20.50.183:3020/api/gtn/handlePDFDownload/`,
-  //     //           // `http://localhost:3020/api/gtn/handlePDFDownload/`,
-  //     //           { po: res.po },
-  //     //           { responseType: 'blob' }
-  //     //         );
-
-  //     //         console.log(response, 'responsesss')
-
-  //     //         const blob = new Blob([response.data], { type: 'application/pdf' });
-
-  //     //         const downloadUrl = window.URL.createObjectURL(blob);
-  //     //         const link = document.createElement('a');
-  //     //         link.href = downloadUrl;
-  //     //         link.download = `${res.po}INV.pdf`;
-  //     //         document.body.appendChild(link);
-  //     //         link.click();
-  //     //         document.body.removeChild(link);
-  //     //         window.URL.revokeObjectURL(downloadUrl);
-
-  //     //         setSelectedRows([]);
-  //     //       } catch (error) {
-  //     //         console.error('Error downloading file:', error);
-  //     //       }
-
-  //     //       try {
-  //     //         const response = await axios.post(
-  //     //           `http://172.20.50.183:3020/api/gtn/handlePDFDownload1/`,
-  //     //           // `http://localhost:3020/api/gtn/handlePDFDownload1/`,
-  //     //           { po: res.po },
-  //     //           { responseType: 'blob' }
-  //     //         );
-
-  //     //         console.log(response, 'responsesss')
-
-  //     //         const blob = new Blob([response.data], { type: 'application/pdf' });
-
-  //     //         const downloadUrl = window.URL.createObjectURL(blob);
-
-  //     //         const link = document.createElement('a');
-  //     //         link.href = downloadUrl;
-  //     //         link.download = `${res.po}PL.pdf`;
-
-  //     //         document.body.appendChild(link);
-  //     //         link.click();
-  //     //         document.body.removeChild(link);
-  //     //         window.URL.revokeObjectURL(downloadUrl);
-
-  //     //         setSelectedRows([]);
-  //     //       } catch (error) {
-  //     //         console.error('Error downloading file:', error);
-  //     //       }
-  //     //     })
-  //     //   }
-  //     // })
-  //     setDisable(false);
-  //   }
-
-  //   setSelectedRows([]);
-  //   setLoading1(false);
-  // };
+                  const downloadRes = await axios.post(
+                    `http://localhost:4015/api/col/handlePDFDownload`,
+                    { ciNumber: res.ciNumber, type: file.type },
+                    { responseType: 'blob' }
+                  );
+                  // 3️⃣ Create a Blob for download
+                  const blob = new Blob([downloadRes.data], {
+                    type: 'application/pdf',
+                  });
+                  const downloadUrl = window.URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = downloadUrl;
+                  link.download = `${res.ciNumber}_${file.type}.pdf`;
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  window.URL.revokeObjectURL(downloadUrl);
+                } catch (err) {
+                  console.error(
+                    `❌ Error downloading ${file.type} for ${res.ciNumber}:`,
+                    err
+                  );
+                }
+              }
+            }
+          } catch (err) {
+            console.error('❌ Error fetching file metadata:', err);
+          }
+          // Optional delay between downloads
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+      }
+    } catch (err) {
+      console.error('❌ Error fetching CI data:', err);
+    } finally {
+      setDisable(false);
+      setSelectedRows([]);
+      setLoading1(false);
+    }
+  };
 
   const handleChange = (event: React.ChangeEvent<{}>, newValue: StatusEnum) => {
     setValue(newValue);
     setTabName(newValue);
   };
+
   // const downloadFile = () => {
   //   const fileName = 'GAP-GTN ( INPUT FILE ).xlsx'; // Updated file name
   //   const fileUrl = `/downloads/${encodeURIComponent(fileName)}`;
@@ -2753,13 +2640,31 @@ const InputData: React.FC = () => {
                 <Button
                   variant="contained"
                   color="success"
-                  // onClick={downloadFiles}
-                  sx={{ marginTop: -1, marginBottom: 2, marginLeft: 2 }}
-                  endIcon={<DownloadIcon />} // Add this line to include the download icon
-                  disabled={disabled}
+                  onClick={downloadFiles}
+                  sx={{
+                    marginTop: -1,
+                    marginBottom: 2,
+                    marginLeft: 2,
+                    minWidth: 130, // keeps consistent size
+                    position: 'relative', // for spinner overlay
+                  }}
+                  endIcon={<DownloadIcon />}
+                  disabled={disabled || loading1}
                 >
-                  {/* {loading1 ? <CircularIndeterminate /> : 'Download'} */}
+                  Download
+                  {loading1 && (
+                    <CircularProgress
+                      size={20}
+                      color="inherit"
+                      sx={{
+                        position: 'absolute',
+                        right: 40, // place spinner near icon
+                      }}
+                    />
+                  )}
                 </Button>
+
+                {/*
                 <Button
                   variant="contained"
                   color="primary"
@@ -2768,7 +2673,7 @@ const InputData: React.FC = () => {
                   endIcon={<UploadFileIcon />}
                 >
                   Upload Files
-                </Button>
+                </Button>*/}
                 <Button
                   variant="contained"
                   color="secondary"
