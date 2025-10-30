@@ -386,1415 +386,1415 @@ const InputData: React.FC = () => {
   // ))
   // }
 
-  const countriesLoading = [
-    {
-      country: 'AFGHANISTAN',
-    },
-    {
-      country: 'ALAND ISLANDS',
-    },
-    {
-      country: 'ALBANIA',
-    },
-    {
-      country: 'ALGERIA',
-    },
-    {
-      country: 'AMERICAN SAMOA',
-    },
-    {
-      country: 'ANDORRA',
-    },
-    {
-      country: 'ANGUILLA',
-    },
-    {
-      country: 'ANTARCTICA',
-    },
-    {
-      country: 'ANTIGUA AND BARBUDA',
-    },
-    {
-      country: 'ARGENTINA',
-    },
-    {
-      country: 'ARMENIA',
-    },
-    {
-      country: 'ARUBA',
-    },
-    {
-      country: 'AUSTRALIA',
-    },
-    {
-      country: 'AZERBAIJAN',
-    },
-    {
-      country: 'BAHAMAS',
-    },
-    {
-      country: 'BAHRAIN',
-    },
-    {
-      country: 'BANGLADESH',
-    },
-    {
-      country: 'BARBADOS',
-    },
-    {
-      country: 'BELARUS',
-    },
-    {
-      country: 'BELGIUM',
-    },
-    {
-      country: 'BELIZE',
-    },
-    {
-      country: 'BENIN',
-    },
-    {
-      country: 'BERMUDA',
-    },
-    {
-      country: 'BHUTAN',
-    },
-    {
-      country: 'BOLIVIA',
-    },
-    {
-      country: 'BONAIRE',
-    },
-    {
-      country: 'BOSNIA AND HERZEGOVINA',
-    },
-    {
-      country: 'BOTSWANA',
-    },
-    {
-      country: 'BRAZIL',
-    },
-    {
-      country: 'BRITISH INDIAN OCEAN TERRITORY',
-    },
-    {
-      country: 'BRUNEI',
-    },
-    {
-      country: 'BULGARIA',
-    },
-    {
-      country: 'BURKINA FASO',
-    },
-    {
-      country: 'BURUNDI',
-    },
-    {
-      country: 'CAMBODIA',
-    },
-    {
-      country: 'CAMEROON',
-    },
-    {
-      country: 'CANADA',
-    },
-    {
-      country: 'CAPE VERDE',
-    },
-    {
-      country: 'CAYMAN ISLANDS',
-    },
-    {
-      country: 'CENTRAL AFRICAN REPUBLIC',
-    },
-    {
-      country: 'CHAD',
-    },
-    {
-      country: 'CHILE',
-    },
-    {
-      country: 'CHINA',
-    },
-    {
-      country: 'CHRISTMAS ISLAND',
-    },
-    {
-      country: 'COCOS (KEELING) ISLANDS',
-    },
-    {
-      country: 'COLOMBIA',
-    },
-    {
-      country: 'COMOROS',
-    },
-    {
-      country: 'CONGO',
-    },
-    {
-      country: 'COOK ISLANDS',
-    },
-    {
-      country: 'COSTA RICA',
-    },
-    {
-      country: 'CROATIA',
-    },
-    {
-      country: 'CROSS NATIONAL REGIONS',
-    },
-    {
-      country: 'CURACAO',
-    },
-    {
-      country: 'CYPRUS',
-    },
-    {
-      country: 'CZECH REPUBLIC',
-    },
-    {
-      country: 'DENMARK',
-    },
-    {
-      country: 'DJIBOUTI',
-    },
-    {
-      country: 'DOMINICA',
-    },
-    {
-      country: 'DOMINICAN REPUBLIC',
-    },
-    {
-      country: 'ECUADOR',
-    },
-    {
-      country: 'EGYPT',
-    },
-    {
-      country: 'EL SALVADOR',
-    },
-    {
-      country: 'EQUATORIAL GUINEA',
-    },
-    {
-      country: 'ERITREA',
-    },
-    {
-      country: 'ESTONIA',
-    },
-    {
-      country: 'ESWATINI',
-    },
-    {
-      country: 'ETHIOPIA',
-    },
-    {
-      country: 'FAROE ISLANDS',
-    },
-    {
-      country: 'FIJI',
-    },
-    {
-      country: 'FINLAND',
-    },
-    {
-      country: 'FRANCE',
-    },
-    {
-      country: 'FRENCH GUIANA',
-    },
-    {
-      country: 'FRENCH POLYNESIA',
-    },
-    {
-      country: 'FRENCH SOUTHERN TERRITORIES',
-    },
-    {
-      country: 'GABON',
-    },
-    {
-      country: 'GAMBIA',
-    },
-    {
-      country: 'GEORGIA',
-    },
-    {
-      country: 'GERMANY',
-    },
-    {
-      country: 'GHANA',
-    },
-    {
-      country: 'GIBRALTAR',
-    },
-    {
-      country: 'GREECE',
-    },
-    {
-      country: 'GREENLAND',
-    },
-    {
-      country: 'GRENADA',
-    },
-    {
-      country: 'GUADELOUPE',
-    },
-    {
-      country: 'GUAM',
-    },
-    {
-      country: 'GUATEMALA',
-    },
-    {
-      country: 'GUERNSEY',
-    },
-    {
-      country: 'GUINEA',
-    },
-    {
-      country: 'GUINEA-BISSAU',
-    },
-    {
-      country: 'GUYANA',
-    },
-    {
-      country: 'HAITI',
-    },
-    {
-      country: 'HEARD AND MCDONALD ISLANDS',
-    },
-    {
-      country: 'HOLY SEE (VATICAN CITY STATE)',
-    },
-    {
-      country: 'HONDURAS',
-    },
-    {
-      country: 'HONG KONG',
-    },
-    {
-      country: 'HUNGARY',
-    },
-    {
-      country: 'ICELAND',
-    },
-    {
-      country: 'INDIA',
-    },
-    {
-      country: 'INDONESIA',
-    },
-    {
-      country: 'IRELAND',
-    },
-    {
-      country: 'ISLE OF MAN',
-    },
-    {
-      country: 'ISRAEL',
-    },
-    {
-      country: 'ITALY',
-    },
-    {
-      country: 'JAMAICA',
-    },
-    {
-      country: 'JAPAN',
-    },
-    {
-      country: 'JERSEY',
-    },
-    {
-      country: 'JORDAN',
-    },
-    {
-      country: 'KAZAKHSTAN',
-    },
-    {
-      country: 'KENYA',
-    },
-    {
-      country: 'KIRIBATI',
-    },
-    {
-      country: 'KOREA',
-    },
-    {
-      country: 'KUWAIT',
-    },
-    {
-      country: 'KYRGYZSTAN',
-    },
-    {
-      country: 'LAOS',
-    },
-    {
-      country: 'LATVIA',
-    },
-    {
-      country: 'LEBANON',
-    },
-    {
-      country: 'LESOTHO',
-    },
-    {
-      country: 'LIECHTENSTEIN',
-    },
-    {
-      country: 'LITHUANIA',
-    },
-    {
-      country: 'LUXEMBOURG',
-    },
-    {
-      country: 'MACAO',
-    },
-    {
-      country: 'MADAGASCAR',
-    },
-    {
-      country: 'MALAWI',
-    },
-    {
-      country: 'MALAYSIA',
-    },
-    {
-      country: 'MALDIVES',
-    },
-    {
-      country: 'MALI',
-    },
-    {
-      country: 'MALTA',
-    },
-    {
-      country: 'MARSHALL ISLANDS',
-    },
-    {
-      country: 'MARTINIQUE',
-    },
-    {
-      country: 'MAURITANIA',
-    },
-    {
-      country: 'MAURITIUS',
-    },
-    {
-      country: 'MAYOTTE',
-    },
-    {
-      country: 'MEXICO',
-    },
-    {
-      country: 'MICRONESIA, FEDERATED STATES OF',
-    },
-    {
-      country: 'MOLDOVA',
-    },
-    {
-      country: 'MONACO',
-    },
-    {
-      country: 'MONGOLIA',
-    },
-    {
-      country: 'MONTENEGRO',
-    },
-    {
-      country: 'MONTSERRAT',
-    },
-    {
-      country: 'MOROCCO',
-    },
-    {
-      country: 'MOZAMBIQUE',
-    },
-    {
-      country: 'MYANMAR',
-    },
-    {
-      country: 'NAMIBIA',
-    },
-    {
-      country: 'NAURU',
-    },
-    {
-      country: 'NEPAL',
-    },
-    {
-      country: 'NETHERLANDS',
-    },
-    {
-      country: 'NEW CALEDONIA',
-    },
-    {
-      country: 'NEW ZEALAND',
-    },
-    {
-      country: 'NICARAGUA',
-    },
-    {
-      country: 'NIGER',
-    },
-    {
-      country: 'NIGERIA',
-    },
-    {
-      country: 'NIUE',
-    },
-    {
-      country: 'NORFOLK ISLAND',
-    },
-    {
-      country: 'NORTH KOREA',
-    },
-    {
-      country: 'NORTH MACEDONIA',
-    },
-    {
-      country: 'NORTHERN MARIANA ISLANDS',
-    },
-    {
-      country: 'NORWAY',
-    },
-    {
-      country: 'OMAN',
-    },
-    {
-      country: 'PAKISTAN',
-    },
-    {
-      country: 'PALAU',
-    },
-    {
-      country: 'PALESTINE',
-    },
-    {
-      country: 'PANAMA',
-    },
-    {
-      country: 'PAPUA NEW GUINEA',
-    },
-    {
-      country: 'PARAGUAY',
-    },
-    {
-      country: 'PERU',
-    },
-    {
-      country: 'PHILIPPINES',
-    },
-    {
-      country: 'PITCAIRN',
-    },
-    {
-      country: 'POLAND',
-    },
-    {
-      country: 'PORTUGAL',
-    },
-    {
-      country: 'PUERTO RICO',
-    },
-    {
-      country: 'QATAR',
-    },
-    {
-      country: 'REUNION',
-    },
-    {
-      country: 'ROMANIA',
-    },
-    {
-      country: 'RUSSIA',
-    },
-    {
-      country: 'RWANDA',
-    },
-    {
-      country: 'SAINT BARTHELEMY',
-    },
-    {
-      country: 'SAINT HELENA',
-    },
-    {
-      country: 'SAINT KITTS AND NEVIS',
-    },
-    {
-      country: 'SAINT LUCIA',
-    },
-    {
-      country: 'SAINT MARTIN',
-    },
-    {
-      country: 'SAINT PIERRE AND MIQUELON',
-    },
-    {
-      country: 'SAINT VINCENT AND THE GRENADINES',
-    },
-    {
-      country: 'SAMOA',
-    },
-    {
-      country: 'SAN MARINO',
-    },
-    {
-      country: 'SAO TOME AND PRINCIPE',
-    },
-    {
-      country: 'SAUDI ARABIA',
-    },
-    {
-      country: 'SENEGAL',
-    },
-    {
-      country: 'SERBIA',
-    },
-    {
-      country: 'SEYCHELLES',
-    },
-    {
-      country: 'SINGAPORE',
-    },
-    {
-      country: 'SINT MAARTEN (DUTCH PART)',
-    },
-    {
-      country: 'SLOVAKIA',
-    },
-    {
-      country: 'SLOVENIA',
-    },
-    {
-      country: 'SOLOMON ISLANDS',
-    },
-    {
-      country: 'SOMALIA',
-    },
-    {
-      country: 'SOUTH AFRICA',
-    },
-    {
-      country: 'SOUTH GEORGIA AND THE SOUTH SANDWICH ISLANDS',
-    },
-    {
-      country: 'SPAIN',
-    },
-    {
-      country: 'SRI LANKA',
-    },
-    {
-      country: 'SURINAME',
-    },
-    {
-      country: 'SVALBARD AND JAN MAYEN',
-    },
-    {
-      country: 'SWEDEN',
-    },
-    {
-      country: 'SWITZERLAND',
-    },
-    {
-      country: 'TAJIKISTAN',
-    },
-    {
-      country: 'TANZANIA',
-    },
-    {
-      country: 'THAILAND',
-    },
-    {
-      country: 'TIMOR-LESTE',
-    },
-    {
-      country: 'TOGO',
-    },
-    {
-      country: 'TOKELAU',
-    },
-    {
-      country: 'TONGA',
-    },
-    {
-      country: 'TRINIDAD AND TOBAGO',
-    },
-    {
-      country: 'TUNISIA',
-    },
-    {
-      country: 'TURKIYE',
-    },
-    {
-      country: 'TURKMENISTAN',
-    },
-    {
-      country: 'TURKS AND CAICOS ISLANDS',
-    },
-    {
-      country: 'TUVALU',
-    },
-    {
-      country: 'UGANDA',
-    },
-    {
-      country: 'UKRAINE',
-    },
-    {
-      country: 'UNITED ARAB EMIRATES',
-    },
-    {
-      country: 'UNITED KINGDOM',
-    },
-    {
-      country: 'UNITED STATES',
-    },
-    {
-      country: 'UNITED STATES MINOR OUTLYING ISLANDS',
-    },
-    {
-      country: 'URUGUAY',
-    },
-    {
-      country: 'UZBEKISTAN',
-    },
-    {
-      country: 'VANUATU',
-    },
-    {
-      country: 'VENEZUELA',
-    },
-    {
-      country: 'VIETNAM',
-    },
-    {
-      country: 'VIRGIN ISLANDS, BRITISH',
-    },
-    {
-      country: 'VIRGIN ISLANDS, U.S.',
-    },
-    {
-      country: 'WALLIS AND FUTUNA',
-    },
-    {
-      country: 'WESTERN SAHARA',
-    },
-    {
-      country: 'YEMEN',
-    },
-    {
-      country: 'ZAMBIA',
-    },
-    {
-      country: 'ZIMBABWE',
-    },
-  ];
+  // const countriesLoading = [
+  //   {
+  //     country: 'AFGHANISTAN',
+  //   },
+  //   {
+  //     country: 'ALAND ISLANDS',
+  //   },
+  //   {
+  //     country: 'ALBANIA',
+  //   },
+  //   {
+  //     country: 'ALGERIA',
+  //   },
+  //   {
+  //     country: 'AMERICAN SAMOA',
+  //   },
+  //   {
+  //     country: 'ANDORRA',
+  //   },
+  //   {
+  //     country: 'ANGUILLA',
+  //   },
+  //   {
+  //     country: 'ANTARCTICA',
+  //   },
+  //   {
+  //     country: 'ANTIGUA AND BARBUDA',
+  //   },
+  //   {
+  //     country: 'ARGENTINA',
+  //   },
+  //   {
+  //     country: 'ARMENIA',
+  //   },
+  //   {
+  //     country: 'ARUBA',
+  //   },
+  //   {
+  //     country: 'AUSTRALIA',
+  //   },
+  //   {
+  //     country: 'AZERBAIJAN',
+  //   },
+  //   {
+  //     country: 'BAHAMAS',
+  //   },
+  //   {
+  //     country: 'BAHRAIN',
+  //   },
+  //   {
+  //     country: 'BANGLADESH',
+  //   },
+  //   {
+  //     country: 'BARBADOS',
+  //   },
+  //   {
+  //     country: 'BELARUS',
+  //   },
+  //   {
+  //     country: 'BELGIUM',
+  //   },
+  //   {
+  //     country: 'BELIZE',
+  //   },
+  //   {
+  //     country: 'BENIN',
+  //   },
+  //   {
+  //     country: 'BERMUDA',
+  //   },
+  //   {
+  //     country: 'BHUTAN',
+  //   },
+  //   {
+  //     country: 'BOLIVIA',
+  //   },
+  //   {
+  //     country: 'BONAIRE',
+  //   },
+  //   {
+  //     country: 'BOSNIA AND HERZEGOVINA',
+  //   },
+  //   {
+  //     country: 'BOTSWANA',
+  //   },
+  //   {
+  //     country: 'BRAZIL',
+  //   },
+  //   {
+  //     country: 'BRITISH INDIAN OCEAN TERRITORY',
+  //   },
+  //   {
+  //     country: 'BRUNEI',
+  //   },
+  //   {
+  //     country: 'BULGARIA',
+  //   },
+  //   {
+  //     country: 'BURKINA FASO',
+  //   },
+  //   {
+  //     country: 'BURUNDI',
+  //   },
+  //   {
+  //     country: 'CAMBODIA',
+  //   },
+  //   {
+  //     country: 'CAMEROON',
+  //   },
+  //   {
+  //     country: 'CANADA',
+  //   },
+  //   {
+  //     country: 'CAPE VERDE',
+  //   },
+  //   {
+  //     country: 'CAYMAN ISLANDS',
+  //   },
+  //   {
+  //     country: 'CENTRAL AFRICAN REPUBLIC',
+  //   },
+  //   {
+  //     country: 'CHAD',
+  //   },
+  //   {
+  //     country: 'CHILE',
+  //   },
+  //   {
+  //     country: 'CHINA',
+  //   },
+  //   {
+  //     country: 'CHRISTMAS ISLAND',
+  //   },
+  //   {
+  //     country: 'COCOS (KEELING) ISLANDS',
+  //   },
+  //   {
+  //     country: 'COLOMBIA',
+  //   },
+  //   {
+  //     country: 'COMOROS',
+  //   },
+  //   {
+  //     country: 'CONGO',
+  //   },
+  //   {
+  //     country: 'COOK ISLANDS',
+  //   },
+  //   {
+  //     country: 'COSTA RICA',
+  //   },
+  //   {
+  //     country: 'CROATIA',
+  //   },
+  //   {
+  //     country: 'CROSS NATIONAL REGIONS',
+  //   },
+  //   {
+  //     country: 'CURACAO',
+  //   },
+  //   {
+  //     country: 'CYPRUS',
+  //   },
+  //   {
+  //     country: 'CZECH REPUBLIC',
+  //   },
+  //   {
+  //     country: 'DENMARK',
+  //   },
+  //   {
+  //     country: 'DJIBOUTI',
+  //   },
+  //   {
+  //     country: 'DOMINICA',
+  //   },
+  //   {
+  //     country: 'DOMINICAN REPUBLIC',
+  //   },
+  //   {
+  //     country: 'ECUADOR',
+  //   },
+  //   {
+  //     country: 'EGYPT',
+  //   },
+  //   {
+  //     country: 'EL SALVADOR',
+  //   },
+  //   {
+  //     country: 'EQUATORIAL GUINEA',
+  //   },
+  //   {
+  //     country: 'ERITREA',
+  //   },
+  //   {
+  //     country: 'ESTONIA',
+  //   },
+  //   {
+  //     country: 'ESWATINI',
+  //   },
+  //   {
+  //     country: 'ETHIOPIA',
+  //   },
+  //   {
+  //     country: 'FAROE ISLANDS',
+  //   },
+  //   {
+  //     country: 'FIJI',
+  //   },
+  //   {
+  //     country: 'FINLAND',
+  //   },
+  //   {
+  //     country: 'FRANCE',
+  //   },
+  //   {
+  //     country: 'FRENCH GUIANA',
+  //   },
+  //   {
+  //     country: 'FRENCH POLYNESIA',
+  //   },
+  //   {
+  //     country: 'FRENCH SOUTHERN TERRITORIES',
+  //   },
+  //   {
+  //     country: 'GABON',
+  //   },
+  //   {
+  //     country: 'GAMBIA',
+  //   },
+  //   {
+  //     country: 'GEORGIA',
+  //   },
+  //   {
+  //     country: 'GERMANY',
+  //   },
+  //   {
+  //     country: 'GHANA',
+  //   },
+  //   {
+  //     country: 'GIBRALTAR',
+  //   },
+  //   {
+  //     country: 'GREECE',
+  //   },
+  //   {
+  //     country: 'GREENLAND',
+  //   },
+  //   {
+  //     country: 'GRENADA',
+  //   },
+  //   {
+  //     country: 'GUADELOUPE',
+  //   },
+  //   {
+  //     country: 'GUAM',
+  //   },
+  //   {
+  //     country: 'GUATEMALA',
+  //   },
+  //   {
+  //     country: 'GUERNSEY',
+  //   },
+  //   {
+  //     country: 'GUINEA',
+  //   },
+  //   {
+  //     country: 'GUINEA-BISSAU',
+  //   },
+  //   {
+  //     country: 'GUYANA',
+  //   },
+  //   {
+  //     country: 'HAITI',
+  //   },
+  //   {
+  //     country: 'HEARD AND MCDONALD ISLANDS',
+  //   },
+  //   {
+  //     country: 'HOLY SEE (VATICAN CITY STATE)',
+  //   },
+  //   {
+  //     country: 'HONDURAS',
+  //   },
+  //   {
+  //     country: 'HONG KONG',
+  //   },
+  //   {
+  //     country: 'HUNGARY',
+  //   },
+  //   {
+  //     country: 'ICELAND',
+  //   },
+  //   {
+  //     country: 'INDIA',
+  //   },
+  //   {
+  //     country: 'INDONESIA',
+  //   },
+  //   {
+  //     country: 'IRELAND',
+  //   },
+  //   {
+  //     country: 'ISLE OF MAN',
+  //   },
+  //   {
+  //     country: 'ISRAEL',
+  //   },
+  //   {
+  //     country: 'ITALY',
+  //   },
+  //   {
+  //     country: 'JAMAICA',
+  //   },
+  //   {
+  //     country: 'JAPAN',
+  //   },
+  //   {
+  //     country: 'JERSEY',
+  //   },
+  //   {
+  //     country: 'JORDAN',
+  //   },
+  //   {
+  //     country: 'KAZAKHSTAN',
+  //   },
+  //   {
+  //     country: 'KENYA',
+  //   },
+  //   {
+  //     country: 'KIRIBATI',
+  //   },
+  //   {
+  //     country: 'KOREA',
+  //   },
+  //   {
+  //     country: 'KUWAIT',
+  //   },
+  //   {
+  //     country: 'KYRGYZSTAN',
+  //   },
+  //   {
+  //     country: 'LAOS',
+  //   },
+  //   {
+  //     country: 'LATVIA',
+  //   },
+  //   {
+  //     country: 'LEBANON',
+  //   },
+  //   {
+  //     country: 'LESOTHO',
+  //   },
+  //   {
+  //     country: 'LIECHTENSTEIN',
+  //   },
+  //   {
+  //     country: 'LITHUANIA',
+  //   },
+  //   {
+  //     country: 'LUXEMBOURG',
+  //   },
+  //   {
+  //     country: 'MACAO',
+  //   },
+  //   {
+  //     country: 'MADAGASCAR',
+  //   },
+  //   {
+  //     country: 'MALAWI',
+  //   },
+  //   {
+  //     country: 'MALAYSIA',
+  //   },
+  //   {
+  //     country: 'MALDIVES',
+  //   },
+  //   {
+  //     country: 'MALI',
+  //   },
+  //   {
+  //     country: 'MALTA',
+  //   },
+  //   {
+  //     country: 'MARSHALL ISLANDS',
+  //   },
+  //   {
+  //     country: 'MARTINIQUE',
+  //   },
+  //   {
+  //     country: 'MAURITANIA',
+  //   },
+  //   {
+  //     country: 'MAURITIUS',
+  //   },
+  //   {
+  //     country: 'MAYOTTE',
+  //   },
+  //   {
+  //     country: 'MEXICO',
+  //   },
+  //   {
+  //     country: 'MICRONESIA, FEDERATED STATES OF',
+  //   },
+  //   {
+  //     country: 'MOLDOVA',
+  //   },
+  //   {
+  //     country: 'MONACO',
+  //   },
+  //   {
+  //     country: 'MONGOLIA',
+  //   },
+  //   {
+  //     country: 'MONTENEGRO',
+  //   },
+  //   {
+  //     country: 'MONTSERRAT',
+  //   },
+  //   {
+  //     country: 'MOROCCO',
+  //   },
+  //   {
+  //     country: 'MOZAMBIQUE',
+  //   },
+  //   {
+  //     country: 'MYANMAR',
+  //   },
+  //   {
+  //     country: 'NAMIBIA',
+  //   },
+  //   {
+  //     country: 'NAURU',
+  //   },
+  //   {
+  //     country: 'NEPAL',
+  //   },
+  //   {
+  //     country: 'NETHERLANDS',
+  //   },
+  //   {
+  //     country: 'NEW CALEDONIA',
+  //   },
+  //   {
+  //     country: 'NEW ZEALAND',
+  //   },
+  //   {
+  //     country: 'NICARAGUA',
+  //   },
+  //   {
+  //     country: 'NIGER',
+  //   },
+  //   {
+  //     country: 'NIGERIA',
+  //   },
+  //   {
+  //     country: 'NIUE',
+  //   },
+  //   {
+  //     country: 'NORFOLK ISLAND',
+  //   },
+  //   {
+  //     country: 'NORTH KOREA',
+  //   },
+  //   {
+  //     country: 'NORTH MACEDONIA',
+  //   },
+  //   {
+  //     country: 'NORTHERN MARIANA ISLANDS',
+  //   },
+  //   {
+  //     country: 'NORWAY',
+  //   },
+  //   {
+  //     country: 'OMAN',
+  //   },
+  //   {
+  //     country: 'PAKISTAN',
+  //   },
+  //   {
+  //     country: 'PALAU',
+  //   },
+  //   {
+  //     country: 'PALESTINE',
+  //   },
+  //   {
+  //     country: 'PANAMA',
+  //   },
+  //   {
+  //     country: 'PAPUA NEW GUINEA',
+  //   },
+  //   {
+  //     country: 'PARAGUAY',
+  //   },
+  //   {
+  //     country: 'PERU',
+  //   },
+  //   {
+  //     country: 'PHILIPPINES',
+  //   },
+  //   {
+  //     country: 'PITCAIRN',
+  //   },
+  //   {
+  //     country: 'POLAND',
+  //   },
+  //   {
+  //     country: 'PORTUGAL',
+  //   },
+  //   {
+  //     country: 'PUERTO RICO',
+  //   },
+  //   {
+  //     country: 'QATAR',
+  //   },
+  //   {
+  //     country: 'REUNION',
+  //   },
+  //   {
+  //     country: 'ROMANIA',
+  //   },
+  //   {
+  //     country: 'RUSSIA',
+  //   },
+  //   {
+  //     country: 'RWANDA',
+  //   },
+  //   {
+  //     country: 'SAINT BARTHELEMY',
+  //   },
+  //   {
+  //     country: 'SAINT HELENA',
+  //   },
+  //   {
+  //     country: 'SAINT KITTS AND NEVIS',
+  //   },
+  //   {
+  //     country: 'SAINT LUCIA',
+  //   },
+  //   {
+  //     country: 'SAINT MARTIN',
+  //   },
+  //   {
+  //     country: 'SAINT PIERRE AND MIQUELON',
+  //   },
+  //   {
+  //     country: 'SAINT VINCENT AND THE GRENADINES',
+  //   },
+  //   {
+  //     country: 'SAMOA',
+  //   },
+  //   {
+  //     country: 'SAN MARINO',
+  //   },
+  //   {
+  //     country: 'SAO TOME AND PRINCIPE',
+  //   },
+  //   {
+  //     country: 'SAUDI ARABIA',
+  //   },
+  //   {
+  //     country: 'SENEGAL',
+  //   },
+  //   {
+  //     country: 'SERBIA',
+  //   },
+  //   {
+  //     country: 'SEYCHELLES',
+  //   },
+  //   {
+  //     country: 'SINGAPORE',
+  //   },
+  //   {
+  //     country: 'SINT MAARTEN (DUTCH PART)',
+  //   },
+  //   {
+  //     country: 'SLOVAKIA',
+  //   },
+  //   {
+  //     country: 'SLOVENIA',
+  //   },
+  //   {
+  //     country: 'SOLOMON ISLANDS',
+  //   },
+  //   {
+  //     country: 'SOMALIA',
+  //   },
+  //   {
+  //     country: 'SOUTH AFRICA',
+  //   },
+  //   {
+  //     country: 'SOUTH GEORGIA AND THE SOUTH SANDWICH ISLANDS',
+  //   },
+  //   {
+  //     country: 'SPAIN',
+  //   },
+  //   {
+  //     country: 'SRI LANKA',
+  //   },
+  //   {
+  //     country: 'SURINAME',
+  //   },
+  //   {
+  //     country: 'SVALBARD AND JAN MAYEN',
+  //   },
+  //   {
+  //     country: 'SWEDEN',
+  //   },
+  //   {
+  //     country: 'SWITZERLAND',
+  //   },
+  //   {
+  //     country: 'TAJIKISTAN',
+  //   },
+  //   {
+  //     country: 'TANZANIA',
+  //   },
+  //   {
+  //     country: 'THAILAND',
+  //   },
+  //   {
+  //     country: 'TIMOR-LESTE',
+  //   },
+  //   {
+  //     country: 'TOGO',
+  //   },
+  //   {
+  //     country: 'TOKELAU',
+  //   },
+  //   {
+  //     country: 'TONGA',
+  //   },
+  //   {
+  //     country: 'TRINIDAD AND TOBAGO',
+  //   },
+  //   {
+  //     country: 'TUNISIA',
+  //   },
+  //   {
+  //     country: 'TURKIYE',
+  //   },
+  //   {
+  //     country: 'TURKMENISTAN',
+  //   },
+  //   {
+  //     country: 'TURKS AND CAICOS ISLANDS',
+  //   },
+  //   {
+  //     country: 'TUVALU',
+  //   },
+  //   {
+  //     country: 'UGANDA',
+  //   },
+  //   {
+  //     country: 'UKRAINE',
+  //   },
+  //   {
+  //     country: 'UNITED ARAB EMIRATES',
+  //   },
+  //   {
+  //     country: 'UNITED KINGDOM',
+  //   },
+  //   {
+  //     country: 'UNITED STATES',
+  //   },
+  //   {
+  //     country: 'UNITED STATES MINOR OUTLYING ISLANDS',
+  //   },
+  //   {
+  //     country: 'URUGUAY',
+  //   },
+  //   {
+  //     country: 'UZBEKISTAN',
+  //   },
+  //   {
+  //     country: 'VANUATU',
+  //   },
+  //   {
+  //     country: 'VENEZUELA',
+  //   },
+  //   {
+  //     country: 'VIETNAM',
+  //   },
+  //   {
+  //     country: 'VIRGIN ISLANDS, BRITISH',
+  //   },
+  //   {
+  //     country: 'VIRGIN ISLANDS, U.S.',
+  //   },
+  //   {
+  //     country: 'WALLIS AND FUTUNA',
+  //   },
+  //   {
+  //     country: 'WESTERN SAHARA',
+  //   },
+  //   {
+  //     country: 'YEMEN',
+  //   },
+  //   {
+  //     country: 'ZAMBIA',
+  //   },
+  //   {
+  //     country: 'ZIMBABWE',
+  //   },
+  // ];
 
-  const countriesDischarge = [
-    {
-      country: 'AFGHANISTAN',
-    },
-    {
-      country: 'ALAND ISLANDS',
-    },
-    {
-      country: 'ALBANIA',
-    },
-    {
-      country: 'ALGERIA',
-    },
-    {
-      country: 'AMERICAN SAMOA',
-    },
-    {
-      country: 'ANDORRA',
-    },
-    {
-      country: 'ANGUILLA',
-    },
-    {
-      country: 'ANTARCTICA',
-    },
-    {
-      country: 'ANTIGUA AND BARBUDA',
-    },
-    {
-      country: 'ARGENTINA',
-    },
-    {
-      country: 'ARMENIA',
-    },
-    {
-      country: 'ARUBA',
-    },
-    {
-      country: 'AUSTRALIA',
-    },
-    {
-      country: 'AZERBAIJAN',
-    },
-    {
-      country: 'BAHAMAS',
-    },
-    {
-      country: 'BAHRAIN',
-    },
-    {
-      country: 'BANGLADESH',
-    },
-    {
-      country: 'BARBADOS',
-    },
-    {
-      country: 'BELARUS',
-    },
-    {
-      country: 'BELGIUM',
-    },
-    {
-      country: 'BELIZE',
-    },
-    {
-      country: 'BENIN',
-    },
-    {
-      country: 'BERMUDA',
-    },
-    {
-      country: 'BHUTAN',
-    },
-    {
-      country: 'BOLIVIA',
-    },
-    {
-      country: 'BONAIRE',
-    },
-    {
-      country: 'BOSNIA AND HERZEGOVINA',
-    },
-    {
-      country: 'BOTSWANA',
-    },
-    {
-      country: 'BRAZIL',
-    },
-    {
-      country: 'BRITISH INDIAN OCEAN TERRITORY',
-    },
-    {
-      country: 'BRUNEI',
-    },
-    {
-      country: 'BULGARIA',
-    },
-    {
-      country: 'BURKINA FASO',
-    },
-    {
-      country: 'BURUNDI',
-    },
-    {
-      country: 'CAMBODIA',
-    },
-    {
-      country: 'CAMEROON',
-    },
-    {
-      country: 'CANADA',
-    },
-    {
-      country: 'CAPE VERDE',
-    },
-    {
-      country: 'CAYMAN ISLANDS',
-    },
-    {
-      country: 'CENTRAL AFRICAN REPUBLIC',
-    },
-    {
-      country: 'CHAD',
-    },
-    {
-      country: 'CHILE',
-    },
-    {
-      country: 'CHINA',
-    },
-    {
-      country: 'CHRISTMAS ISLAND',
-    },
-    {
-      country: 'COCOS (KEELING) ISLANDS',
-    },
-    {
-      country: 'COLOMBIA',
-    },
-    {
-      country: 'COMOROS',
-    },
-    {
-      country: 'CONGO',
-    },
-    {
-      country: 'COOK ISLANDS',
-    },
-    {
-      country: 'COSTA RICA',
-    },
-    {
-      country: 'CROATIA',
-    },
-    {
-      country: 'CROSS NATIONAL REGIONS',
-    },
-    {
-      country: 'CURACAO',
-    },
-    {
-      country: 'CYPRUS',
-    },
-    {
-      country: 'CZECH REPUBLIC',
-    },
-    {
-      country: 'DENMARK',
-    },
-    {
-      country: 'DJIBOUTI',
-    },
-    {
-      country: 'DOMINICA',
-    },
-    {
-      country: 'DOMINICAN REPUBLIC',
-    },
-    {
-      country: 'ECUADOR',
-    },
-    {
-      country: 'EGYPT',
-    },
-    {
-      country: 'EL SALVADOR',
-    },
-    {
-      country: 'EQUATORIAL GUINEA',
-    },
-    {
-      country: 'ERITREA',
-    },
-    {
-      country: 'ESTONIA',
-    },
-    {
-      country: 'ESWATINI',
-    },
-    {
-      country: 'ETHIOPIA',
-    },
-    {
-      country: 'FAROE ISLANDS',
-    },
-    {
-      country: 'FIJI',
-    },
-    {
-      country: 'FINLAND',
-    },
-    {
-      country: 'FRANCE',
-    },
-    {
-      country: 'FRENCH GUIANA',
-    },
-    {
-      country: 'FRENCH POLYNESIA',
-    },
-    {
-      country: 'FRENCH SOUTHERN TERRITORIES',
-    },
-    {
-      country: 'GABON',
-    },
-    {
-      country: 'GAMBIA',
-    },
-    {
-      country: 'GEORGIA',
-    },
-    {
-      country: 'GERMANY',
-    },
-    {
-      country: 'GHANA',
-    },
-    {
-      country: 'GIBRALTAR',
-    },
-    {
-      country: 'GREECE',
-    },
-    {
-      country: 'GREENLAND',
-    },
-    {
-      country: 'GRENADA',
-    },
-    {
-      country: 'GUADELOUPE',
-    },
-    {
-      country: 'GUAM',
-    },
-    {
-      country: 'GUATEMALA',
-    },
-    {
-      country: 'GUERNSEY',
-    },
-    {
-      country: 'GUINEA',
-    },
-    {
-      country: 'GUINEA-BISSAU',
-    },
-    {
-      country: 'GUYANA',
-    },
-    {
-      country: 'HAITI',
-    },
-    {
-      country: 'HEARD AND MCDONALD ISLANDS',
-    },
-    {
-      country: 'HOLY SEE (VATICAN CITY STATE)',
-    },
-    {
-      country: 'HONDURAS',
-    },
-    {
-      country: 'HONG KONG',
-    },
-    {
-      country: 'HUNGARY',
-    },
-    {
-      country: 'ICELAND',
-    },
-    {
-      country: 'INDIA',
-    },
-    {
-      country: 'INDONESIA',
-    },
-    {
-      country: 'IRELAND',
-    },
-    {
-      country: 'ISLE OF MAN',
-    },
-    {
-      country: 'ISRAEL',
-    },
-    {
-      country: 'ITALY',
-    },
-    {
-      country: 'JAMAICA',
-    },
-    {
-      country: 'JAPAN',
-    },
-    {
-      country: 'JERSEY',
-    },
-    {
-      country: 'JORDAN',
-    },
-    {
-      country: 'KAZAKHSTAN',
-    },
-    {
-      country: 'KENYA',
-    },
-    {
-      country: 'KIRIBATI',
-    },
-    {
-      country: 'KOREA',
-    },
-    {
-      country: 'KUWAIT',
-    },
-    {
-      country: 'KYRGYZSTAN',
-    },
-    {
-      country: 'LAOS',
-    },
-    {
-      country: 'LATVIA',
-    },
-    {
-      country: 'LEBANON',
-    },
-    {
-      country: 'LESOTHO',
-    },
-    {
-      country: 'LIECHTENSTEIN',
-    },
-    {
-      country: 'LITHUANIA',
-    },
-    {
-      country: 'LUXEMBOURG',
-    },
-    {
-      country: 'MACAO',
-    },
-    {
-      country: 'MADAGASCAR',
-    },
-    {
-      country: 'MALAWI',
-    },
-    {
-      country: 'MALAYSIA',
-    },
-    {
-      country: 'MALDIVES',
-    },
-    {
-      country: 'MALI',
-    },
-    {
-      country: 'MALTA',
-    },
-    {
-      country: 'MARSHALL ISLANDS',
-    },
-    {
-      country: 'MARTINIQUE',
-    },
-    {
-      country: 'MAURITANIA',
-    },
-    {
-      country: 'MAURITIUS',
-    },
-    {
-      country: 'MAYOTTE',
-    },
-    {
-      country: 'MEXICO',
-    },
-    {
-      country: 'MICRONESIA, FEDERATED STATES OF',
-    },
-    {
-      country: 'MOLDOVA',
-    },
-    {
-      country: 'MONACO',
-    },
-    {
-      country: 'MONGOLIA',
-    },
-    {
-      country: 'MONTENEGRO',
-    },
-    {
-      country: 'MONTSERRAT',
-    },
-    {
-      country: 'MOROCCO',
-    },
-    {
-      country: 'MOZAMBIQUE',
-    },
-    {
-      country: 'MYANMAR',
-    },
-    {
-      country: 'NAMIBIA',
-    },
-    {
-      country: 'NAURU',
-    },
-    {
-      country: 'NEPAL',
-    },
-    {
-      country: 'NETHERLANDS',
-    },
-    {
-      country: 'NEW CALEDONIA',
-    },
-    {
-      country: 'NEW ZEALAND',
-    },
-    {
-      country: 'NICARAGUA',
-    },
-    {
-      country: 'NIGER',
-    },
-    {
-      country: 'NIGERIA',
-    },
-    {
-      country: 'NIUE',
-    },
-    {
-      country: 'NORFOLK ISLAND',
-    },
-    {
-      country: 'NORTH KOREA',
-    },
-    {
-      country: 'NORTH MACEDONIA',
-    },
-    {
-      country: 'NORTHERN MARIANA ISLANDS',
-    },
-    {
-      country: 'NORWAY',
-    },
-    {
-      country: 'OMAN',
-    },
-    {
-      country: 'PAKISTAN',
-    },
-    {
-      country: 'PALAU',
-    },
-    {
-      country: 'PALESTINE',
-    },
-    {
-      country: 'PANAMA',
-    },
-    {
-      country: 'PAPUA NEW GUINEA',
-    },
-    {
-      country: 'PARAGUAY',
-    },
-    {
-      country: 'PERU',
-    },
-    {
-      country: 'PHILIPPINES',
-    },
-    {
-      country: 'PITCAIRN',
-    },
-    {
-      country: 'POLAND',
-    },
-    {
-      country: 'PORTUGAL',
-    },
-    {
-      country: 'PUERTO RICO',
-    },
-    {
-      country: 'QATAR',
-    },
-    {
-      country: 'REUNION',
-    },
-    {
-      country: 'ROMANIA',
-    },
-    {
-      country: 'RUSSIA',
-    },
-    {
-      country: 'RWANDA',
-    },
-    {
-      country: 'SAINT BARTHELEMY',
-    },
-    {
-      country: 'SAINT HELENA',
-    },
-    {
-      country: 'SAINT KITTS AND NEVIS',
-    },
-    {
-      country: 'SAINT LUCIA',
-    },
-    {
-      country: 'SAINT MARTIN',
-    },
-    {
-      country: 'SAINT PIERRE AND MIQUELON',
-    },
-    {
-      country: 'SAINT VINCENT AND THE GRENADINES',
-    },
-    {
-      country: 'SAMOA',
-    },
-    {
-      country: 'SAN MARINO',
-    },
-    {
-      country: 'SAO TOME AND PRINCIPE',
-    },
-    {
-      country: 'SAUDI ARABIA',
-    },
-    {
-      country: 'SENEGAL',
-    },
-    {
-      country: 'SERBIA',
-    },
-    {
-      country: 'SEYCHELLES',
-    },
-    {
-      country: 'SINGAPORE',
-    },
-    {
-      country: 'SINT MAARTEN (DUTCH PART)',
-    },
-    {
-      country: 'SLOVAKIA',
-    },
-    {
-      country: 'SLOVENIA',
-    },
-    {
-      country: 'SOLOMON ISLANDS',
-    },
-    {
-      country: 'SOMALIA',
-    },
-    {
-      country: 'SOUTH AFRICA',
-    },
-    {
-      country: 'SOUTH GEORGIA AND THE SOUTH SANDWICH ISLANDS',
-    },
-    {
-      country: 'SPAIN',
-    },
-    {
-      country: 'SRI LANKA',
-    },
-    {
-      country: 'SURINAME',
-    },
-    {
-      country: 'SVALBARD AND JAN MAYEN',
-    },
-    {
-      country: 'SWEDEN',
-    },
-    {
-      country: 'SWITZERLAND',
-    },
-    {
-      country: 'TAJIKISTAN',
-    },
-    {
-      country: 'TANZANIA',
-    },
-    {
-      country: 'THAILAND',
-    },
-    {
-      country: 'TIMOR-LESTE',
-    },
-    {
-      country: 'TOGO',
-    },
-    {
-      country: 'TOKELAU',
-    },
-    {
-      country: 'TONGA',
-    },
-    {
-      country: 'TRINIDAD AND TOBAGO',
-    },
-    {
-      country: 'TUNISIA',
-    },
-    {
-      country: 'TURKIYE',
-    },
-    {
-      country: 'TURKMENISTAN',
-    },
-    {
-      country: 'TURKS AND CAICOS ISLANDS',
-    },
-    {
-      country: 'TUVALU',
-    },
-    {
-      country: 'UGANDA',
-    },
-    {
-      country: 'UKRAINE',
-    },
-    {
-      country: 'UNITED ARAB EMIRATES',
-    },
-    {
-      country: 'UNITED KINGDOM',
-    },
-    {
-      country: 'UNITED STATES',
-    },
-    {
-      country: 'UNITED STATES MINOR OUTLYING ISLANDS',
-    },
-    {
-      country: 'URUGUAY',
-    },
-    {
-      country: 'UZBEKISTAN',
-    },
-    {
-      country: 'VANUATU',
-    },
-    {
-      country: 'VENEZUELA',
-    },
-    {
-      country: 'VIETNAM',
-    },
-    {
-      country: 'VIRGIN ISLANDS, BRITISH',
-    },
-    {
-      country: 'VIRGIN ISLANDS, U.S.',
-    },
-    {
-      country: 'WALLIS AND FUTUNA',
-    },
-    {
-      country: 'WESTERN SAHARA',
-    },
-    {
-      country: 'YEMEN',
-    },
-    {
-      country: 'ZAMBIA',
-    },
-    {
-      country: 'ZIMBABWE',
-    },
-  ];
+  // const countriesDischarge = [
+  //   {
+  //     country: 'AFGHANISTAN',
+  //   },
+  //   {
+  //     country: 'ALAND ISLANDS',
+  //   },
+  //   {
+  //     country: 'ALBANIA',
+  //   },
+  //   {
+  //     country: 'ALGERIA',
+  //   },
+  //   {
+  //     country: 'AMERICAN SAMOA',
+  //   },
+  //   {
+  //     country: 'ANDORRA',
+  //   },
+  //   {
+  //     country: 'ANGUILLA',
+  //   },
+  //   {
+  //     country: 'ANTARCTICA',
+  //   },
+  //   {
+  //     country: 'ANTIGUA AND BARBUDA',
+  //   },
+  //   {
+  //     country: 'ARGENTINA',
+  //   },
+  //   {
+  //     country: 'ARMENIA',
+  //   },
+  //   {
+  //     country: 'ARUBA',
+  //   },
+  //   {
+  //     country: 'AUSTRALIA',
+  //   },
+  //   {
+  //     country: 'AZERBAIJAN',
+  //   },
+  //   {
+  //     country: 'BAHAMAS',
+  //   },
+  //   {
+  //     country: 'BAHRAIN',
+  //   },
+  //   {
+  //     country: 'BANGLADESH',
+  //   },
+  //   {
+  //     country: 'BARBADOS',
+  //   },
+  //   {
+  //     country: 'BELARUS',
+  //   },
+  //   {
+  //     country: 'BELGIUM',
+  //   },
+  //   {
+  //     country: 'BELIZE',
+  //   },
+  //   {
+  //     country: 'BENIN',
+  //   },
+  //   {
+  //     country: 'BERMUDA',
+  //   },
+  //   {
+  //     country: 'BHUTAN',
+  //   },
+  //   {
+  //     country: 'BOLIVIA',
+  //   },
+  //   {
+  //     country: 'BONAIRE',
+  //   },
+  //   {
+  //     country: 'BOSNIA AND HERZEGOVINA',
+  //   },
+  //   {
+  //     country: 'BOTSWANA',
+  //   },
+  //   {
+  //     country: 'BRAZIL',
+  //   },
+  //   {
+  //     country: 'BRITISH INDIAN OCEAN TERRITORY',
+  //   },
+  //   {
+  //     country: 'BRUNEI',
+  //   },
+  //   {
+  //     country: 'BULGARIA',
+  //   },
+  //   {
+  //     country: 'BURKINA FASO',
+  //   },
+  //   {
+  //     country: 'BURUNDI',
+  //   },
+  //   {
+  //     country: 'CAMBODIA',
+  //   },
+  //   {
+  //     country: 'CAMEROON',
+  //   },
+  //   {
+  //     country: 'CANADA',
+  //   },
+  //   {
+  //     country: 'CAPE VERDE',
+  //   },
+  //   {
+  //     country: 'CAYMAN ISLANDS',
+  //   },
+  //   {
+  //     country: 'CENTRAL AFRICAN REPUBLIC',
+  //   },
+  //   {
+  //     country: 'CHAD',
+  //   },
+  //   {
+  //     country: 'CHILE',
+  //   },
+  //   {
+  //     country: 'CHINA',
+  //   },
+  //   {
+  //     country: 'CHRISTMAS ISLAND',
+  //   },
+  //   {
+  //     country: 'COCOS (KEELING) ISLANDS',
+  //   },
+  //   {
+  //     country: 'COLOMBIA',
+  //   },
+  //   {
+  //     country: 'COMOROS',
+  //   },
+  //   {
+  //     country: 'CONGO',
+  //   },
+  //   {
+  //     country: 'COOK ISLANDS',
+  //   },
+  //   {
+  //     country: 'COSTA RICA',
+  //   },
+  //   {
+  //     country: 'CROATIA',
+  //   },
+  //   {
+  //     country: 'CROSS NATIONAL REGIONS',
+  //   },
+  //   {
+  //     country: 'CURACAO',
+  //   },
+  //   {
+  //     country: 'CYPRUS',
+  //   },
+  //   {
+  //     country: 'CZECH REPUBLIC',
+  //   },
+  //   {
+  //     country: 'DENMARK',
+  //   },
+  //   {
+  //     country: 'DJIBOUTI',
+  //   },
+  //   {
+  //     country: 'DOMINICA',
+  //   },
+  //   {
+  //     country: 'DOMINICAN REPUBLIC',
+  //   },
+  //   {
+  //     country: 'ECUADOR',
+  //   },
+  //   {
+  //     country: 'EGYPT',
+  //   },
+  //   {
+  //     country: 'EL SALVADOR',
+  //   },
+  //   {
+  //     country: 'EQUATORIAL GUINEA',
+  //   },
+  //   {
+  //     country: 'ERITREA',
+  //   },
+  //   {
+  //     country: 'ESTONIA',
+  //   },
+  //   {
+  //     country: 'ESWATINI',
+  //   },
+  //   {
+  //     country: 'ETHIOPIA',
+  //   },
+  //   {
+  //     country: 'FAROE ISLANDS',
+  //   },
+  //   {
+  //     country: 'FIJI',
+  //   },
+  //   {
+  //     country: 'FINLAND',
+  //   },
+  //   {
+  //     country: 'FRANCE',
+  //   },
+  //   {
+  //     country: 'FRENCH GUIANA',
+  //   },
+  //   {
+  //     country: 'FRENCH POLYNESIA',
+  //   },
+  //   {
+  //     country: 'FRENCH SOUTHERN TERRITORIES',
+  //   },
+  //   {
+  //     country: 'GABON',
+  //   },
+  //   {
+  //     country: 'GAMBIA',
+  //   },
+  //   {
+  //     country: 'GEORGIA',
+  //   },
+  //   {
+  //     country: 'GERMANY',
+  //   },
+  //   {
+  //     country: 'GHANA',
+  //   },
+  //   {
+  //     country: 'GIBRALTAR',
+  //   },
+  //   {
+  //     country: 'GREECE',
+  //   },
+  //   {
+  //     country: 'GREENLAND',
+  //   },
+  //   {
+  //     country: 'GRENADA',
+  //   },
+  //   {
+  //     country: 'GUADELOUPE',
+  //   },
+  //   {
+  //     country: 'GUAM',
+  //   },
+  //   {
+  //     country: 'GUATEMALA',
+  //   },
+  //   {
+  //     country: 'GUERNSEY',
+  //   },
+  //   {
+  //     country: 'GUINEA',
+  //   },
+  //   {
+  //     country: 'GUINEA-BISSAU',
+  //   },
+  //   {
+  //     country: 'GUYANA',
+  //   },
+  //   {
+  //     country: 'HAITI',
+  //   },
+  //   {
+  //     country: 'HEARD AND MCDONALD ISLANDS',
+  //   },
+  //   {
+  //     country: 'HOLY SEE (VATICAN CITY STATE)',
+  //   },
+  //   {
+  //     country: 'HONDURAS',
+  //   },
+  //   {
+  //     country: 'HONG KONG',
+  //   },
+  //   {
+  //     country: 'HUNGARY',
+  //   },
+  //   {
+  //     country: 'ICELAND',
+  //   },
+  //   {
+  //     country: 'INDIA',
+  //   },
+  //   {
+  //     country: 'INDONESIA',
+  //   },
+  //   {
+  //     country: 'IRELAND',
+  //   },
+  //   {
+  //     country: 'ISLE OF MAN',
+  //   },
+  //   {
+  //     country: 'ISRAEL',
+  //   },
+  //   {
+  //     country: 'ITALY',
+  //   },
+  //   {
+  //     country: 'JAMAICA',
+  //   },
+  //   {
+  //     country: 'JAPAN',
+  //   },
+  //   {
+  //     country: 'JERSEY',
+  //   },
+  //   {
+  //     country: 'JORDAN',
+  //   },
+  //   {
+  //     country: 'KAZAKHSTAN',
+  //   },
+  //   {
+  //     country: 'KENYA',
+  //   },
+  //   {
+  //     country: 'KIRIBATI',
+  //   },
+  //   {
+  //     country: 'KOREA',
+  //   },
+  //   {
+  //     country: 'KUWAIT',
+  //   },
+  //   {
+  //     country: 'KYRGYZSTAN',
+  //   },
+  //   {
+  //     country: 'LAOS',
+  //   },
+  //   {
+  //     country: 'LATVIA',
+  //   },
+  //   {
+  //     country: 'LEBANON',
+  //   },
+  //   {
+  //     country: 'LESOTHO',
+  //   },
+  //   {
+  //     country: 'LIECHTENSTEIN',
+  //   },
+  //   {
+  //     country: 'LITHUANIA',
+  //   },
+  //   {
+  //     country: 'LUXEMBOURG',
+  //   },
+  //   {
+  //     country: 'MACAO',
+  //   },
+  //   {
+  //     country: 'MADAGASCAR',
+  //   },
+  //   {
+  //     country: 'MALAWI',
+  //   },
+  //   {
+  //     country: 'MALAYSIA',
+  //   },
+  //   {
+  //     country: 'MALDIVES',
+  //   },
+  //   {
+  //     country: 'MALI',
+  //   },
+  //   {
+  //     country: 'MALTA',
+  //   },
+  //   {
+  //     country: 'MARSHALL ISLANDS',
+  //   },
+  //   {
+  //     country: 'MARTINIQUE',
+  //   },
+  //   {
+  //     country: 'MAURITANIA',
+  //   },
+  //   {
+  //     country: 'MAURITIUS',
+  //   },
+  //   {
+  //     country: 'MAYOTTE',
+  //   },
+  //   {
+  //     country: 'MEXICO',
+  //   },
+  //   {
+  //     country: 'MICRONESIA, FEDERATED STATES OF',
+  //   },
+  //   {
+  //     country: 'MOLDOVA',
+  //   },
+  //   {
+  //     country: 'MONACO',
+  //   },
+  //   {
+  //     country: 'MONGOLIA',
+  //   },
+  //   {
+  //     country: 'MONTENEGRO',
+  //   },
+  //   {
+  //     country: 'MONTSERRAT',
+  //   },
+  //   {
+  //     country: 'MOROCCO',
+  //   },
+  //   {
+  //     country: 'MOZAMBIQUE',
+  //   },
+  //   {
+  //     country: 'MYANMAR',
+  //   },
+  //   {
+  //     country: 'NAMIBIA',
+  //   },
+  //   {
+  //     country: 'NAURU',
+  //   },
+  //   {
+  //     country: 'NEPAL',
+  //   },
+  //   {
+  //     country: 'NETHERLANDS',
+  //   },
+  //   {
+  //     country: 'NEW CALEDONIA',
+  //   },
+  //   {
+  //     country: 'NEW ZEALAND',
+  //   },
+  //   {
+  //     country: 'NICARAGUA',
+  //   },
+  //   {
+  //     country: 'NIGER',
+  //   },
+  //   {
+  //     country: 'NIGERIA',
+  //   },
+  //   {
+  //     country: 'NIUE',
+  //   },
+  //   {
+  //     country: 'NORFOLK ISLAND',
+  //   },
+  //   {
+  //     country: 'NORTH KOREA',
+  //   },
+  //   {
+  //     country: 'NORTH MACEDONIA',
+  //   },
+  //   {
+  //     country: 'NORTHERN MARIANA ISLANDS',
+  //   },
+  //   {
+  //     country: 'NORWAY',
+  //   },
+  //   {
+  //     country: 'OMAN',
+  //   },
+  //   {
+  //     country: 'PAKISTAN',
+  //   },
+  //   {
+  //     country: 'PALAU',
+  //   },
+  //   {
+  //     country: 'PALESTINE',
+  //   },
+  //   {
+  //     country: 'PANAMA',
+  //   },
+  //   {
+  //     country: 'PAPUA NEW GUINEA',
+  //   },
+  //   {
+  //     country: 'PARAGUAY',
+  //   },
+  //   {
+  //     country: 'PERU',
+  //   },
+  //   {
+  //     country: 'PHILIPPINES',
+  //   },
+  //   {
+  //     country: 'PITCAIRN',
+  //   },
+  //   {
+  //     country: 'POLAND',
+  //   },
+  //   {
+  //     country: 'PORTUGAL',
+  //   },
+  //   {
+  //     country: 'PUERTO RICO',
+  //   },
+  //   {
+  //     country: 'QATAR',
+  //   },
+  //   {
+  //     country: 'REUNION',
+  //   },
+  //   {
+  //     country: 'ROMANIA',
+  //   },
+  //   {
+  //     country: 'RUSSIA',
+  //   },
+  //   {
+  //     country: 'RWANDA',
+  //   },
+  //   {
+  //     country: 'SAINT BARTHELEMY',
+  //   },
+  //   {
+  //     country: 'SAINT HELENA',
+  //   },
+  //   {
+  //     country: 'SAINT KITTS AND NEVIS',
+  //   },
+  //   {
+  //     country: 'SAINT LUCIA',
+  //   },
+  //   {
+  //     country: 'SAINT MARTIN',
+  //   },
+  //   {
+  //     country: 'SAINT PIERRE AND MIQUELON',
+  //   },
+  //   {
+  //     country: 'SAINT VINCENT AND THE GRENADINES',
+  //   },
+  //   {
+  //     country: 'SAMOA',
+  //   },
+  //   {
+  //     country: 'SAN MARINO',
+  //   },
+  //   {
+  //     country: 'SAO TOME AND PRINCIPE',
+  //   },
+  //   {
+  //     country: 'SAUDI ARABIA',
+  //   },
+  //   {
+  //     country: 'SENEGAL',
+  //   },
+  //   {
+  //     country: 'SERBIA',
+  //   },
+  //   {
+  //     country: 'SEYCHELLES',
+  //   },
+  //   {
+  //     country: 'SINGAPORE',
+  //   },
+  //   {
+  //     country: 'SINT MAARTEN (DUTCH PART)',
+  //   },
+  //   {
+  //     country: 'SLOVAKIA',
+  //   },
+  //   {
+  //     country: 'SLOVENIA',
+  //   },
+  //   {
+  //     country: 'SOLOMON ISLANDS',
+  //   },
+  //   {
+  //     country: 'SOMALIA',
+  //   },
+  //   {
+  //     country: 'SOUTH AFRICA',
+  //   },
+  //   {
+  //     country: 'SOUTH GEORGIA AND THE SOUTH SANDWICH ISLANDS',
+  //   },
+  //   {
+  //     country: 'SPAIN',
+  //   },
+  //   {
+  //     country: 'SRI LANKA',
+  //   },
+  //   {
+  //     country: 'SURINAME',
+  //   },
+  //   {
+  //     country: 'SVALBARD AND JAN MAYEN',
+  //   },
+  //   {
+  //     country: 'SWEDEN',
+  //   },
+  //   {
+  //     country: 'SWITZERLAND',
+  //   },
+  //   {
+  //     country: 'TAJIKISTAN',
+  //   },
+  //   {
+  //     country: 'TANZANIA',
+  //   },
+  //   {
+  //     country: 'THAILAND',
+  //   },
+  //   {
+  //     country: 'TIMOR-LESTE',
+  //   },
+  //   {
+  //     country: 'TOGO',
+  //   },
+  //   {
+  //     country: 'TOKELAU',
+  //   },
+  //   {
+  //     country: 'TONGA',
+  //   },
+  //   {
+  //     country: 'TRINIDAD AND TOBAGO',
+  //   },
+  //   {
+  //     country: 'TUNISIA',
+  //   },
+  //   {
+  //     country: 'TURKIYE',
+  //   },
+  //   {
+  //     country: 'TURKMENISTAN',
+  //   },
+  //   {
+  //     country: 'TURKS AND CAICOS ISLANDS',
+  //   },
+  //   {
+  //     country: 'TUVALU',
+  //   },
+  //   {
+  //     country: 'UGANDA',
+  //   },
+  //   {
+  //     country: 'UKRAINE',
+  //   },
+  //   {
+  //     country: 'UNITED ARAB EMIRATES',
+  //   },
+  //   {
+  //     country: 'UNITED KINGDOM',
+  //   },
+  //   {
+  //     country: 'UNITED STATES',
+  //   },
+  //   {
+  //     country: 'UNITED STATES MINOR OUTLYING ISLANDS',
+  //   },
+  //   {
+  //     country: 'URUGUAY',
+  //   },
+  //   {
+  //     country: 'UZBEKISTAN',
+  //   },
+  //   {
+  //     country: 'VANUATU',
+  //   },
+  //   {
+  //     country: 'VENEZUELA',
+  //   },
+  //   {
+  //     country: 'VIETNAM',
+  //   },
+  //   {
+  //     country: 'VIRGIN ISLANDS, BRITISH',
+  //   },
+  //   {
+  //     country: 'VIRGIN ISLANDS, U.S.',
+  //   },
+  //   {
+  //     country: 'WALLIS AND FUTUNA',
+  //   },
+  //   {
+  //     country: 'WESTERN SAHARA',
+  //   },
+  //   {
+  //     country: 'YEMEN',
+  //   },
+  //   {
+  //     country: 'ZAMBIA',
+  //   },
+  //   {
+  //     country: 'ZIMBABWE',
+  //   },
+  // ];
 
   const formetedData = dropdownPort.map((item: any) => ({
     id: item.id,
@@ -1891,316 +1891,21 @@ const InputData: React.FC = () => {
     { field: 'ci_number', headerName: 'CI Number', flex: 1 },
     { field: 'ans_number', headerName: 'ANS Number', flex: 1 },
     { field: 'booking_number', headerName: 'Booking Number', flex: 1 },
-    // {
-    //   field: 'country',
-    //   headerName: 'Loading Port Country',
-    //   flex: 1,
-    //   renderCell: (params: any) => {
-    //     // const defaultCountry = countriesLoading.find(
-    //     //   (country) => country.country === params.row.country
-    //     // );
-    //     return params.row.frezze === 'FREZZE' ? (
-    //       params.row.country
-    //     ) : (
-    //       <Autocomplete
-    //         options={countriesLoading}
-    //         getOptionLabel={(option) => option?.country || ''}
-    //         // defaultValue={defaultCountry}
-    //         renderInput={(params) => (
-    //           <TextField
-    //             {...params}
-    //             label="Select Country"
-    //             variant="outlined"
-    //             size="small"
-    //           />
-    //         )}
-    //         onChange={(event, value) => {
-    //           // Handle the selection change
-    //           console.log(value);
-    //           getDropdownPortData(value);
-    //         }}
-    //         style={{ width: '100%', marginTop: '8px' }}
-    //       />
-    //     );
-    //   },
-    // },
-    // {
-    //   field: 'loading_port',
-    //   headerName: 'Loading Port',
-    //   flex: 1,
-    //   renderCell: (params: any) =>
-    //     params.row.frezze === 'FREZZE' ? (
-    //       params.row.loading_port
-    //     ) : (
-    //       <Autocomplete
-    //         options={formetedData}
-    //         getOptionLabel={(option) => option?.port || ''}
-    //         defaultValue={params.row.loading_port}
-    //         renderInput={(params) => (
-    //           <TextField
-    //             {...params}
-    //             label="Select Port"
-    //             variant="outlined"
-    //             size="small"
-    //             key={params.id}
-    //           />
-    //         )}
-    //         onChange={(event, value) => {
-    //           // Handle the selection change
-    //           console.log(value, params.row.id);
-    //           // getDropdownPortData(value);
-    //           // setCPData((prev)=> [...prev, value])
-    //           const req = new DataSave();
-    //           req.country = value?.country;
-    //           req.port = value?.port;
-    //           req.id = params.row.id;
-    //           addValue(req);
-    //           console.log(cpData, 'spData');
-    //         }}
-    //         style={{ width: '100%', marginTop: '8px' }}
-    //         key={params.row.id}
-    //       />
-    //     ),
-    // },
-    // {
-    //   field: 'country_discharge',
-    //   headerName: 'Discharge Port Country',
-    //   flex: 1,
-    //   renderCell: (params: any) => {
-    //     // const defaultCountry = countriesDischarge.find(
-    //     //   (country) => country.country === params.row.country_discharge
-    //     // );
-
-    //     // console.log(
-    //     //   params.row.country_discharge,
-    //     //   'params.row.country_discharge'
-    //     // );
-
-    //     // if (defaultCountry) {
-    //     //   // getDefaultData(defaultCountry);
-    //     // }
-
-    //     return params.row.frezze === 'FREZZE' ? (
-    //       params.row.country_discharge
-    //     ) : (
-    //       <Autocomplete
-    //         options={countriesDischarge}
-    //         getOptionLabel={(option) => option.country}
-    //         // defaultValue={defaultCountry}
-    //         renderInput={(params) => (
-    //           <TextField
-    //             {...params}
-    //             label="Select Country"
-    //             variant="outlined"
-    //             size="small"
-    //           />
-    //         )}
-    //         onChange={(event, value) => {
-    //           // Handle the selection change
-    //           console.log(value);
-    //           getDropdownPortData1(value);
-    //         }}
-    //         style={{ width: '100%', marginTop: '8px' }}
-    //       />
-    //     );
-    //   },
-    // },
-    // {
-    //   field: 'discharge_port',
-    //   headerName: 'Discharge Port',
-    //   flex: 1,
-    //   renderCell: (params: any) => {
-    //     // const defaultPort = formetedData1.find(
-    //     //   (port) => port.port === params.row.discharge_port
-    //     // );
-    //     // console.log(params.row.discharge_port, 'params.row.discharge_port')
-    //     return params.row.frezze === 'FREZZE' ? (
-    //       params.row.discharge_port
-    //     ) : (
-    //       <Autocomplete
-    //         options={formetedData1}
-    //         getOptionLabel={(option) => option?.port || ''}
-    //         defaultValue={params.row.discharge_port}
-    //         renderInput={(params) => (
-    //           <TextField
-    //             {...params}
-    //             label="Select Port"
-    //             variant="outlined"
-    //             size="small"
-    //           />
-    //         )}
-    //         onChange={(event, value) => {
-    //           // Handle the selection change
-    //           console.log(value);
-    //           // getDropdownPortData(value);
-    //           const req = new DataSave();
-    //           req.country = value?.country;
-    //           req.port = value?.port;
-    //           req.id = params.row.id;
-    //           addValue1(req);
-    //           console.log(cpData1, 'spData1');
-    //         }}
-    //         style={{ width: '100%', marginTop: '8px' }}
-    //       />
-    //     );
-    //   },
-    // },
+  
     { field: 'vessel_name', headerName: 'Vessel Name', flex: 1 },
     { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
-    { field: 'idr', headerName: 'IDR', flex: 1 },
-    {
-      field: 'country',
-      headerName: 'Loading Port Country',
-      flex: 1,
-      renderCell: (params: any) => {
-        // const defaultCountry = countriesLoading.find(
-        //   (country) => country.country === params.row.country
-        // );
-        return params.row.frezze === 'FREZZE' ? (
-          params.row.country
-        ) : (
-          <Autocomplete
-            options={countriesLoading}
-            getOptionLabel={(option) => option?.country || ''}
-            // defaultValue={defaultCountry}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Select Country"
-                variant="outlined"
-                size="small"
-              />
-            )}
-            onChange={(event, value) => {
-              // Handle the selection change
-              console.log(value);
-              getDropdownPortData(value);
-            }}
-            style={{ width: '100%', marginTop: '8px' }}
-          />
-        );
-      },
-    },
+    // { field: 'idr', headerName: 'IDR', flex: 1 },
     {
       field: 'loading_port',
       headerName: 'Loading Port',
       flex: 1,
-      renderCell: (params: any) =>
-        params.row.frezze === 'FREZZE' ? (
-          params.row.loading_port
-        ) : (
-          <Autocomplete
-            options={formetedData}
-            getOptionLabel={(option) => option?.port || ''}
-            defaultValue={params.row.loading_port}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Select Port"
-                variant="outlined"
-                size="small"
-                key={params.id}
-              />
-            )}
-            onChange={(event, value) => {
-              // Handle the selection change
-              console.log(value, params.row.id);
-              // getDropdownPortData(value);
-              // setCPData((prev)=> [...prev, value])
-              const req = new DataSave();
-              req.country = value?.country;
-              req.port = value?.port;
-              req.id = params.row.id;
-              addValue(req);
-              console.log(cpData, 'spData');
-            }}
-            style={{ width: '100%', marginTop: '8px' }}
-            key={params.row.id}
-          />
-        ),
-    },
-    {
-      field: 'country_discharge',
-      headerName: 'Discharge Port Country',
-      flex: 1,
-      renderCell: (params: any) => {
-        // const defaultCountry = countriesDischarge.find(
-        //   (country) => country.country === params.row.country_discharge
-        // );
-
-        // console.log(
-        //   params.row.country_discharge,
-        //   'params.row.country_discharge'
-        // );
-
-        // if (defaultCountry) {
-        //   // getDefaultData(defaultCountry);
-        // }
-
-        return params.row.frezze === 'FREZZE' ? (
-          params.row.country_discharge
-        ) : (
-          <Autocomplete
-            options={countriesDischarge}
-            getOptionLabel={(option) => option.country}
-            // defaultValue={defaultCountry}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Select Country"
-                variant="outlined"
-                size="small"
-              />
-            )}
-            onChange={(event, value) => {
-              // Handle the selection change
-              console.log(value);
-              getDropdownPortData1(value);
-            }}
-            style={{ width: '100%', marginTop: '8px' }}
-          />
-        );
-      },
+     
     },
     {
       field: 'discharge_port',
       headerName: 'Discharge Port',
       flex: 1,
-      renderCell: (params: any) => {
-        // const defaultPort = formetedData1.find(
-        //   (port) => port.port === params.row.discharge_port
-        // );
-        // console.log(params.row.discharge_port, 'params.row.discharge_port')
-        return params.row.frezze === 'FREZZE' ? (
-          params.row.discharge_port
-        ) : (
-          <Autocomplete
-            options={formetedData1}
-            getOptionLabel={(option) => option?.port || ''}
-            defaultValue={params.row.discharge_port}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Select Port"
-                variant="outlined"
-                size="small"
-              />
-            )}
-            onChange={(event, value) => {
-              // Handle the selection change
-              console.log(value);
-              // getDropdownPortData(value);
-              const req = new DataSave();
-              req.country = value?.country;
-              req.port = value?.port;
-              req.id = params.row.id;
-              addValue1(req);
-              console.log(cpData1, 'spData1');
-            }}
-            style={{ width: '100%', marginTop: '8px' }}
-          />
-        );
-      },
+      
     },
   ];
 

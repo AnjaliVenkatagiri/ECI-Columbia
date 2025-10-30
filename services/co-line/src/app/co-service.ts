@@ -276,6 +276,8 @@ export class columbiaService {
       entity.ansNumber = req.ansNumber;
       entity.bookingNumber = req.bookingNumber;
       entity.vesselName = req.vesselName;
+      entity.dischargePort = req.dischargePort;
+      entity.loadingPort = req.loadingPort;
       entity.typeOfShipment = req.typeOfShipment;
       entity.idr = req.idr;
       entity.status = req.status;
@@ -311,7 +313,7 @@ export class columbiaService {
         entity.ansNumber = rec['ASN Number'];
         entity.bookingNumber = rec['Booking Number'];
         entity.loadingPort = rec['Loading Port (City Code)'];
-        entity.dischargePort = rec['Discharge Port (City Name)'];
+        entity.dischargePort = rec['Discharge Port (City Code)'];
         entity.vesselName = rec['Vessel Name'];
         entity.typeOfShipment = rec['Type of Shipment'];
         entity.idr = rec['IDR'];
