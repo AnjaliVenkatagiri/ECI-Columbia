@@ -30,8 +30,11 @@ export class ColumbiaInputEntity {
     @Column({ name: 'type_of_shipment', type: 'varchar'})
     typeOfShipment: string;
 
-    @Column({ name: 'idr', type: 'varchar'})
-    idr: string;
+    // @Column({ name: 'idr', type: 'varchar'})
+    // idr: string;
+
+    @Column({ name: 'invoice_issue_date', type: 'date', nullable: true })
+    invoiceIssueDate: string;
 
     @Column({ name: 'status', type: 'enum', enum: StatusEnum })
     status: string;

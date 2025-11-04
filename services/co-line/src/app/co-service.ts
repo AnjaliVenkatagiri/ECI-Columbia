@@ -30,7 +30,7 @@ export class columbiaService {
     private inputRepo: Repository<ColumbiaInputEntity>,
     @InjectRepository(DropdownColumbiaEntity)
     private dropRepo: Repository<DropdownColumbiaEntity>
-  ) { }
+  ) {}
 
   async getSelectedData(req: any): Promise<CommonResponseModel> {
     try {
@@ -279,7 +279,17 @@ export class columbiaService {
       entity.dischargePort = req.dischargePort;
       entity.loadingPort = req.loadingPort;
       entity.typeOfShipment = req.typeOfShipment;
-      entity.idr = req.idr;
+      // entity.idr = req.idr;
+      // entity.invoiceIssueDate = req.invoiceIssueDate;
+      if (req.invoiceIssueDate) {
+        const date = new Date(req.invoiceIssueDate);
+        entity.invoiceIssueDate = !isNaN(date.getTime())
+          ? date.toISOString().split('T')[0]
+          : null;
+      } else {
+        entity.invoiceIssueDate = null;
+      }
+
       entity.status = req.status;
       const data = await this.inputRepo.save(entity);
       if (data) {
@@ -316,7 +326,8 @@ export class columbiaService {
         entity.dischargePort = rec['Discharge Port (City Code)'];
         entity.vesselName = rec['Vessel Name'];
         entity.typeOfShipment = rec['Type of Shipment'];
-        entity.idr = rec['IDR'];
+        // entity.idr = rec['IDR'];
+        entity.invoiceIssueDate = rec['Invoice Issue Date'] || null;
         saveData.push(entity);
       }
 
@@ -410,7 +421,8 @@ export class columbiaService {
     dischargePortCountry: any,
     vesselName: any,
     typeShip: any,
-    idr: any
+    idr: any,
+    invoiceIssueDate: any
   ) {
     // console.log(req, 'reeq', req.boNo[0]);
     // for (let i = 0; i < req.boNo.length; i++) {
@@ -524,13 +536,19 @@ export class columbiaService {
         // Wait for and hover over the specified element
         // Wait for all matching div elements with inline style, or other identifiers
         // Wait for the "Print / PDF" button and click it
-        const printButton = await page.waitForSelector('button.btn-menu.popupmenu-trigger[title="Print / PDF"]', { visible: true });
+        const printButton = await page.waitForSelector(
+          'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
+          { visible: true }
+        );
         await page.evaluate((btn) => btn.click(), printButton);
         console.log('Clicking "Print / PDF"');
 
         // Wait for the PDF option and click it
         await new Promise((resolve) => setTimeout(resolve, 2000));
-        const viewPdfOption = await page.waitForSelector('a[href="javascript:loadPDF();"][role="menuitem"]', { visible: true });
+        const viewPdfOption = await page.waitForSelector(
+          'a[href="javascript:loadPDF();"][role="menuitem"]',
+          { visible: true }
+        );
         await viewPdfOption.click();
         console.log('Clicked view PDF option');
         // Wait longer after the click to ensure the request is captured
@@ -543,7 +561,7 @@ export class columbiaService {
           // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
           const fileName1 = `${ciNo}PL.pdf`;
           await this.downloadPdf(pdfUrlPL, fileName1, cookies);
-          console.log("Downloaded Packing list", fileName1)
+          console.log('Downloaded Packing list', fileName1);
           // await this.handlePDFDownload(req);
           await new Promise((resolve) => setTimeout(resolve, 8000));
 
@@ -564,7 +582,7 @@ export class columbiaService {
           { ciNumber: ciNo },
           {
             status: 'FAILED',
-            remarks: error.message || 'Error occurred during PDF handling:'
+            remarks: error.message || 'Error occurred during PDF handling:',
           }
         );
 
@@ -982,13 +1000,19 @@ export class columbiaService {
           });
           await new Promise((resolve) => setTimeout(resolve, 5000));
           // Wait for the "Print / PDF" button and click it
-          const printButton1 = await page.waitForSelector('button.btn-menu.popupmenu-trigger[title="Print / PDF"]', { visible: true });
+          const printButton1 = await page.waitForSelector(
+            'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
+            { visible: true }
+          );
           await page.evaluate((btn) => btn.click(), printButton1);
           console.log('Clicking "Print / PDF"');
 
           // Wait for the PDF option and click it
           await new Promise((resolve) => setTimeout(resolve, 2000));
-          const viewPdfOption1 = await page.waitForSelector('a[href^="javascript:loadDocumentPDF"][role="menuitem"]', { visible: true });
+          const viewPdfOption1 = await page.waitForSelector(
+            'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
+            { visible: true }
+          );
           await viewPdfOption1.click();
           console.log('Clicked view PDF option');
           if (viewPdfOption1) {
@@ -1027,7 +1051,7 @@ export class columbiaService {
       } else {
         console.log('Iframe not found');
       }
-      console.log("Completed Successfully!!!");
+      console.log('Completed Successfully!!!');
       await this.inputRepo.update(
         { ciNumber: ciNo },
         {
@@ -1042,7 +1066,7 @@ export class columbiaService {
         { ciNumber: ciNo },
         {
           status: 'FAILED',
-          remarks: error.message || 'Error clicking invoice number'
+          remarks: error.message || 'Error clicking invoice number',
         }
       );
 
@@ -1064,7 +1088,8 @@ export class columbiaService {
           req.dischargePortCountry[i],
           req.vesselName[i],
           req.typeShip[i],
-          req.idr[i]
+          req.idr[i],
+          req.invoiceIssueDate[i]
         );
       }
     } catch (error) {
@@ -1325,7 +1350,7 @@ export class columbiaService {
       }
       return 'true';
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   }
 
@@ -1335,10 +1360,9 @@ export class columbiaService {
 
     // Example DB fetch or mock response
     const data = await this.inputRepo.find({
-      where: { id: (ids) }, // if using TypeORM
+      where: { id: ids }, // if using TypeORM
     });
 
     return new CommonResponseModel(true, data.length, 'PO Data fetched', data);
   }
-
 }

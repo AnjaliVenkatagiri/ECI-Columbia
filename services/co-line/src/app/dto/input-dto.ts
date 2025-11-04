@@ -25,8 +25,10 @@ export class InputDto {
   @ApiProperty()
   typeOfShipment: string;
 
+  // @ApiProperty()
+  // idr: string;
   @ApiProperty()
-  idr: string;
+  invoiceIssueDate: string;
 
   @ApiProperty()
   status: string;

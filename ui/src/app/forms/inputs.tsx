@@ -49,7 +49,8 @@ interface RowData {
   dischargePort: string;
   vesselName: string;
   typeOfShipment: string;
-  idr: string;
+  // idr: string;
+  invoiceIssueDate: string;
   status: StatusEnum;
   sNo?: number; // Optional because it will be added later
 }
@@ -77,7 +78,8 @@ const InputData: React.FC = () => {
     dischargePort: '',
     vesselName: '',
     typeOfShipment: '',
-    idr: '',
+    // idr: '',
+    invoiceIssueDate: '',
     status: StatusEnum.OPEN, // Set default status to OPEN
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -97,7 +99,7 @@ const InputData: React.FC = () => {
   const arr: any[] = [];
   const [cpData, setCPData] = useState<any[]>([]);
   const [cpData1, setCPData1] = useState<any[]>([]);
-  
+
   const tabData = [
     {
       key: StatusEnum.OPEN,
@@ -1837,6 +1839,9 @@ const InputData: React.FC = () => {
     {
       field: 'select',
       headerName: '',
+      disableColumnMenu: true,
+      sortable: false,
+      filterable: false,
       renderHeader: () => (
         <Checkbox
           // checked={selectedRows.length === mainData.length}
@@ -1890,21 +1895,20 @@ const InputData: React.FC = () => {
     { field: 'ci_number', headerName: 'CI Number', flex: 1 },
     { field: 'ans_number', headerName: 'ANS Number', flex: 1 },
     { field: 'booking_number', headerName: 'Booking Number', flex: 1 },
-  
+
     { field: 'vessel_name', headerName: 'Vessel Name', flex: 1 },
     { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
     // { field: 'idr', headerName: 'IDR', flex: 1 },
+    { field: 'invoice_issue_date', headerName: 'Invoice issue date', flex: 1 },
     {
       field: 'loading_port',
       headerName: 'Loading Port',
       flex: 1,
-     
     },
     {
       field: 'discharge_port',
       headerName: 'Discharge Port',
       flex: 1,
-      
     },
   ];
 
@@ -1964,37 +1968,73 @@ const InputData: React.FC = () => {
     });
   };
 
+  // const handleHeaderCheckboxSelection = (
+  //   event: React.ChangeEvent<HTMLInputElement>
+  // ) => {
+  //   if (event.target.checked) {
+  //     if (tabName === 'COMPLETED') {
+  //       const visibleRows = mainData.filter(
+  //         (row) => row.status === 'COMPLETED'
+  //       );
+
+  //       setSelectedRows(visibleRows.map((row) => row.id));
+  //       setBoNo(visibleRows.map((row) => row.bookingNumber));
+  //       setCoNo(visibleRows.map((row) => row.ciNumber));
+  //     }
+  //     if (tabName === 'OPEN') {
+  //       const visibleRows = mainData.filter((row) => row.status === 'OPEN');
+  //       setSelectedRows(visibleRows.map((row) => row.id));
+  //       // setBoNo(visibleRows.map((row) => row.bookingNumber));
+  //       // setCoNo(visibleRows.map((row) => row.ciNumber));
+  //     }
+  //     if (tabName === 'FAILED') {
+  //       const visibleRows = mainData.filter((row) => row.status === 'FAILED');
+  //       setSelectedRows(visibleRows.map((row) => row.id));
+  //       setBoNo(visibleRows.map((row) => row.bookingNumber));
+  //       setCoNo(visibleRows.map((row) => row.ciNumber));
+  //     }
+
+  //     // else {
+  //     //   setSelectedRows(mainData.map((row) => row.id));
+  //     // }
+  //     setDisable(false);
+  //   } else {
+  //     setSelectedRows([]);
+  //     setDisable(true);
+  //   }
+  // };
+
+  // Corrected logic for handleHeaderCheckboxSelection
   const handleHeaderCheckboxSelection = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     if (event.target.checked) {
+      let visibleRows: RowData[] = [];
+
+      // 1. Determine which rows are "visible" based on the active tab
       if (tabName === 'COMPLETED') {
-        const visibleRows = mainData.filter(
-          (row) => row.status === 'COMPLETED'
-        );
-
-        setSelectedRows(visibleRows.map((row) => row.id));
-        setBoNo(visibleRows.map((row) => row.bookingNumber));
-        setCoNo(visibleRows.map((row) => row.ciNumber));
-      }
-      if (tabName === 'OPEN') {
-        const visibleRows = mainData.filter((row) => row.status === 'OPEN');
-        setSelectedRows(visibleRows.map((row) => row.id));
-        // setBoNo(visibleRows.map((row) => row.bookingNumber));
-        // setCoNo(visibleRows.map((row) => row.ciNumber));
-      }
-      if (tabName === 'FAILED') {
-        const visibleRows = mainData.filter((row) => row.status === 'FAILED');
-        setSelectedRows(visibleRows.map((row) => row.id));
-        setBoNo(visibleRows.map((row) => row.bookingNumber));
-        setCoNo(visibleRows.map((row) => row.ciNumber));
+        visibleRows = mainData.filter((row) => row.status === 'COMPLETED');
+      } else if (tabName === 'OPEN') {
+        visibleRows = mainData.filter((row) => row.status === 'OPEN');
+      } else if (tabName === 'FAILED') {
+        visibleRows = mainData.filter((row) => row.status === 'FAILED');
+      } else {
+        // 2. Default case: If no specific tab is selected, select ALL rows
+        visibleRows = mainData;
       }
 
-      // else {
-      //   setSelectedRows(mainData.map((row) => row.id));
+      // 3. Update state with the IDs of the visible rows
+      setSelectedRows(visibleRows.map((row) => row.id));
+
+      // (Optional: You may want to check if boNo and coNo need to be reset in the default case)
+      // if (tabName !== 'COMPLETED' && tabName !== 'FAILED') {
+      //   setBoNo(visibleRows.map((row) => row.bookingNumber));
+      //   setCoNo(visibleRows.map((row) => row.ciNumber));
       // }
+
       setDisable(false);
     } else {
+      // This is correct: Unselect all
       setSelectedRows([]);
       setDisable(true);
     }
@@ -2023,6 +2063,9 @@ const InputData: React.FC = () => {
     let vesselName = resp.data.data.map((item: any) => item.vessel_name);
     let typeShip = resp.data.data.map((item: any) => item.type_of_shipment);
     let idr = resp.data.data.map((item: any) => item.idr);
+    let invoiceIssueDate = resp.data.data.map(
+      (item: any) => item.invoice_issue_date
+    );
 
     console.log(boArr, ciArr);
 
@@ -2042,6 +2085,7 @@ const InputData: React.FC = () => {
         vesselName: vesselName,
         typeShip: typeShip,
         idr: idr,
+        invoiceIssueDate: invoiceIssueDate,
       })
       .then((response: { data: any }) => {
         // Handle success
@@ -2091,7 +2135,8 @@ const InputData: React.FC = () => {
             dischargePort: '',
             vesselName: '',
             typeOfShipment: '',
-            idr: '',
+            invoiceIssueDate: '',
+            // idr: '',
             status: StatusEnum.OPEN,
           });
         }
@@ -2539,6 +2584,37 @@ const InputData: React.FC = () => {
               InputProps={{ style: { color: 'inherit' } }}
             />
             <TextField
+              name="invoiceIssueDate"
+              label="Invoice Issue Date"
+              type="date"
+              value={formData.invoiceIssueDate || ''}
+              onChange={handleInputChange}
+              fullWidth
+              margin="normal"
+              InputLabelProps={{ shrink: true, style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
+            />
+            <TextField
+              name="loadingPort"
+              label="Loading Port (City Code)"
+              value={formData.loadingPort}
+              onChange={handleInputChange}
+              fullWidth
+              margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
+            />
+            <TextField
+              name="dischargePort"
+              label="Discharge Port (City Code)"
+              value={formData.dischargePort}
+              onChange={handleInputChange}
+              fullWidth
+              margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
+            />
+            {/* <TextField
               name="idr"
               label="IDR"
               value={formData.idr}
@@ -2547,7 +2623,7 @@ const InputData: React.FC = () => {
               margin="normal"
               InputLabelProps={{ style: { color: 'inherit' } }}
               InputProps={{ style: { color: 'inherit' } }}
-            />
+            /> */}
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
               <Button
                 variant="contained"

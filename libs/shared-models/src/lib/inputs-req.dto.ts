@@ -6,7 +6,8 @@ export class InputReq {
     dischargePort: string;
     vesselName: string;
     typeOfShipment: string;
-    idr: string;
+    // idr: string;
+    invoiceIssueDate: string;
     // action: string;
   
     constructor(
@@ -17,7 +18,8 @@ export class InputReq {
       dischargePort: string = '',
       vesselName: string = '',
       typeOfShipment: string = '',
-      idr: string = '',
+      // idr: string = '',
+      invoiceIssueDate: string = ''
       // action: string = ''
     ) {
       this.ciNumber = ciNumber;
@@ -27,7 +29,8 @@ export class InputReq {
       this.dischargePort = dischargePort;
       this.vesselName = vesselName;
       this.typeOfShipment = typeOfShipment;
-      this.idr = idr;
+      // this.idr = idr;
+      this.invoiceIssueDate = invoiceIssueDate;
       // this.action = action;
     }
   }
