@@ -27,8 +27,8 @@ export class ColumbiaInputEntity {
     @Column({ name: 'vessel_name', type: 'varchar' })
     vesselName: string;
 
-    @Column({ name: 'type_of_shipment', type: 'varchar'})
-    typeOfShipment: string;
+    // @Column({ name: 'type_of_shipment', type: 'varchar'})
+    // typeOfShipment: string;
 
     // @Column({ name: 'idr', type: 'varchar'})
     // idr: string;

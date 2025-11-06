@@ -5,7 +5,7 @@ export class InputReq {
     loadingPort: string;
     dischargePort: string;
     vesselName: string;
-    typeOfShipment: string;
+    // typeOfShipment: string;
     // idr: string;
     invoiceIssueDate: string;
     // action: string;
@@ -17,7 +17,7 @@ export class InputReq {
       loadingPort: string = '',
       dischargePort: string = '',
       vesselName: string = '',
-      typeOfShipment: string = '',
+      // typeOfShipment: string = '',
       // idr: string = '',
       invoiceIssueDate: string = ''
       // action: string = ''
@@ -28,7 +28,7 @@ export class InputReq {
       this.loadingPort = loadingPort;
       this.dischargePort = dischargePort;
       this.vesselName = vesselName;
-      this.typeOfShipment = typeOfShipment;
+      // this.typeOfShipment = typeOfShipment;
       // this.idr = idr;
       this.invoiceIssueDate = invoiceIssueDate;
       // this.action = action;

@@ -22,6 +22,7 @@ import {
 } from '../../../../libs/shared-models/src';
 import path, { resolve } from 'path';
 import { InputDto } from './dto/input-dto';
+import { error } from 'console';
 
 @Injectable()
 export class columbiaService {
@@ -30,7 +31,7 @@ export class columbiaService {
     private inputRepo: Repository<ColumbiaInputEntity>,
     @InjectRepository(DropdownColumbiaEntity)
     private dropRepo: Repository<DropdownColumbiaEntity>
-  ) {}
+  ) { }
 
   async getSelectedData(req: any): Promise<CommonResponseModel> {
     try {
@@ -278,7 +279,7 @@ export class columbiaService {
       entity.vesselName = req.vesselName;
       entity.dischargePort = req.dischargePort;
       entity.loadingPort = req.loadingPort;
-      entity.typeOfShipment = req.typeOfShipment;
+      // entity.typeOfShipment = req.typeOfShipment;
       // entity.idr = req.idr;
       // entity.invoiceIssueDate = req.invoiceIssueDate;
       if (req.invoiceIssueDate) {
@@ -325,7 +326,7 @@ export class columbiaService {
         entity.loadingPort = rec['Loading Port (City Code)'];
         entity.dischargePort = rec['Discharge Port (City Code)'];
         entity.vesselName = rec['Vessel Name'];
-        entity.typeOfShipment = rec['Type of Shipment'];
+        // entity.typeOfShipment = rec['Type of Shipment'];
         // entity.idr = rec['IDR'];
         entity.invoiceIssueDate = rec['Invoice Issue Date'] || null;
         saveData.push(entity);
@@ -446,7 +447,7 @@ export class columbiaService {
       await page.click('#submitbutton');
 
       //PL downloadin*********************************************************************
-      // // Navigate to applications and invoice options for Packing List
+      // Navigate to applications and invoice options for Packing List
       await page.waitForSelector('#navmenu__applications', { visible: true });
       await page.click('#navmenu__applications');
       console.log('Logged in');
@@ -633,6 +634,45 @@ export class columbiaService {
       console.log('click on create');
       await new Promise((resolve) => setTimeout(resolve, 10000));
       // ***Invoice - Identification***
+      // Invoice created date
+      // Step 2: Set Invoice Issue Date using invoiceCreatedDate (from backend)
+      const invoiceDate = new Date(invoiceIssueDate);
+      const issueMonth = invoiceDate.getMonth() + 1; // months are 0-based
+      const issueDay = invoiceDate.getDate();
+      const issueYear = invoiceDate.getFullYear();
+
+      console.log(`Setting Invoice Issue Date: ${issueMonth}/${issueDay}/${issueYear}`);
+
+      // Select month
+      await page.select('#CommercialInvoice_issueDate_month', issueMonth.toString());
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // allow day dropdown update
+
+      // Select day
+      await page.select('#CommercialInvoice_issueDate_day', issueDay.toString());
+
+      // Select year
+      await page.select('#CommercialInvoice_issueDate_year', issueYear.toString());
+
+      // Trigger change events so syncDateValue() runs
+      await page.evaluate(() => {
+        document
+          .querySelector('#CommercialInvoice_issueDate_month')
+          .dispatchEvent(new Event('change'));
+        document
+          .querySelector('#CommercialInvoice_issueDate_day')
+          .dispatchEvent(new Event('change'));
+        document
+          .querySelector('#CommercialInvoice_issueDate_year')
+          .dispatchEvent(new Event('change'));
+      });
+
+      console.log(
+        `Invoice Issue Date successfully set to: ${issueMonth}/${issueDay
+          .toString()
+          .padStart(2, '0')}/${issueYear}`
+      );
+      await new Promise((resolve) => setTimeout(resolve, 3000)); // allow day dropdown update
+
       // Step 1: Get the selected values for the ship date
       const selectedMonth = await page.$eval(
         '#CommercialInvoice_shipDate_month option:checked',
@@ -767,7 +807,7 @@ export class columbiaService {
       }
       await new Promise((resolve) => setTimeout(resolve, 1000));
       // Loading Port
-      const loadingPort = loadPort.split(' - ')[1];
+      const loadingPort = loadPort;
       await page.$(
         'input[name="CommercialInvoice_portOfLoading"][maxlength="5"][size="6"]'
       );
@@ -781,7 +821,7 @@ export class columbiaService {
       );
       // discharge port
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      const disPort = dischargePort.split(' - ')[1];
+      const disPort = dischargePort;
       await page.$(
         'input[name="CommercialInvoice_portOfDischarge"][maxlength="5"][size="6"]'
       );
@@ -860,43 +900,71 @@ export class columbiaService {
 
       // Estimated arrival date
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      const currentDate2 = new Date(
-        `${expectedYear}-${expectedMonth}-${expectedDay}`
-      );
-      currentDate2.setDate(currentDate2.getDate() + 30);
-      const newMonth2 = currentDate2.getMonth() + 1; // Months are 0-based
-      const newDay2 = currentDate2.getDate();
-      const newYear2 = currentDate2.getFullYear();
+      // const currentDate2 = new Date(
+      //   `${expectedYear}-${expectedMonth}-${expectedDay}`
+      // );
+      // currentDate2.setDate(currentDate2.getDate() + 30);
+      // const newMonth2 = currentDate2.getMonth() + 1; // Months are 0-based
+      // const newDay2 = currentDate2.getDate();
+      // const newYear2 = currentDate2.getFullYear();
+      // console.log(
+      //   `Updated Arrival Dispatch date: ${newMonth2}/${newDay2}/${newYear2}`
+      // );
+
+      // await page.select(
+      //   '#CommercialInvoice_estimatedArrivalDate_month',
+      //   newMonth2.toString()
+      // );
+      // await page.select(
+      //   '#CommercialInvoice_estimatedArrivalDate_day',
+      //   newDay2.toString()
+      // );
+      // await page.select(
+      //   '#CommercialInvoice_estimatedArrivalDate_year',
+      //   newYear2.toString()
+      // );
+
+      // // Manually trigger the 'change' events for the dropdowns to sync the form
+      // await page.evaluate(() => {
+      //   document
+      //     .querySelector('#CommercialInvoice_estimatedArrivalDate_month')
+      //     .dispatchEvent(new Event('change'));
+      //   document
+      //     .querySelector('#CommercialInvoice_estimatedArrivalDate_day')
+      //     .dispatchEvent(new Event('change'));
+      //   document
+      //     .querySelector('#CommercialInvoice_estimatedArrivalDate_year')
+      //     .dispatchEvent(new Event('change'));
+      // });
+      // Estimated Arrival Date
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const arrivalDate = new Date(`${expectedYear}-${expectedMonth}-${expectedDay}`);
+      // Add +7 for departure, then +7 (air) or +30 (ocean)
+      const isAir = vesselName && vesselName.toLowerCase().includes('air');
+      arrivalDate.setDate(arrivalDate.getDate() + 7 + (isAir ? 7 : 30));
+
+      const arrMonth = arrivalDate.getMonth() + 1;
+      const arrDay = arrivalDate.getDate();
+      const arrYear = arrivalDate.getFullYear();
+
       console.log(
-        `Updated Arrival Dispatch date: ${newMonth2}/${newDay2}/${newYear2}`
+        `Estimated Arrival date set: ${arrMonth}/${arrDay}/${arrYear} (${vesselName.toUpperCase()})`
       );
 
-      await page.select(
-        '#CommercialInvoice_estimatedArrivalDate_month',
-        newMonth2.toString()
-      );
-      await page.select(
-        '#CommercialInvoice_estimatedArrivalDate_day',
-        newDay2.toString()
-      );
-      await page.select(
-        '#CommercialInvoice_estimatedArrivalDate_year',
-        newYear2.toString()
-      );
+      await page.select('#CommercialInvoice_estimatedArrivalDate_month', arrMonth.toString());
+      await page.select('#CommercialInvoice_estimatedArrivalDate_day', arrDay.toString());
+      await page.select('#CommercialInvoice_estimatedArrivalDate_year', arrYear.toString());
 
-      // Manually trigger the 'change' events for the dropdowns to sync the form
+      // Trigger change events for arrival date
       await page.evaluate(() => {
-        document
-          .querySelector('#CommercialInvoice_estimatedArrivalDate_month')
-          .dispatchEvent(new Event('change'));
-        document
-          .querySelector('#CommercialInvoice_estimatedArrivalDate_day')
-          .dispatchEvent(new Event('change'));
-        document
-          .querySelector('#CommercialInvoice_estimatedArrivalDate_year')
-          .dispatchEvent(new Event('change'));
+        ['month', 'day', 'year'].forEach((part) => {
+          document
+            .querySelector(`#CommercialInvoice_estimatedArrivalDate_${part}`)
+            .dispatchEvent(new Event('change'));
+        });
       });
 
+      console.log(`Actual Arrival date set: ${arrMonth}/${arrDay}/${arrYear}`);
       // Get the values of the selected month, day, and year for the arrival date
       const arrivalMonth = await page.$eval(
         '#CommercialInvoice_estimatedArrivalDate_month option:checked',
@@ -927,129 +995,145 @@ export class columbiaService {
       }
       await new Promise((resolve) => setTimeout(resolve, 5000));
       // Step 2: Go to the select element based on typeShip
-      if (typeShip === 'A' || typeShip === 'C') {
+      // Step 2: Go to the select element based on vessel name
+      if (isAir) {
+        // For air shipment, select "Seller"
         await page.select('#CommercialInvoice_PODCreator', 'Seller');
-      } else if (typeShip === 'O') {
-        console.log('Consolidator (LSP) is selected by default.');
-      } else {
-        console.log(`Unexpected typeShip value: ${typeShip}`);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      // LOOK UP
-      await page.waitForSelector('.searchbuttontext');
-      // Click on the link
-      await page.click('.searchbuttontext');
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      // Get the iframes available on the page
-      const frames = await page.frames();
+        console.log('Vessel is Air — POD Creator set to Seller.');
+        // LOOK UP
+        await page.waitForSelector('.searchbuttontext');
+        // Click on the link
+        await page.click('.searchbuttontext');
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        // Get the iframes available on the page
+        const frames = await page.frames();
 
-      // Log the URLs of all iframes for debugging
-      console.log('Available iframes:');
-      frames.forEach((frame) => {
-        console.log(frame.url());
-      });
+        // Log the URLs of all iframes for debugging
+        console.log('Available iframes:');
+        frames.forEach((frame) => {
+          console.log(frame.url());
+        });
 
-      const iframeHandle = await page.waitForSelector(
-        'iframe[src*="ProviderPartyPopUp.jsp"]'
-      );
-      if (iframeHandle) {
-        console.log('found Iframe');
+        const iframeHandle = await page.waitForSelector(
+          'iframe[src*="ProviderPartyPopUp.jsp"]'
+        );
+        if (iframeHandle) {
+          console.log('found Iframe');
 
-        // Get the iframe's content frame
-        const iframe = await iframeHandle.contentFrame();
+          // Get the iframe's content frame
+          const iframe = await iframeHandle.contentFrame();
+          await new Promise((resolve) => setTimeout(resolve, 1000));
 
-        if (iframe) {
-          // Wait for the input field to be available
-          await iframe.waitForSelector('input[name="PartyNameSearchString"]');
+          if (iframe) {
+            // Wait for the input field to be available
+            await iframe.waitForSelector('input[name="PartyNameSearchString"]');
 
-          // Type the search string into the input field
-          await iframe.type('input[name="PartyNameSearchString"]', 'Shahi');
+            // Type the search string into the input field
+            await iframe.type('input[name="PartyNameSearchString"]', 'Shahi');
 
-          // Wait for the search button to be available and click it
-          await iframe.waitForSelector(
-            'input[type="button"][onclick*="submitUserAction(\'Search\')"]'
-          );
-          await iframe.click(
-            'input[type="button"][onclick*="submitUserAction(\'Search\')"]'
-          );
-          await new Promise((resolve) => setTimeout(resolve, 5000));
-          await iframe.waitForSelector('a[href="#"][onclick*="setAddress"]');
-          await iframe.click('a[href="#"][onclick*="setAddress"]');
-          // Preview
-          await page.waitForSelector(
-            'a[href="javascript:jumpToStep(\'Review\')"]'
-          );
-          // Select the anchor link by its href attribute
-          const previewTermsLink = await page.$(
-            'a[href="javascript:jumpToStep(\'Review\')"]'
-          );
-          if (previewTermsLink) {
-            // Click on the link
-            await previewTermsLink.click();
-          }
-          // validate
-          await new Promise((resolve) => setTimeout(resolve, 8000));
-          // Trigger the onclick event using JavaScript execution
-          await page.evaluate(() => {
-            const button = document.querySelector(
-              'input[value="Validate"].styledActionButton'
-            ) as HTMLInputElement;
-            if (button) {
-              button.click(); // Simulate a click, which will trigger the onclick event
-            }
-          });
-          await new Promise((resolve) => setTimeout(resolve, 5000));
-          // Wait for the "Print / PDF" button and click it
-          const printButton1 = await page.waitForSelector(
-            'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
-            { visible: true }
-          );
-          await page.evaluate((btn) => btn.click(), printButton1);
-          console.log('Clicking "Print / PDF"');
+            // Wait for the search button to be available and click it
+            await iframe.waitForSelector(
+              'input[type="button"][onclick*="submitUserAction(\'Search\')"]'
+            );
+            await iframe.click(
+              'input[type="button"][onclick*="submitUserAction(\'Search\')"]'
+            );
+            await new Promise((resolve) => setTimeout(resolve, 5000));
+            await iframe.waitForSelector('a[href="#"][onclick*="setAddress"]');
+            await iframe.click('a[href="#"][onclick*="setAddress"]');
 
-          // Wait for the PDF option and click it
-          await new Promise((resolve) => setTimeout(resolve, 2000));
-          const viewPdfOption1 = await page.waitForSelector(
-            'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
-            { visible: true }
-          );
-          await viewPdfOption1.click();
-          console.log('Clicked view PDF option');
-          if (viewPdfOption1) {
-            console.log('Hovered over the second matching element.');
-            await new Promise((resolve) => setTimeout(resolve, 3000));
-            console.log('View PDF option clicked.');
-
-            // Wait longer after the click to ensure the request is captured
-            await new Promise((resolve) => setTimeout(resolve, 8000));
-            if (pdfUrlPL) {
-              console.log('PDF URL captured:', pdfUrlPL);
-
-              // Get cookies for the request
-              const cookies = await page.cookies();
-              // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-              const fileName1 = `${ciNo}INV.pdf`;
-              await this.downloadPdf(pdfUrlPL, fileName1, cookies);
-              // await this.handlePDFDownload(req);
-              await new Promise((resolve) => setTimeout(resolve, 8000));
-
-              // Close the modal
-              const closeButtonSelector1 = 'button[title="Close"]';
-              await page.waitForSelector(closeButtonSelector1, {
-                visible: true,
-              });
-              const closeButton = await page.$(closeButtonSelector1);
-              if (closeButton) {
-                await closeButton.click();
-                console.log('Close button clicked.');
-              }
-            }
+          } else {
+            console.log('Unable to access the iframe content');
           }
         } else {
-          console.log('Unable to access the iframe content');
+          console.log('Iframe not found');
         }
       } else {
-        console.log('Iframe not found');
+        // For ocean shipment, no change (Consolidator by default)
+        console.log('Vessel is Ocean — Consolidator (LSP) is selected by default.');
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // Preview
+      await page.waitForSelector(
+        'a[href="javascript:jumpToStep(\'Review\')"]'
+      );
+      // Select the anchor link by its href attribute
+      const previewTermsLink = await page.$(
+        'a[href="javascript:jumpToStep(\'Review\')"]'
+      );
+      if (previewTermsLink) {
+        // Click on the link
+        await previewTermsLink.click();
+      }
+      // validate
+      await new Promise((resolve) => setTimeout(resolve, 8000));
+      // Trigger the onclick event using JavaScript execution
+      await page.evaluate(() => {
+        const button = document.querySelector(
+          'input[value="Validate"].styledActionButton'
+        ) as HTMLInputElement;
+        if (button) {
+          button.click(); // Simulate a click, which will trigger the onclick event
+        }
+      });
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      // Wait for the "Print / PDF" button and click it
+      const printButton1 = await page.waitForSelector(
+        'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
+        { visible: true }
+      );
+      await page.evaluate((btn) => btn.click(), printButton1);
+      console.log('Clicking "Print / PDF"');
+
+      // Wait for the PDF option and click it
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const viewPdfOption1 = await page.waitForSelector(
+        'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
+        { visible: true }
+      );
+      await viewPdfOption1.click();
+      console.log('Clicked view PDF option');
+      if (viewPdfOption1) {
+        console.log('Hovered over the second matching element.');
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        console.log('View PDF option clicked.');
+        // Wait longer after the click to ensure the request is captured
+        await new Promise((resolve) => setTimeout(resolve, 8000));
+        if (pdfUrlINV) {
+          console.log('PDF URL captured:', pdfUrlINV);
+          // Get cookies for the request
+          const cookies = await page.cookies();
+          // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
+          const fileName1 = `${ciNo}INV.pdf`;
+          await this.downloadPdf(pdfUrlINV, fileName1, cookies);
+          // await this.handlePDFDownload(req);
+          await new Promise((resolve) => setTimeout(resolve, 8000));
+
+          // Close the modal
+          const closeButtonSelector1 = 'button[title="Close"]';
+          await page.waitForSelector(closeButtonSelector1, {
+            visible: true,
+          });
+          const closeButton = await page.$(closeButtonSelector1);
+          if (closeButton) {
+            await closeButton.click();
+            console.log('Close button clicked.');
+          }
+        }
+      } else {
+        const errorMessage = 'Error occurred during PDF handling';
+        console.error(errorMessage);
+
+        await this.inputRepo.update(
+          { ciNumber: ciNo },
+          {
+            status: 'FAILED',
+            remarks: errorMessage,
+          }
+        );
+
+        return { status: 'FAILED', ciNo, remarks: errorMessage };
       }
       console.log('Completed Successfully!!!');
       await this.inputRepo.update(

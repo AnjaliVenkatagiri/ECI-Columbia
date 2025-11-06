@@ -22,8 +22,8 @@ export class InputDto {
   @ApiProperty()
   vesselName: string;
 
-  @ApiProperty()
-  typeOfShipment: string;
+  // @ApiProperty()
+  // typeOfShipment: string;
 
   // @ApiProperty()
   // idr: string;

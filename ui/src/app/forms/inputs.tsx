@@ -48,7 +48,7 @@ interface RowData {
   loadingPort: string;
   dischargePort: string;
   vesselName: string;
-  typeOfShipment: string;
+  // typeOfShipment: string;
   // idr: string;
   invoiceIssueDate: string;
   status: StatusEnum;
@@ -77,7 +77,7 @@ const InputData: React.FC = () => {
     loadingPort: '',
     dischargePort: '',
     vesselName: '',
-    typeOfShipment: '',
+    // typeOfShipment: '',
     // idr: '',
     invoiceIssueDate: '',
     status: StatusEnum.OPEN, // Set default status to OPEN
@@ -1897,7 +1897,7 @@ const InputData: React.FC = () => {
     { field: 'booking_number', headerName: 'Booking Number', flex: 1 },
 
     { field: 'vessel_name', headerName: 'Vessel Name', flex: 1 },
-    { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
+    // { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
     // { field: 'idr', headerName: 'IDR', flex: 1 },
     { field: 'invoice_issue_date', headerName: 'Invoice issue date', flex: 1 },
     {
@@ -2134,7 +2134,7 @@ const InputData: React.FC = () => {
             loadingPort: '',
             dischargePort: '',
             vesselName: '',
-            typeOfShipment: '',
+            // typeOfShipment: '',
             invoiceIssueDate: '',
             // idr: '',
             status: StatusEnum.OPEN,
@@ -2573,7 +2573,7 @@ const InputData: React.FC = () => {
               InputLabelProps={{ style: { color: 'inherit' } }}
               InputProps={{ style: { color: 'inherit' } }}
             />
-            <TextField
+            {/* <TextField
               name="typeOfShipment"
               label="Type of Shipment"
               value={formData.typeOfShipment}
@@ -2582,7 +2582,7 @@ const InputData: React.FC = () => {
               margin="normal"
               InputLabelProps={{ style: { color: 'inherit' } }}
               InputProps={{ style: { color: 'inherit' } }}
-            />
+            /> */}
             <TextField
               name="invoiceIssueDate"
               label="Invoice Issue Date"
