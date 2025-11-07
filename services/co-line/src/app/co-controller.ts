@@ -12,7 +12,7 @@ import {
 import { columbiaService } from '../../../../services/co-line/src/app/co-service';
 import * as fs from 'fs';
 import { ApiTags, ApiBody } from '@nestjs/swagger';
-import { CommonResponseModel } from '../../../../libs/shared-models/src/index';
+import { ApproveInputIdReq, CommonResponseModel } from '../../../../libs/shared-models/src/index';
 import { MasterDto } from './dto/master-dto';
 import { InputDto } from './dto/input-dto';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -350,6 +350,19 @@ export class AuthController {
     } catch (err) {
       console.error('Error in getCiData:', err);
       throw err;
+    }
+  }
+
+   @Post('updateInputGtnStatus') // endpoint: /col/updateInputGtnStatus
+  async updateInputGtnStatus(@Body() req: any) {
+    try {
+      const result = await this.gtnservice.updateInputGtnStatus(req);
+
+      // Return a standard response
+      return { status: true, message: 'Status updated successfully', data: result };
+    } catch (err) {
+      console.error('Error updating GTN status:', err);
+      return { status: false, message: 'Error updating status' };
     }
   }
 

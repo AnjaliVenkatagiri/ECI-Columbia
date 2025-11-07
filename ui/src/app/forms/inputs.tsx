@@ -2147,18 +2147,42 @@ const InputData: React.FC = () => {
       });
   };
 
-  function approveRec() {
-    const req = new ApproveInputIdReq();
-    req.id = selectedRows;
-    service.updateInputGtnStatus(req).then((res) => {
-      if (res.status) {
-        getData();
+  // function approveRec() {
+  //   const req = new ApproveInputIdReq();
+  //   req.id = selectedRows;
+  //   service.updateInputGtnStatus(req).then((res) => {
+  //     if (res.status) {
+  //       getData();
+  //       notification.success({ message: 'Status Updated' });
+  //     } else {
+  //       notification.error({ message: 'Error while updating' });
+  //     }
+  //   });
+  // }
+
+  const approveRec = async () => {
+    if (!selectedRows.length) {
+      notification.warning({ message: 'Select at least one row to approve' });
+      return;
+    }
+
+    try {
+      const req = new ApproveInputIdReq();
+      req.id = selectedRows; // array of selected record IDs
+      const res = await service.updateInputGtnStatus(req);
+
+      if (res?.status) {
         notification.success({ message: 'Status Updated' });
+        getData(); // refresh table data
+        setSelectedRows([]); // clear selection
       } else {
-        notification.error({ message: 'Error while updating' });
+        notification.error({ message: res?.message || 'Error while updating' });
       }
-    });
-  }
+    } catch (err) {
+      console.error('[approveRec] error:', err);
+      notification.error({ message: 'Request failed' });
+    }
+  };
 
   const downloadFiles = async () => {
     setLoading1(true);

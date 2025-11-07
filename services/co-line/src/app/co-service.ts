@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, Like } from 'typeorm';
+import { Repository, DataSource, Like, In } from 'typeorm';
 import { unlink } from 'fs';
 import {
   ColumbiaInputEntity,
@@ -31,7 +31,7 @@ export class columbiaService {
     private inputRepo: Repository<ColumbiaInputEntity>,
     @InjectRepository(DropdownColumbiaEntity)
     private dropRepo: Repository<DropdownColumbiaEntity>
-  ) { }
+  ) {}
 
   async getSelectedData(req: any): Promise<CommonResponseModel> {
     try {
@@ -641,17 +641,28 @@ export class columbiaService {
       const issueDay = invoiceDate.getDate();
       const issueYear = invoiceDate.getFullYear();
 
-      console.log(`Setting Invoice Issue Date: ${issueMonth}/${issueDay}/${issueYear}`);
+      console.log(
+        `Setting Invoice Issue Date: ${issueMonth}/${issueDay}/${issueYear}`
+      );
 
       // Select month
-      await page.select('#CommercialInvoice_issueDate_month', issueMonth.toString());
+      await page.select(
+        '#CommercialInvoice_issueDate_month',
+        issueMonth.toString()
+      );
       await new Promise((resolve) => setTimeout(resolve, 1000)); // allow day dropdown update
 
       // Select day
-      await page.select('#CommercialInvoice_issueDate_day', issueDay.toString());
+      await page.select(
+        '#CommercialInvoice_issueDate_day',
+        issueDay.toString()
+      );
 
       // Select year
-      await page.select('#CommercialInvoice_issueDate_year', issueYear.toString());
+      await page.select(
+        '#CommercialInvoice_issueDate_year',
+        issueYear.toString()
+      );
 
       // Trigger change events so syncDateValue() runs
       await page.evaluate(() => {
@@ -938,7 +949,9 @@ export class columbiaService {
       // });
       // Estimated Arrival Date
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      const arrivalDate = new Date(`${expectedYear}-${expectedMonth}-${expectedDay}`);
+      const arrivalDate = new Date(
+        `${expectedYear}-${expectedMonth}-${expectedDay}`
+      );
       // Add +7 for departure, then +7 (air) or +30 (ocean)
       const isAir = vesselName && vesselName.toLowerCase().includes('air');
       arrivalDate.setDate(arrivalDate.getDate() + 7 + (isAir ? 7 : 30));
@@ -951,9 +964,18 @@ export class columbiaService {
         `Estimated Arrival date set: ${arrMonth}/${arrDay}/${arrYear} (${vesselName.toUpperCase()})`
       );
 
-      await page.select('#CommercialInvoice_estimatedArrivalDate_month', arrMonth.toString());
-      await page.select('#CommercialInvoice_estimatedArrivalDate_day', arrDay.toString());
-      await page.select('#CommercialInvoice_estimatedArrivalDate_year', arrYear.toString());
+      await page.select(
+        '#CommercialInvoice_estimatedArrivalDate_month',
+        arrMonth.toString()
+      );
+      await page.select(
+        '#CommercialInvoice_estimatedArrivalDate_day',
+        arrDay.toString()
+      );
+      await page.select(
+        '#CommercialInvoice_estimatedArrivalDate_year',
+        arrYear.toString()
+      );
 
       // Trigger change events for arrival date
       await page.evaluate(() => {
@@ -1041,7 +1063,6 @@ export class columbiaService {
             await new Promise((resolve) => setTimeout(resolve, 5000));
             await iframe.waitForSelector('a[href="#"][onclick*="setAddress"]');
             await iframe.click('a[href="#"][onclick*="setAddress"]');
-
           } else {
             console.log('Unable to access the iframe content');
           }
@@ -1050,14 +1071,14 @@ export class columbiaService {
         }
       } else {
         // For ocean shipment, no change (Consolidator by default)
-        console.log('Vessel is Ocean — Consolidator (LSP) is selected by default.');
+        console.log(
+          'Vessel is Ocean — Consolidator (LSP) is selected by default.'
+        );
       }
 
       await new Promise((resolve) => setTimeout(resolve, 1000));
       // Preview
-      await page.waitForSelector(
-        'a[href="javascript:jumpToStep(\'Review\')"]'
-      );
+      await page.waitForSelector('a[href="javascript:jumpToStep(\'Review\')"]');
       // Select the anchor link by its href attribute
       const previewTermsLink = await page.$(
         'a[href="javascript:jumpToStep(\'Review\')"]'
@@ -1448,5 +1469,64 @@ export class columbiaService {
     });
 
     return new CommonResponseModel(true, data.length, 'PO Data fetched', data);
+  }
+
+  // async updateInputGtnStatus(req: ApproveInputIdReq) {
+  //   // Here, implement your logic to change the record status from FAILED → OPEN
+  //   // For example, using a repository/database:
+
+  //   // Example pseudo-code:
+  //   // await this.inputRepository.update(
+  //   //   { id: In(req.id) },
+  //   //   { status: 'OPEN' }
+  //   // );
+
+  //   console.log('Updating records with IDs:', req.id);
+
+  //   // Return something useful if needed
+  //   return { updatedIds: req.id };
+  // }
+
+  async updateInputGtnStatus(
+    req: ApproveInputIdReq
+  ): Promise<CommonResponseModel> {
+    try {
+      if (!req.id || !req.id.length) {
+        return new CommonResponseModel(false, 0, 'No IDs provided');
+      }
+
+      // Fetch all records with FAILED status
+      const records = await this.inputRepo.findBy({
+        id: In(req.id),
+        status: StatusEnum.FAILED,
+      });
+
+      if (!records.length) {
+        return new CommonResponseModel(
+          false,
+          0,
+          'No FAILED records found for given IDs'
+        );
+      }
+
+      // Update status from FAILED → OPEN
+      const updatedRecords: ColumbiaInputEntity[] = [];
+      for (const record of records) {
+        record.status = StatusEnum.OPEN;
+        await this.inputRepo.save(record);
+        updatedRecords.push(record);
+      }
+
+      const updatedIds = updatedRecords.map((r) => r.id);
+      return new CommonResponseModel(
+        true,
+        1,
+        'Records moved to OPEN successfully',
+        updatedIds
+      );
+    } catch (err) {
+      console.error('Error updating GTN status:', err);
+      return new CommonResponseModel(false, 0, 'Failed to update records');
+    }
   }
 }
