@@ -412,4 +412,16 @@ export class AuthController {
     }
   }
 
+  @Post('updateInputGtnStatus') // endpoint: /col/updateInputGtnStatus
+  async updateInputGtnStatus(@Body() req: any) {
+    try {
+      const result = await this.gtnservice.updateInputGtnStatus(req);
+
+      // Return a standard response
+      return { status: true, message: 'Status updated successfully', data: result };
+    } catch (err) {
+      console.error('Error updating GTN status:', err);
+      return { status: false, message: 'Error updating status' };
+    }
+  }
 }

@@ -48,7 +48,7 @@ interface RowData {
   loadingPort: string;
   dischargePort: string;
   vesselName: string;
-  // typeOfShipment: string;
+  typeOfShipment: string;
   // idr: string;
   invoiceIssueDate: string;
   status: StatusEnum;
@@ -68,7 +68,7 @@ const InputData: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [isFrozen, setIsFrozen] = useState(false);
   const [loading1, setLoading1] = useState<boolean>(false);
-  
+
   const [fileUploadDrawerOpen, setFileUploadDrawerOpen] =
     useState<boolean>(false);
   const [formData, setFormData] = useState<FormData>({
@@ -78,7 +78,7 @@ const InputData: React.FC = () => {
     loadingPort: '',
     dischargePort: '',
     vesselName: '',
-    // typeOfShipment: '',
+    typeOfShipment: '',
     // idr: '',
     invoiceIssueDate: '',
     status: StatusEnum.OPEN, // Set default status to OPEN
@@ -2141,7 +2141,7 @@ const InputData: React.FC = () => {
             loadingPort: '',
             dischargePort: '',
             vesselName: '',
-            // typeOfShipment: '',
+            typeOfShipment: '',
             invoiceIssueDate: '',
             // idr: '',
             status: StatusEnum.OPEN,
@@ -2154,18 +2154,42 @@ const InputData: React.FC = () => {
       });
   };
 
-  function approveRec() {
-    const req = new ApproveInputIdReq();
-    req.id = selectedRows;
-    service.updateInputGtnStatus(req).then((res) => {
-      if (res.status) {
-        getData();
+  // function approveRec() {
+  //   const req = new ApproveInputIdReq();
+  //   req.id = selectedRows;
+  //   service.updateInputGtnStatus(req).then((res) => {
+  //     if (res.status) {
+  //       getData();
+  //       notification.success({ message: 'Status Updated' });
+  //     } else {
+  //       notification.error({ message: 'Error while updating' });
+  //     }
+  //   });
+  // }
+
+  const approveRec = async () => {
+    if (!selectedRows.length) {
+      notification.warning({ message: 'Select at least one row to approve' });
+      return;
+    }
+
+    try {
+      const req = new ApproveInputIdReq();
+      req.id = selectedRows; // array of selected record IDs
+      const res = await service.updateInputGtnStatus(req);
+
+      if (res?.status) {
         notification.success({ message: 'Status Updated' });
+        getData(); // refresh table data
+        setSelectedRows([]); // clear selection
       } else {
-        notification.error({ message: 'Error while updating' });
+        notification.error({ message: res?.message || 'Error while updating' });
       }
-    });
-  }
+    } catch (err) {
+      console.error('[approveRec] error:', err);
+      notification.error({ message: 'Request failed' });
+    }
+  };
 
   const downloadFiles = async () => {
     setLoading1(true);
@@ -2580,7 +2604,7 @@ const InputData: React.FC = () => {
               InputLabelProps={{ style: { color: 'inherit' } }}
               InputProps={{ style: { color: 'inherit' } }}
             />
-            {/* <TextField
+            <TextField
               name="typeOfShipment"
               label="Type of Shipment"
               value={formData.typeOfShipment}
@@ -2589,7 +2613,7 @@ const InputData: React.FC = () => {
               margin="normal"
               InputLabelProps={{ style: { color: 'inherit' } }}
               InputProps={{ style: { color: 'inherit' } }}
-            /> */}
+            />
             <TextField
               name="invoiceIssueDate"
               label="Invoice Issue Date"

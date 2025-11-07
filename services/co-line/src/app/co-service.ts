@@ -67,6 +67,7 @@ export class columbiaService {
     }
   }
 
+
   async savePortAndCountryData(req: any): Promise<CommonResponseModel> {
     try {
       console.log(
@@ -124,6 +125,49 @@ export class columbiaService {
       }
     } catch (err) {
       throw err;
+    }
+  }
+
+  async updateInputGtnStatus(
+    req: ApproveInputIdReq
+  ): Promise<CommonResponseModel> {
+    try {
+      if (!req.id || !req.id.length) {
+        return new CommonResponseModel(false, 0, 'No IDs provided');
+      }
+
+      // Fetch all records with FAILED status
+      const records = await this.inputRepo.findBy({
+        id: In(req.id),
+        status: StatusEnum.FAILED,
+      });
+
+      if (!records.length) {
+        return new CommonResponseModel(
+          false,
+          0,
+          'No FAILED records found for given IDs'
+        );
+      }
+
+      // Update status from FAILED → OPEN
+      const updatedRecords: ColumbiaInputEntity[] = [];
+      for (const record of records) {
+        record.status = StatusEnum.OPEN;
+        await this.inputRepo.save(record);
+        updatedRecords.push(record);
+      }
+
+      const updatedIds = updatedRecords.map((r) => r.id);
+      return new CommonResponseModel(
+        true,
+        1,
+        'Records moved to OPEN successfully',
+        updatedIds
+      );
+    } catch (err) {
+      console.error('Error updating GTN status:', err);
+      return new CommonResponseModel(false, 0, 'Failed to update records');
     }
   }
 
@@ -279,7 +323,7 @@ export class columbiaService {
       entity.vesselName = req.vesselName;
       entity.dischargePort = req.dischargePort;
       entity.loadingPort = req.loadingPort;
-      // entity.typeOfShipment = req.typeOfShipment;
+      entity.typeOfShipment = req.typeOfShipment;
       // entity.idr = req.idr;
       // entity.invoiceIssueDate = req.invoiceIssueDate;
       if (req.invoiceIssueDate) {
@@ -326,7 +370,7 @@ export class columbiaService {
         entity.loadingPort = rec['Loading Port (City Code)'];
         entity.dischargePort = rec['Discharge Port (City Code)'];
         entity.vesselName = rec['Vessel Name'];
-        // entity.typeOfShipment = rec['Type of Shipment'];
+        entity.typeOfShipment = rec['Type of Shipment'];
         // entity.idr = rec['IDR'];
         // entity.invoiceIssueDate = rec['Invoice Issue Date'] || null;
         const excelDate = rec['Invoice Issue Date'];
