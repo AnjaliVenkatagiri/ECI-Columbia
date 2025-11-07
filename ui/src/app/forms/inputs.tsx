@@ -68,6 +68,7 @@ const InputData: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [isFrozen, setIsFrozen] = useState(false);
   const [loading1, setLoading1] = useState<boolean>(false);
+  
   const [fileUploadDrawerOpen, setFileUploadDrawerOpen] =
     useState<boolean>(false);
   const [formData, setFormData] = useState<FormData>({
@@ -1893,13 +1894,19 @@ const InputData: React.FC = () => {
       width: 10,
     },
     { field: 'ci_number', headerName: 'CI Number', flex: 1 },
-    { field: 'ans_number', headerName: 'ANS Number', flex: 1 },
+    { field: 'ans_number', headerName: 'ASN Number', flex: 1 },
     { field: 'booking_number', headerName: 'Booking Number', flex: 1 },
 
     { field: 'vessel_name', headerName: 'Vessel Name', flex: 1 },
     // { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
     // { field: 'idr', headerName: 'IDR', flex: 1 },
-    { field: 'invoice_issue_date', headerName: 'Invoice issue date', flex: 1 },
+    // { field: 'invoice_issue_date', headerName: 'Invoice issue date', flex: 1 },
+    {
+      field: 'invoice_issue_date',
+      headerName: 'Invoice issue date',
+      flex: 1,
+      renderCell: (params) => (params.value ? params.value.split('T')[0] : ''),
+    },
     {
       field: 'loading_port',
       headerName: 'Loading Port',
@@ -2545,7 +2552,7 @@ const InputData: React.FC = () => {
             />
             <TextField
               name="ansNumber"
-              label="ANS Number"
+              label="ASN Number"
               value={formData.ansNumber}
               onChange={handleInputChange}
               fullWidth
