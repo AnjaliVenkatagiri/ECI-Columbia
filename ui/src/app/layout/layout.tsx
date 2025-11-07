@@ -95,7 +95,7 @@ export function BasicLayout() {
 
   let baseRouterList = [
     {
-      label: 'Inputs',
+      label: 'Columbia',
       key: 'input',
       path: '/inputdata',
     },

@@ -34,7 +34,7 @@ export class ColumbiaInputEntity {
     // idr: string;
 
     @Column({ name: 'invoice_issue_date', type: 'date', nullable: true })
-    invoiceIssueDate: string;
+    invoiceIssueDate: Date;
 
     @Column({ name: 'status', type: 'enum', enum: StatusEnum })
     status: string;

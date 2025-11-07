@@ -285,7 +285,7 @@ export class columbiaService {
       if (req.invoiceIssueDate) {
         const date = new Date(req.invoiceIssueDate);
         entity.invoiceIssueDate = !isNaN(date.getTime())
-          ? date.toISOString().split('T')[0]
+          ? date
           : null;
       } else {
         entity.invoiceIssueDate = null;
@@ -328,7 +328,21 @@ export class columbiaService {
         entity.vesselName = rec['Vessel Name'];
         // entity.typeOfShipment = rec['Type of Shipment'];
         // entity.idr = rec['IDR'];
-        entity.invoiceIssueDate = rec['Invoice Issue Date'] || null;
+        // entity.invoiceIssueDate = rec['Invoice Issue Date'] || null;
+        const excelDate = rec['Invoice Issue Date'];
+        if (excelDate) {
+          if (!isNaN(excelDate)) {
+            // Excel stores dates as days since Jan 1, 1900
+            const jsDate = new Date((excelDate - 25569) * 86400 * 1000);
+            entity.invoiceIssueDate = jsDate;
+          } else {
+            // If it's already a proper date string
+            const parsedDate = new Date(excelDate);
+            entity.invoiceIssueDate = isNaN(parsedDate.getTime()) ? null : parsedDate;
+          }
+        } else {
+          entity.invoiceIssueDate = null;
+        }
         saveData.push(entity);
       }
 
@@ -1108,7 +1122,7 @@ export class columbiaService {
       console.log('Clicking "Print / PDF"');
 
       // Wait for the PDF option and click it
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
       const viewPdfOption1 = await page.waitForSelector(
         'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
         { visible: true }
@@ -1142,6 +1156,14 @@ export class columbiaService {
             console.log('Close button clicked.');
           }
         }
+        console.log('Completed Successfully!!!');
+        await this.inputRepo.update(
+          { ciNumber: ciNo },
+          {
+            status: 'COMPLETED',
+          }
+        );
+        return { status: 'COMPLETED' };
       } else {
         const errorMessage = 'Error occurred during PDF handling';
         console.error(errorMessage);
@@ -1156,14 +1178,6 @@ export class columbiaService {
 
         return { status: 'FAILED', ciNo, remarks: errorMessage };
       }
-      console.log('Completed Successfully!!!');
-      await this.inputRepo.update(
-        { ciNumber: ciNo },
-        {
-          status: 'COMPLETED',
-        }
-      );
-      return { status: 'COMPLETED' };
     } catch (error) {
       console.error('Error clicking invoice number:', error);
 
@@ -1464,9 +1478,13 @@ export class columbiaService {
     console.log('Fetching PO details for:', ids);
 
     // Example DB fetch or mock response
+    // const data = await this.inputRepo.find({
+    //   where: { id: ids }, // if using TypeORM
+    // });
     const data = await this.inputRepo.find({
-      where: { id: ids }, // if using TypeORM
+      where: { id: In(ids) },
     });
+
 
     return new CommonResponseModel(true, data.length, 'PO Data fetched', data);
   }
