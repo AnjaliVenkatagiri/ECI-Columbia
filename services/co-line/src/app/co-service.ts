@@ -31,7 +31,7 @@ export class columbiaService {
     private inputRepo: Repository<ColumbiaInputEntity>,
     @InjectRepository(DropdownColumbiaEntity)
     private dropRepo: Repository<DropdownColumbiaEntity>
-  ) {}
+  ) { }
 
   async getSelectedData(req: any): Promise<CommonResponseModel> {
     try {
@@ -509,13 +509,11 @@ export class columbiaService {
       await page.waitForSelector('#navmenu__applications', { visible: true });
       await page.click('#navmenu__applications');
       console.log('Logged in');
-
       await page.waitForSelector('#navmenu__inprogresspackinglists', {
         visible: true,
       });
       await page.click('#navmenu__inprogresspackinglists');
       await new Promise((resolve) => setTimeout(resolve, 5000));
-
       // Enter the booking number and apply filter for Packing List
       const inputSelector1 =
         '#fixed-outer-filter-content > div > div > div.expanded-builder-panel-wrapper > div > div:nth-child(2) > span > span.has1values > span > input';
@@ -525,9 +523,8 @@ export class columbiaService {
       await page.click(
         '#fixed-outer-filter-content > div > div > div.expanded-builder-panel-wrapper > span > button.btn.btn-primary'
       );
-      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
       await page.setRequestInterception(true);
-
       page.on('request', (request) => {
         const url = request.url();
         if (url.includes('PackingManifestPDF.jsp')) {
@@ -540,7 +537,7 @@ export class columbiaService {
         }
         request.continue();
       });
-      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
       try {
         // Wait for the table element to be present
         const tableSelector =
@@ -574,7 +571,7 @@ export class columbiaService {
           console.log('Invoice Issue Date:', row.issueDate);
           console.log('--------------------');
         }
-        await new Promise((resolve) => setTimeout(resolve, 5000));
+        await new Promise((resolve) => setTimeout(resolve, 3000));
         // // Wait for and double-click the invoice number
         // const invoiceNumberSelector = `#active > div > span > div > div > div.flexresults.hoverFocuses.singleFocus > table > tbody > tr > td.preserveLineBreaks.first-cell-content > span > span > span > a:nth-child(2)`;
         // await page.waitForSelector(invoiceNumberSelector, { visible: true });
@@ -611,7 +608,7 @@ export class columbiaService {
         await viewPdfOption.click();
         console.log('Clicked view PDF option');
         // Wait longer after the click to ensure the request is captured
-        await new Promise((resolve) => setTimeout(resolve, 8000));
+        await new Promise((resolve) => setTimeout(resolve, 5000));
         if (pdfUrlPL) {
           console.log('PDF URL captured:', pdfUrlPL);
 
@@ -622,7 +619,7 @@ export class columbiaService {
           await this.downloadPdf(pdfUrlPL, fileName1, cookies);
           console.log('Downloaded Packing list', fileName1);
           // await this.handlePDFDownload(req);
-          await new Promise((resolve) => setTimeout(resolve, 8000));
+          await new Promise((resolve) => setTimeout(resolve, 5000));
 
           // Close the modal
           const closeButtonSelector1 = 'button[title="Close"]';
@@ -668,6 +665,36 @@ export class columbiaService {
         '#MIS > table > tbody > tr:nth-child(2) > td > table.listfilter > tbody > tr:nth-child(3) > td > table > tbody > tr > td:nth-child(1) > table > tbody > tr > td > a > span'
       );
       await new Promise((resolve) => setTimeout(resolve, 3000));
+      //if no data in filter
+      // Check if the exact message exists anywhere on the page
+      const noDispatchMessage = await page.evaluate(() => {
+        const tdElements = Array.from(document.querySelectorAll('td.steptablecell'));
+        const match = tdElements.find(td => {
+          const el = td as HTMLElement; // ✅ cast to HTMLElement for innerText access
+          const text = el.innerText
+            ?.replace(/\s+/g, ' ')     // normalize spaces
+            .replace(/\u00A0/g, ' ')   // replace &nbsp; with normal space
+            .trim();
+          return text === 'There are no By Packing List/Dispatch to view.';
+        });
+        return match ? (match as HTMLElement).innerText.trim() : null;
+      });
+
+      if (noDispatchMessage) {
+        const errorMessage = 'There are no By Packing List/Dispatch to view.';
+        console.error(errorMessage);
+
+        // Update DB and return failure
+        await this.inputRepo.update(
+          { ciNumber: ciNo },
+          {
+            status: 'FAILED',
+            remarks: errorMessage,
+          }
+        );
+
+        return { status: 'FAILED', ciNo, remarks: errorMessage };
+      }
       // select all
       await page.click(
         '#MIS > table > tbody > tr:nth-child(3) > td > table:nth-child(2) > tbody > tr > td > table > tbody > tr > td:nth-child(1) > div > table > tbody > tr > td > a'
@@ -690,8 +717,57 @@ export class columbiaService {
         '#MISSelections > table:nth-child(2) > tbody > tr:nth-child(2) > td:nth-child(2) > input'
       );
       console.log('click on create');
-      await new Promise((resolve) => setTimeout(resolve, 10000));
+      await new Promise((resolve) => setTimeout(resolve, 5000));
       // ***Invoice - Identification***
+      await page.waitForSelector('input[name="CommercialInvoice_asnNumber"]', { visible: true });
+      // Set ASN number safely
+      await page.evaluate((ansNoValue) => {
+        const input = document.querySelector('input[name="CommercialInvoice_asnNumber"]') as HTMLInputElement | null;
+        if (input) {
+          input.value = ''; // clear existing value
+          input.value = ansNoValue;
+        }
+      }, ansNo);
+
+      console.log(`ASN Number entered: ${ansNo}`);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      // await page.waitForSelector('#CommercialInvoice_shipmentMethod', { visible: true });
+      // // Directly select the typeShip value coming from backend
+      // if (typeShip) {
+      //   await page.select('#CommercialInvoice_shipmentMethod', typeShip);
+      //   console.log(`Shipment method selected: ${typeShip}`);
+      // } else {
+      //   console.log('No typeShip value provided, skipping shipment method selection.');
+      // }
+      await page.waitForSelector('#CommercialInvoice_shipmentMethod', { visible: true });
+
+      // Normalize case-insensitive match for dropdown options
+      if (typeShip) {
+        const normalizedType = typeShip.trim().toLowerCase();
+        // Get all dropdown options and find one that matches (case-insensitive)
+        const options = await page.$$eval('#CommercialInvoice_shipmentMethod option', opts =>
+          opts.map(o => ({ value: o.value, text: o.textContent.trim().toLowerCase() }))
+        );
+        const match = options.find(o => o.value.toLowerCase() === normalizedType || o.text === normalizedType);
+        if (match) {
+          await page.select('#CommercialInvoice_shipmentMethod', match.value);
+          console.log(`Shipment method selected: ${match.value}`);
+        } else {
+          console.log(`No matching shipment method found for: ${typeShip}`);
+        }
+      } else {
+        console.log('No typeShip value provided, skipping shipment method selection.');
+      }
+
+      // Trigger change event to sync the form
+      await page.evaluate(() => {
+        document
+          .querySelector('#CommercialInvoice_shipmentMethod')
+          ?.dispatchEvent(new Event('change'));
+      });
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
       // Invoice created date
       // Step 2: Set Invoice Issue Date using invoiceCreatedDate (from backend)
       const invoiceDate = new Date(invoiceIssueDate);
@@ -968,7 +1044,6 @@ export class columbiaService {
       );
 
       // Estimated arrival date
-      await new Promise((resolve) => setTimeout(resolve, 1000));
       // const currentDate2 = new Date(
       //   `${expectedYear}-${expectedMonth}-${expectedDay}`
       // );
@@ -1006,7 +1081,7 @@ export class columbiaService {
       //     .dispatchEvent(new Event('change'));
       // });
       // Estimated Arrival Date
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
       const arrivalDate = new Date(
         `${expectedYear}-${expectedMonth}-${expectedDay}`
       );
@@ -1073,7 +1148,7 @@ export class columbiaService {
         // Click on the link
         await partiesTermsLink.click();
       }
-      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
       // Step 2: Go to the select element based on typeShip
       // Step 2: Go to the select element based on vessel name
       if (isAir) {
@@ -1146,7 +1221,7 @@ export class columbiaService {
         await previewTermsLink.click();
       }
       // validate
-      await new Promise((resolve) => setTimeout(resolve, 8000));
+      await new Promise((resolve) => setTimeout(resolve, 5000));
       // Trigger the onclick event using JavaScript execution
       await page.evaluate(() => {
         const button = document.querySelector(
@@ -1156,6 +1231,47 @@ export class columbiaService {
           button.click(); // Simulate a click, which will trigger the onclick event
         }
       });
+      await new Promise((resolve) => setTimeout(resolve, 8000));
+      //APPROVE
+      // Check if multiple "Approve" buttons exist, click only the first one
+      const approveButtons = await page.$$('input[value="Approve"].styledActionButton');
+      if (approveButtons && approveButtons.length > 0) {
+        console.log(`Found ${approveButtons.length} Approve button(s), clicking the first one...`);
+        await approveButtons[0].click();
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        // Prepare to automatically accept the popup that appears after clicking OK
+        page.once('dialog', async (dialog) => {
+          console.log(`Popup detected: ${dialog.message()}`);
+          await dialog.accept();
+          console.log('Popup accepted');
+        });
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+
+        // Check for popup "OK" button and click it
+        const okButton = await page.$('input[value="Ok"].styledActionButton');
+        if (okButton) {
+          console.log('Clicking popup OK button...');
+          await okButton.click();
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+        }
+
+        // After Approve and Ok → download the PDF
+        console.log('Proceeding to download PDF after Approve...');
+      } else {
+        // If "Approve" not found, check for validation errors
+        const validationError = await page.$('font.reviewalertmessages');
+        if (validationError) {
+          const errorText = await page.evaluate(
+            el => el.textContent?.trim() || '',
+            validationError
+          );
+          if (errorText.includes('VALIDATION ERRORS ON THIS DOCUMENT')) {
+            console.log('Validation errors detected, skipping Approve and downloading PDF directly...');
+          }
+        } else {
+          console.log('Neither Approve button nor validation error found, proceeding with PDF download anyway.');
+        }
+      }
       await new Promise((resolve) => setTimeout(resolve, 5000));
       // Wait for the "Print / PDF" button and click it
       const printButton1 = await page.waitForSelector(
@@ -1166,7 +1282,7 @@ export class columbiaService {
       console.log('Clicking "Print / PDF"');
 
       // Wait for the PDF option and click it
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await new Promise((resolve) => setTimeout(resolve, 5000));
       const viewPdfOption1 = await page.waitForSelector(
         'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
         { visible: true }
@@ -1178,7 +1294,7 @@ export class columbiaService {
         await new Promise((resolve) => setTimeout(resolve, 3000));
         console.log('View PDF option clicked.');
         // Wait longer after the click to ensure the request is captured
-        await new Promise((resolve) => setTimeout(resolve, 8000));
+        await new Promise((resolve) => setTimeout(resolve, 5000));
         if (pdfUrlINV) {
           console.log('PDF URL captured:', pdfUrlINV);
           // Get cookies for the request
@@ -1187,7 +1303,7 @@ export class columbiaService {
           const fileName1 = `${ciNo}INV.pdf`;
           await this.downloadPdf(pdfUrlINV, fileName1, cookies);
           // await this.handlePDFDownload(req);
-          await new Promise((resolve) => setTimeout(resolve, 8000));
+          await new Promise((resolve) => setTimeout(resolve, 5000));
 
           // Close the modal
           const closeButtonSelector1 = 'button[title="Close"]';
@@ -1591,4 +1707,150 @@ export class columbiaService {
   //     return new CommonResponseModel(false, 0, 'Failed to update records');
   //   }
   // }
+
+
+  async getAccessToken() {
+    const tokenUrl =
+      'https://login.microsoftonline.com/30f52344-4663-4c2e-bab3-61bf24ebbed8/oauth2/v2.0/token';
+
+    const params = new URLSearchParams();
+    params.append('grant_type', 'client_credentials');
+    params.append('client_id', '74758e13-4299-425b-b932-d5ec7a373fbb');
+    params.append('client_secret', '3LM8Q~~MKjcbwhQDGr5BkvxY1.CzqNg8FnrzkaBh');
+    params.append('scope', '44277d00-4f40-4519-9c45-0b829d7bff36/.default');
+
+    const response = await axios.post(tokenUrl, params.toString(), {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    });
+    console.log(response.data.access_token, "Token")
+    return response.data.access_token;
+  }
+
+  // 2️⃣ Fetch order from H&M API
+  async fetchOrderDetails(orderNo: string, seasonNo: string) {
+    const token = await this.getAccessToken();
+
+    const url = `https://gateway.hapi.hmgroup.com/supplier-data-integration/v1/OrderApi/${orderNo}/${seasonNo}`;
+
+    const response = await axios.get(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Ocp-Apim-Subscription-Key': '7bfdc1b1b0074b4790d81a093d0ecfc2',
+        'Content-Type': 'application/json'
+      }
+    });
+
+    console.log(JSON.stringify(response.data, null, 2), "API Fetched data");
+
+    return response.data;
+  }
+
+
+
+  // 3️⃣ MAP → Convert to your TechPack final JSON format
+  async mapApiResponseToTechPackDynamic(apiResponse: any) {
+    const order = apiResponse?.orderDetails?.[0];
+    if (!order) return null;
+
+    return {
+      DocumentType: "TechPack",
+      DocumentEntity: "nuuds",
+      FileName: order.productNumber ? `${order.productNumber}.pdf` : "PDF Name",
+
+      StyleInfo: {
+        ImagePath: order.imagePath || "",
+        ImageName: order.imageName || "",
+        MaterialType: order.typeOfConstruction?.toLowerCase() || "",
+        ProductGroup: order.productGroup || "",
+        Subcategory: order.subCategory || "",
+        FabricMaterial: order.fabricMaterial || "",
+        Season: order.season || "",
+        Brand: order.brand || "",
+        BuyerRef: order.productNumber || "",
+        SampleRef: order.sampleRef || "",
+        PrintType: order.printType || "",
+        WashType: order.washType || "",
+        EmbroidaryType: order.embroidaryType || "",
+        ArticleName: order.productNumber || "",
+        PurchaseUom: order.purchaseUom || "",
+        ArticleDescription: order.productDescription || "",
+        Remarks: order.remarks || "",
+        Gender: order.customsCustomerGroup || "",
+        BuyerDivision: order.countryOfOrigin || "",
+        CatalogPath: order.catalogPath || "",
+        ColorCard: order.colorCard || "",
+        SizeCard: order.sizeCard || "",
+        ColorList: order.colorList || [],
+        SizeList: order.sizeList || [],
+        CreatedBy: order.createdBy || "",
+        FlexFields: order.flexFields || [{ FFName: "", FFValue: "" }]
+      },
+
+      MaterialInfo: (order.materialInfo || []).map((m: any) => ({
+        AlternateName:m.alternateName || "",
+        ArticleName: m.articleName || "",
+        Buyer: m.buyer || "",
+        CatalogPath: m.catalogPath || "",
+        FabricContent: m.fabricContent || [],
+        ColorList: m.colorList || [],
+        SizeList: m.sizeList || [],
+        MaterialType: m.materialType?.toLowerCase() || "",
+        ProductGroup: m.productGroup || "",
+        Subcategory: m.subCategory || "",
+        PurchaseUom: m.purchaseUom || "",
+        Remarks: m.remarks || "",
+        FlexFields: m.flexFields || [{ FFName: "", FFValue: "" }]
+      })),
+
+      BomInfo: {
+        BomArticleName: order.productNumber || "",
+        BuyerRef: order.productNumber || "",
+        Description: order.productDescription || "",
+        CurrencyCode: order.averageBuyPrice?.currencyISOCode || "",
+        AsonDate: order.orderPlacedDate || "",
+        Materials: (order.deliveries || []).flatMap(delivery =>
+          delivery.articleDeliveries.flatMap(articleDelivery =>
+            articleDelivery.packLists.map(pack => ({
+              Article_Name: order.productNumber || "",
+              ProductGroup: order.productGroup || "",
+              SubCategory: order.subCategory || "",
+              BodyType: order.typeOfConstruction || "",
+              Placement: articleDelivery.articleNumber || "",
+              ColorDependency: [articleDelivery.colour || ""],
+              SizeDependency: [pack.sizeCode.split(' ')[0]], // clean size like "29/32"
+              Consumption: {
+                Qty: pack.solidQuantityPerSize || 0,
+                ForItems: "",
+                UOM: order.purchaseUom || ""
+              },
+              WastagePercentage: 0,
+              SupplierCompanyCode: order.supplierCode || "",
+              Rate: {
+                Value: articleDelivery.articleCost?.amount || order.averageBuyPrice?.amount || 0,
+                Currency_Code: articleDelivery.articleCost?.currencyISOCode || order.averageBuyPrice?.currencyISOCode || ""
+              },
+              Destinations: [{
+                Destination: delivery.termsOfDelivery?.destinationLogisticsCountry?.name || ""
+              }],
+              SupplierRef: "",
+              ProductionRemarks: ""
+            }))
+          )
+        )
+      }
+    };
+  }
+
+
+
+
+  // 4️⃣ PUBLIC METHOD → CALL THIS FROM CONTROLLER
+  async getMappedOrder(orderNo: string, seasonNo: string) {
+    const orderJson = await this.fetchOrderDetails(orderNo, seasonNo);
+    const finalJson = this.mapApiResponseToTechPackDynamic(orderJson);
+    return finalJson;
+  }
 }
+

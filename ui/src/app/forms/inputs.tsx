@@ -1898,7 +1898,7 @@ const InputData: React.FC = () => {
     { field: 'booking_number', headerName: 'Booking Number', flex: 1 },
 
     { field: 'vessel_name', headerName: 'Vessel Name', flex: 1 },
-    // { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
+    { field: 'type_of_shipment', headerName: 'Type of Shipment', flex: 1 },
     // { field: 'idr', headerName: 'IDR', flex: 1 },
     // { field: 'invoice_issue_date', headerName: 'Invoice issue date', flex: 1 },
     {

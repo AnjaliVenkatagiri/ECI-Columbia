@@ -7,6 +7,8 @@ import {
   UseInterceptors,
   Res,
   HttpStatus,
+  Get,
+  Param,
   // Res,
 } from '@nestjs/common';
 import { columbiaService } from '../../../../services/co-line/src/app/co-service';
@@ -412,7 +414,7 @@ export class AuthController {
     }
   }
 
-   @Post('updateInputGtnStatus') // endpoint: /col/updateInputGtnStatus
+  @Post('updateInputGtnStatus') // endpoint: /col/updateInputGtnStatus
   async updateInputGtnStatus(@Body() req: any) {
     try {
       const result = await this.gtnservice.updateInputGtnStatus(req);
@@ -423,5 +425,22 @@ export class AuthController {
       console.error('Error updating GTN status:', err);
       return { status: false, message: 'Error updating status' };
     }
+  }
+
+  // GET → http://localhost:3000/hm/order/451778/202603
+  @Get('order/:orderNo/:seasonNo')
+  async getHmOrder(
+    @Param('orderNo') orderNo: string,
+    @Param('seasonNo') seasonNo: string
+  ) {
+    const orderJson = await this.gtnservice.fetchOrderDetails(orderNo, seasonNo);
+    const finalJson = await this.gtnservice.mapApiResponseToTechPackDynamic(orderJson);
+
+    return {
+      status: true,
+      message: 'Order mapped successfully',
+      data: finalJson,
+    };
+
   }
 }
