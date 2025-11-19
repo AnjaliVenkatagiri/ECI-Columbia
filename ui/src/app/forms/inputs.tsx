@@ -2540,7 +2540,8 @@ const InputData: React.FC = () => {
               setPageSize(newPaginationModel.pageSize);
             }}
             pageSizeOptions={[10, 30, 50, 70, 100]}
-            getRowId={(row: any) => row.id} // Ensure unique row identifiers
+            // getRowId={(row: any) => row.id} // Ensure unique row identifiers
+            getRowId={(row) => row.ci_number || row.booking_number}
             rowHeight={60}
             isRowSelectable={(params: any) => params.row.frezze !== 'FREZZE'} // Disable selection for frozen rows
             getRowClassName={(params: any) =>
