@@ -486,7 +486,7 @@ export class columbiaService {
     // console.log(req, 'reeq', req.boNo[0]);
     // for (let i = 0; i < req.boNo.length; i++) {
     // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
-    const browser = await puppeteer.launch({ headless: false });
+    const browser = await puppeteer.launch({ headless: true });
     // const browser = await puppeteer.launch({
     //   headless: true, // Run in headless mode
     //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
@@ -503,6 +503,7 @@ export class columbiaService {
       await page.click('input#loginButton');
       await new Promise((resolve) => setTimeout(resolve, 5000));
       await page.click('#submitbutton');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
 
       //PL downloadin*********************************************************************
       // Navigate to applications and invoice options for Packing List
@@ -1134,7 +1135,7 @@ export class columbiaService {
         (el) => el.value
       );
       console.log(
-        `Actual Arrival date set: ${arrivalMonth}/${arrivalDay}/${arrivalYear}`
+        `Actual Arrival date: ${arrivalMonth}/${arrivalDay}/${arrivalYear}`
       );
 
       // Parties
@@ -1789,7 +1790,7 @@ export class columbiaService {
       },
 
       MaterialInfo: (order.materialInfo || []).map((m: any) => ({
-        AlternateName:m.alternateName || "",
+        AlternateName: m.alternateName || "",
         ArticleName: m.articleName || "",
         Buyer: m.buyer || "",
         CatalogPath: m.catalogPath || "",
