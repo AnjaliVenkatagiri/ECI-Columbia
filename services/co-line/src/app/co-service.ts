@@ -1245,14 +1245,14 @@ export class columbiaService {
           await dialog.accept();
           console.log('Popup accepted');
         });
-        await new Promise((resolve) => setTimeout(resolve, 5000));
+        await new Promise((resolve) => setTimeout(resolve, 8000));
 
         // Check for popup "OK" button and click it
         const okButton = await page.$('input[value="Ok"].styledActionButton');
         if (okButton) {
           console.log('Clicking popup OK button...');
           await okButton.click();
-          await new Promise((resolve) => setTimeout(resolve, 5000));
+          await new Promise((resolve) => setTimeout(resolve, 8000));
         }
 
         // After Approve and Ok → download the PDF
