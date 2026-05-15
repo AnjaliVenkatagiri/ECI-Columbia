@@ -14,28 +14,32 @@ import {
 import { columbiaService } from '../../../../services/co-line/src/app/co-service';
 import * as fs from 'fs';
 import { ApiTags, ApiBody } from '@nestjs/swagger';
-import { ApproveInputIdReq, CommonResponseModel } from '../../../../libs/shared-models/src/index';
+import {
+  ApproveInputIdReq,
+  CommonResponseModel,
+} from '../../../../libs/shared-models/src/index';
 import { MasterDto } from './dto/master-dto';
 import { InputDto } from './dto/input-dto';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Express, Response } from 'express';
+// import { Express, Response } from 'express';
+import { Response } from 'express';
 import * as multer from 'multer';
 import { FileFilterCallback, Multer } from 'multer';
 import path from 'path';
 import { createReadStream } from 'fs';
 
+
 @ApiTags('col')
 @Controller('col')
 export class AuthController {
-  constructor(private readonly gtnservice: columbiaService) { }
+  constructor(private readonly gtnservice: columbiaService) {}
 
   @Post('/getInputData')
   async getInputData(): Promise<CommonResponseModel> {
     try {
-      // console.log(req,'0000')
       return this.gtnservice.getInputData();
     } catch (err) {
-      console.log(err, '----');
+      throw err;
     }
   }
 
@@ -55,6 +59,8 @@ export class AuthController {
       console.log(req, '0000');
       return this.gtnservice.addInputData(req);
     } catch (err) {
+      throw err;
+
       console.log(err, '----');
     }
   }
@@ -65,6 +71,8 @@ export class AuthController {
       console.log('0000');
       return this.gtnservice.getDropdownData();
     } catch (err) {
+      throw err;
+
       console.log(err, '----');
     }
   }
@@ -87,6 +95,8 @@ export class AuthController {
       // console.log(req,'0000')
       return this.gtnservice.savePortAndCountryData(req);
     } catch (err) {
+      throw err;
+
       console.log(err, '----');
     }
   }
@@ -98,6 +108,8 @@ export class AuthController {
       // console.log(req,'0000')
       return this.gtnservice.getDefaultData(req);
     } catch (err) {
+      throw err;
+
       console.log(err, '----');
     }
   }
@@ -109,6 +121,8 @@ export class AuthController {
       // console.log(req,'0000')
       return this.gtnservice.getSelectedData(req);
     } catch (err) {
+      throw err;
+
       console.log(err, '----');
     }
   }
@@ -142,7 +156,7 @@ export class AuthController {
       res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
         success: false,
         message: 'An unexpected error occurred.',
-        error: err.message,
+        error: (err as Error).message,
       });
     }
   }
@@ -181,6 +195,8 @@ export class AuthController {
       // console.log(req,'0000')
       return this.gtnservice.getDropdownPortData(req);
     } catch (err) {
+      throw err;
+
       console.log(err, '----');
     }
   }
@@ -206,7 +222,7 @@ export class AuthController {
   }
 
   @Post('/')
-  async downloadFile(@Body() body, @Res() res: Response) {
+  async downloadFile(@Body() body: { fileName: string }, @Res() res: Response) {
     const { fileName } = body;
     const filePath = path.join(
       __dirname,
@@ -253,10 +269,10 @@ export class AuthController {
   //       return res.status(HttpStatus.BAD_REQUEST).send('ciNumber is required');
   //     }
 
-  //     // ✅ Always use project root so it works after deployment too
+  //     // ? Always use project root so it works after deployment too
   //     const downloadDir = path.resolve(__dirname, '../../../downloads');
 
-  //     // ✅ Build both paths
+  //     // ? Build both paths
   //     const invPath = path.join(downloadDir, `${ciNumber}INV.pdf`);
   //     const plPath = path.join(downloadDir, `${ciNumber}PL.pdf`);
 
@@ -269,7 +285,7 @@ export class AuthController {
 
   //     // No files found
   //     if (!invExists && !plExists) {
-  //       console.log(`❌ No files found for CI: ${ciNumber}`);
+  //       console.log(`? No files found for CI: ${ciNumber}`);
   //       return res
   //         .status(HttpStatus.NOT_FOUND)
   //         .send('No INV or PL files found for this CI number');
@@ -283,7 +299,7 @@ export class AuthController {
   //       return res.status(HttpStatus.OK).json(files);
   //     }
 
-  //     // ✅ If type is given, stream only that file
+  //     // ? If type is given, stream only that file
   //     const filePath = type === 'PL' ? plPath : invPath;
   //     if (!fs.existsSync(filePath)) {
   //       return res
@@ -291,7 +307,7 @@ export class AuthController {
   //         .send(`${type} file not found for this CI number`);
   //     }
 
-  //     console.log(`✅ Sending ${type} for CI: ${ciNumber}`);
+  //     console.log(`? Sending ${type} for CI: ${ciNumber}`);
   //     res.setHeader('Content-Type', 'application/pdf');
   //     res.setHeader(
   //       'Content-Disposition',
@@ -301,7 +317,7 @@ export class AuthController {
   //     const fileStream = fs.createReadStream(filePath);
   //     fileStream.pipe(res);
   //   } catch (err) {
-  //     console.error('🚨 Error in handlePDFDownload:', err);
+  //     console.error('?? Error in handlePDFDownload:', err);
   //     res.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Error downloading file');
   //   }
   // }
@@ -319,16 +335,16 @@ export class AuthController {
       const plPath = path.join(downloadDir, `${ciNumber}PL.pdf`);
 
       if (!type) {
-        console.log(`📄 Metadata request for CI: ${ciNumber}`);
+        console.log(`?? Metadata request for CI: ${ciNumber}`);
       } else {
-        console.log(`⬇️ Download request for CI: ${ciNumber}, Type: ${type}`);
+        console.log(`?? Download request for CI: ${ciNumber}, Type: ${type}`);
       }
 
       const invExists = fs.existsSync(invPath);
       const plExists = fs.existsSync(plPath);
 
       if (!invExists && !plExists) {
-        console.log(`❌ No files found for CI: ${ciNumber}`);
+        console.log(`? No files found for CI: ${ciNumber}`);
         return res
           .status(HttpStatus.NOT_FOUND)
           .send('No INV or PL files found for this CI number');
@@ -336,9 +352,13 @@ export class AuthController {
 
       if (!type) {
         const files: any[] = [];
-        if (invExists) files.push({ type: 'INV', fileName: `${ciNumber}INV.pdf` });
+        if (invExists)
+          files.push({ type: 'INV', fileName: `${ciNumber}INV.pdf` });
         if (plExists) files.push({ type: 'PL', fileName: `${ciNumber}PL.pdf` });
-        console.log(`✅ Available files for CI ${ciNumber}:`, files.map(f => f.type).join(', '));
+        console.log(
+          `? Available files for CI ${ciNumber}:`,
+          files.map((f) => f.type).join(', ')
+        );
         return res.status(HttpStatus.OK).json(files);
       }
 
@@ -349,7 +369,7 @@ export class AuthController {
           .send(`${type} file not found for this CI number`);
       }
 
-      console.log(`✅ Sending file: ${path.basename(filePath)}`);
+      console.log(`? Sending file: ${path.basename(filePath)}`);
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader(
         'Content-Disposition',
@@ -359,11 +379,12 @@ export class AuthController {
       const fileStream = fs.createReadStream(filePath);
       fileStream.pipe(res);
     } catch (err) {
-      console.error('🚨 Error in handlePDFDownload:', err);
-      res.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Error downloading file');
+      console.error('?? Error in handlePDFDownload:', err);
+      res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .send('Error downloading file');
     }
   }
-
 
   // @Post('/saveExcelValuesToInput')
   // @UseInterceptors(FileInterceptor('file'))
@@ -387,7 +408,7 @@ export class AuthController {
   @Post('/saveExcelValuesToInput')
   @UseInterceptors(FileInterceptor('file'))
   async saveExcelValuesToInput(
-    @UploadedFile() file: Multer.File
+    @UploadedFile() file: Express.Multer.File
   ): Promise<CommonResponseModel> {
     try {
       // Pass the file buffer to the service
@@ -420,27 +441,35 @@ export class AuthController {
       const result = await this.gtnservice.updateInputGtnStatus(req);
 
       // Return a standard response
-      return { status: true, message: 'Status updated successfully', data: result };
+      return {
+        status: true,
+        message: 'Status updated successfully',
+        data: result,
+      };
     } catch (err) {
       console.error('Error updating GTN status:', err);
       return { status: false, message: 'Error updating status' };
     }
   }
 
-  // GET → http://localhost:3000/hm/order/451778/202603
+  // GET ? http://localhost:3000/hm/order/451778/202603
   @Get('order/:orderNo/:seasonNo')
   async getHmOrder(
     @Param('orderNo') orderNo: string,
     @Param('seasonNo') seasonNo: string
   ) {
-    const orderJson = await this.gtnservice.fetchOrderDetails(orderNo, seasonNo);
-    const finalJson = await this.gtnservice.mapApiResponseToPackageFields(orderJson);
+    const orderJson = await this.gtnservice.fetchOrderDetails(
+      orderNo,
+      seasonNo
+    );
+    const finalJson = await this.gtnservice.mapApiResponseToPackageFields(
+      orderJson
+    );
 
     return {
       status: true,
       message: 'Order mapped successfully',
       data: finalJson,
     };
-
   }
 }

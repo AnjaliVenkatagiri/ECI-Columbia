@@ -20,6 +20,12 @@ export class InputDto {
   dischargePort: string;
 
   @ApiProperty()
+  crmInvQty:string;
+
+  @ApiProperty()
+  gtnInvQty:string;
+
+  @ApiProperty()
   vesselName: string;
 
   @ApiProperty()
