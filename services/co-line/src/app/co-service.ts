@@ -328,11 +328,10 @@ export class columbiaService {
       // entity.invoiceIssueDate = req.invoiceIssueDate;
       if (req.invoiceIssueDate) {
         const date = new Date(req.invoiceIssueDate);
-        entity.invoiceIssueDate = !isNaN(date.getTime())
-          ? date
-          : null;
-      } else {
-        entity.invoiceIssueDate = null;
+
+        if (!isNaN(date.getTime())) {
+          entity.invoiceIssueDate = date;
+        }
       }
 
       entity.status = req.status;
@@ -362,8 +361,36 @@ export class columbiaService {
       const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
       const saveData: ColumbiaInputEntity[] = [];
-      for (const rec of jsonData) {
+      // for (const rec of jsonData) {
+      //   const entity = new ColumbiaInputEntity();
+      //   entity.ciNumber = rec['CI Number'];
+      //   entity.ansNumber = rec['ASN Number'];
+      //   entity.bookingNumber = rec['Booking Number'];
+      //   entity.loadingPort = rec['Loading Port (City Code)'];
+      //   entity.dischargePort = rec['Discharge Port (City Code)'];
+      //   entity.vesselName = rec['Vessel Name'];
+      //   entity.typeOfShipment = rec['Type of Shipment'];
+      //   // entity.idr = rec['IDR'];
+      //   // entity.invoiceIssueDate = rec['Invoice Issue Date'] || null;
+      //   const excelDate = rec['Invoice Issue Date'];
+      //   if (excelDate) {
+      //     if (!isNaN(excelDate)) {
+      //       // Excel stores dates as days since Jan 1, 1900
+      //       const jsDate = new Date((excelDate - 25569) * 86400 * 1000);
+      //       entity.invoiceIssueDate = jsDate;
+      //     } else {
+      //       // If it's already a proper date string
+      //       const parsedDate = new Date(excelDate);
+      //       entity.invoiceIssueDate = isNaN(parsedDate.getTime()) ? null : parsedDate;
+      //     }
+      //   } else {
+      //     entity.invoiceIssueDate = null;
+      //   }
+      //   saveData.push(entity);
+      // }
+      for (const rec of jsonData as any[]) {
         const entity = new ColumbiaInputEntity();
+
         entity.ciNumber = rec['CI Number'];
         entity.ansNumber = rec['ASN Number'];
         entity.bookingNumber = rec['Booking Number'];
@@ -371,9 +398,24 @@ export class columbiaService {
         entity.dischargePort = rec['Discharge Port (City Code)'];
         entity.vesselName = rec['Vessel Name'];
         entity.typeOfShipment = rec['Type of Shipment'];
-        // entity.idr = rec['IDR'];
-        // entity.invoiceIssueDate = rec['Invoice Issue Date'] || null;
+
         const excelDate = rec['Invoice Issue Date'];
+
+        // if (excelDate) {
+        //   if (!isNaN(excelDate)) {
+        //     // Excel stores dates as days since Jan 1, 1900
+        //     const jsDate = new Date((excelDate - 25569) * 86400 * 1000);
+        //     entity.invoiceIssueDate = jsDate;
+        //   } else {
+        //     // If it's already a proper date string
+        //     const parsedDate = new Date(excelDate);
+        //     entity.invoiceIssueDate = isNaN(parsedDate.getTime())
+        //       ? null
+        //       : parsedDate;
+        //   }
+        // } else {
+        //   entity.invoiceIssueDate = null;
+        // }
         if (excelDate) {
           if (!isNaN(excelDate)) {
             // Excel stores dates as days since Jan 1, 1900
@@ -382,11 +424,13 @@ export class columbiaService {
           } else {
             // If it's already a proper date string
             const parsedDate = new Date(excelDate);
-            entity.invoiceIssueDate = isNaN(parsedDate.getTime()) ? null : parsedDate;
+
+            if (!isNaN(parsedDate.getTime())) {
+              entity.invoiceIssueDate = parsedDate;
+            }
           }
-        } else {
-          entity.invoiceIssueDate = null;
         }
+
         saveData.push(entity);
       }
 
@@ -486,7 +530,7 @@ export class columbiaService {
     // console.log(req, 'reeq', req.boNo[0]);
     // for (let i = 0; i < req.boNo.length; i++) {
     // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
-    const browser = await puppeteer.launch({ headless: true });
+    const browser = await puppeteer.launch({ headless: false });
     // const browser = await puppeteer.launch({
     //   headless: true, // Run in headless mode
     //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
@@ -499,7 +543,7 @@ export class columbiaService {
       await page.goto('https://network.infornexus.com/login');
       // Log in
       await page.type('input[name="userid"]', 'balaji.pandu@shahi');
-      await page.type('input[name="uPassword"]', 'SEPL@1234');
+      await page.type('input[name="uPassword"]', 'Sepl@12b2026');
       await page.click('input#loginButton');
       await new Promise((resolve) => setTimeout(resolve, 5000));
       await page.click('#submitbutton');
@@ -597,17 +641,25 @@ export class columbiaService {
           'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
           { visible: true }
         );
-        await page.evaluate((btn) => btn.click(), printButton);
+
+        await page.evaluate((btn) => btn.click(), printButton!);
+
         console.log('Clicking "Print / PDF"');
 
         // Wait for the PDF option and click it
         await new Promise((resolve) => setTimeout(resolve, 2000));
+        // Wait for the PDF option and click it
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+
         const viewPdfOption = await page.waitForSelector(
           'a[href="javascript:loadPDF();"][role="menuitem"]',
           { visible: true }
         );
-        await viewPdfOption.click();
+
+        await viewPdfOption!.click();
+
         console.log('Clicked view PDF option');
+
         // Wait longer after the click to ensure the request is captured
         await new Promise((resolve) => setTimeout(resolve, 5000));
         if (pdfUrlPL) {
@@ -634,16 +686,24 @@ export class columbiaService {
           }
         }
       } catch (error) {
-        console.error('Error occurred during PDF handling:', error);
+        const err = error as Error;
+
+        console.error('Error occurred during PDF handling:', err);
+
         await this.inputRepo.update(
           { ciNumber: ciNo },
           {
             status: 'FAILED',
-            remarks: error.message || 'Error occurred during PDF handling:',
+            remarks:
+              err.message || 'Error occurred during PDF handling:',
           }
         );
 
-        return { status: 'FAILED', ciNo, remarks: error.message };
+        return {
+          status: 'FAILED',
+          ciNo,
+          remarks: err.message,
+        };
       }
       // ******************************INVOICE CREATION******************************************
       await page.waitForSelector('#navmenu__create', { visible: true });
@@ -803,13 +863,15 @@ export class columbiaService {
       await page.evaluate(() => {
         document
           .querySelector('#CommercialInvoice_issueDate_month')
-          .dispatchEvent(new Event('change'));
+          ?.dispatchEvent(new Event('change'));
+
         document
           .querySelector('#CommercialInvoice_issueDate_day')
-          .dispatchEvent(new Event('change'));
+          ?.dispatchEvent(new Event('change'));
+
         document
           .querySelector('#CommercialInvoice_issueDate_year')
-          .dispatchEvent(new Event('change'));
+          ?.dispatchEvent(new Event('change'));
       });
 
       console.log(
@@ -883,13 +945,15 @@ export class columbiaService {
       await page.evaluate(() => {
         document
           .querySelector('#CommercialInvoice_expectedShipmentDate_month')
-          .dispatchEvent(new Event('change'));
+          ?.dispatchEvent(new Event('change'));
+
         document
           .querySelector('#CommercialInvoice_expectedShipmentDate_day')
-          .dispatchEvent(new Event('change'));
+          ?.dispatchEvent(new Event('change'));
+
         document
           .querySelector('#CommercialInvoice_expectedShipmentDate_year')
-          .dispatchEvent(new Event('change'));
+          ?.dispatchEvent(new Event('change'));
       });
 
       // Step 8: Log the final expected shipment date
@@ -938,12 +1002,24 @@ export class columbiaService {
         'input[name="CommercialInvoice_phrase__3_ackOfTerm_checkbox"]',
       ];
 
+      // for (const selector of checkboxSelectors) {
+      //   // Check if the checkbox is already selected
+      //   const isChecked = await page.$eval(
+      //     selector,
+      //     (checkbox: HTMLInputElement) => checkbox.checked
+      //   );
+
+      //   // If not checked, click the checkbox to select it
+      //   if (!isChecked) {
+      //     await page.click(selector);
+      //     console.log(`Selected checkbox: ${selector}`);
+      //   }
+      // }
       for (const selector of checkboxSelectors) {
         // Check if the checkbox is already selected
-        const isChecked = await page.$eval(
-          selector,
-          (checkbox: HTMLInputElement) => checkbox.checked
-        );
+        const isChecked = await page.$eval(selector, (checkbox) => {
+          return (checkbox as HTMLInputElement).checked;
+        });
 
         // If not checked, click the checkbox to select it
         if (!isChecked) {
@@ -1017,13 +1093,15 @@ export class columbiaService {
       // Manually trigger the 'change' events for the dropdowns to sync the form
       await page.evaluate(() => {
         document
-          .querySelector('#CommercialInvoice_actualShipDate_month')
+          .querySelector('#CommercialInvoice_actualShipDate_month')!
           .dispatchEvent(new Event('change'));
+
         document
-          .querySelector('#CommercialInvoice_actualShipDate_day')
+          .querySelector('#CommercialInvoice_actualShipDate_day')!
           .dispatchEvent(new Event('change'));
+
         document
-          .querySelector('#CommercialInvoice_actualShipDate_year')
+          .querySelector('#CommercialInvoice_actualShipDate_year')!
           .dispatchEvent(new Event('change'));
       });
 
@@ -1111,12 +1189,11 @@ export class columbiaService {
         arrYear.toString()
       );
 
-      // Trigger change events for arrival date
       await page.evaluate(() => {
         ['month', 'day', 'year'].forEach((part) => {
           document
             .querySelector(`#CommercialInvoice_estimatedArrivalDate_${part}`)
-            .dispatchEvent(new Event('change'));
+            ?.dispatchEvent(new Event('change'));
         });
       });
 
@@ -1279,7 +1356,9 @@ export class columbiaService {
         'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
         { visible: true }
       );
-      await page.evaluate((btn) => btn.click(), printButton1);
+
+      await page.evaluate((btn) => btn.click(), printButton1!);
+
       console.log('Clicking "Print / PDF"');
 
       // Wait for the PDF option and click it
@@ -1288,7 +1367,9 @@ export class columbiaService {
         'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
         { visible: true }
       );
-      await viewPdfOption1.click();
+
+      await viewPdfOption1!.click();
+
       console.log('Clicked view PDF option');
       if (viewPdfOption1) {
         console.log('Hovered over the second matching element.');
@@ -1340,17 +1421,21 @@ export class columbiaService {
         return { status: 'FAILED', ciNo, remarks: errorMessage };
       }
     } catch (error) {
-      console.error('Error clicking invoice number:', error);
+      const err = error as Error;
 
       await this.inputRepo.update(
         { ciNumber: ciNo },
         {
           status: 'FAILED',
-          remarks: error.message || 'Error clicking invoice number',
+          remarks: err.message || 'Error clicking invoice number',
         }
       );
 
-      return { status: 'FAILED', ciNo, remarks: error.message };
+      return {
+        status: 'FAILED',
+        ciNo,
+        remarks: err.message,
+      };
     }
   }
 
@@ -1408,11 +1493,14 @@ export class columbiaService {
 
       res.end();
     } catch (error) {
-      console.error('Error processing the Excel file:', error);
+      const err = error as Error;
+
+      console.error('Error processing the Excel file:', err);
+
       res.status(500).json({
         success: false,
         message:
-          'An error occurred while generating the file: ' + error.message,
+          'An error occurred while generating the file: ' + err.message,
       });
     }
   }
@@ -1460,28 +1548,28 @@ export class columbiaService {
       //document number
       // await page.setViewport({ width: 1000, height: 600 });
       const iframeElement = await page.waitForSelector('#applicationIframe');
-      const mainFrame = await iframeElement.contentFrame();
-      await mainFrame.waitForSelector('#quick_search_Doc_No', {
+      const mainFrame = await iframeElement!.contentFrame();
+      await mainFrame!.waitForSelector('#quick_search_Doc_No', {
         visible: true,
       });
-      await mainFrame.type('#quick_search_Doc_No', 'MAA2091808');
+      await mainFrame!.type('#quick_search_Doc_No', 'MAA2091808');
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
       // search
-      await mainFrame.waitForSelector('#searchDocNobtn', {
+      await mainFrame!.waitForSelector('#searchDocNobtn', {
         visible: true,
       });
-      await mainFrame.click('#searchDocNobtn');
+      await mainFrame!.click('#searchDocNobtn');
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
       //Document management
-      await mainFrame.waitForSelector(
+      await mainFrame!.waitForSelector(
         '#dojox_grid__View_0 > div > div > div > div > table > tbody > tr > td:nth-child(5) > a > center > img',
         {
           visible: true,
         }
       );
-      await mainFrame.click(
+      await mainFrame!.click(
         '#dojox_grid__View_0 > div > div > div > div > table > tbody > tr > td:nth-child(5) > a > center > img'
       );
       await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -1494,14 +1582,14 @@ export class columbiaService {
       if (isSelectorPresent) {
         console.log('Selector is present');
         //select all
-        await mainFrame.waitForSelector('#selectAllCheckBox', {
+        await mainFrame!.waitForSelector('#selectAllCheckBox', {
           visible: true,
         });
-        await mainFrame.click('#selectAllCheckBox');
+        await mainFrame!.click('#selectAllCheckBox');
         await new Promise((resolve) => setTimeout(resolve, 3000));
 
         //check
-        await mainFrame.waitForSelector('#mainSo0_0 > table > tbody', {
+        await mainFrame!.waitForSelector('#mainSo0_0 > table > tbody', {
           visible: true,
         });
         console.log('Table is visible');
@@ -1534,7 +1622,7 @@ export class columbiaService {
         //   }
         // });
 
-        const rowCount = await mainFrame.evaluate(() => {
+        const rowCount = await mainFrame!.evaluate(() => {
           return document.querySelectorAll('#mainSo0_0 > table > tbody > tr')
             .length;
         });
@@ -1584,23 +1672,23 @@ export class columbiaService {
       } else {
         console.log('Selector is not present');
         // // if(rowCount !== 3){
-        await mainFrame.waitForSelector(
+        await mainFrame!.waitForSelector(
           '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
           {
             visible: true,
           }
         );
-        await mainFrame.select(
+        await mainFrame!.select(
           '#UpdTblId > tbody > tr > td:nth-child(1) > #DocManUploadDocumentAction_document',
           '2'
         );
 
         await new Promise((resolve) => setTimeout(resolve, 3000));
 
-        await mainFrame.waitForSelector('#DocManUploadDocumentAction_upload', {
+        await mainFrame!.waitForSelector('#DocManUploadDocumentAction_upload', {
           visible: true,
         });
-        await mainFrame.click('#DocManUploadDocumentAction_upload');
+        await mainFrame!.click('#DocManUploadDocumentAction_upload');
 
         // await mainFrame.waitForSelector(
         //   '#UpdTblId > tbody > tr > td:nth-child(2) > #DocManUploadDocumentAction_document',
@@ -1748,99 +1836,532 @@ export class columbiaService {
     return response.data;
   }
 
-
-
   // 3️⃣ MAP → Convert to your TechPack final JSON format
-  async mapApiResponseToTechPackDynamic(apiResponse: any) {
+  // async mapApiResponseToTechPackDynamic(apiResponse: any) {
+  //   const order = apiResponse?.orderDetails?.[0];
+  //   if (!order) return null;
+
+  //   return {
+  //     DocumentType: "TechPack",
+  //     DocumentEntity: "nuuds",
+  //     FileName: order.productNumber ? `${order.productNumber}.pdf` : "PDF Name",
+
+  //     StyleInfo: {
+  //       ImagePath: order.imagePath || "",
+  //       ImageName: order.imageName || "",
+  //       MaterialType: order.typeOfConstruction?.toLowerCase() || "",
+  //       ProductGroup: order.productGroup || "",
+  //       Subcategory: order.subCategory || "",
+  //       FabricMaterial: order.fabricMaterial || "",
+  //       Season: order.season || "",
+  //       Brand: order.brand || "",
+  //       BuyerRef: order.productNumber || "",
+  //       SampleRef: order.sampleRef || "",
+  //       PrintType: order.printType || "",
+  //       WashType: order.washType || "",
+  //       EmbroidaryType: order.embroidaryType || "",
+  //       ArticleName: order.productNumber || "",
+  //       PurchaseUom: order.purchaseUom || "",
+  //       ArticleDescription: order.productDescription || "",
+  //       Remarks: order.remarks || "",
+  //       Gender: order.customsCustomerGroup || "",
+  //       BuyerDivision: order.countryOfOrigin || "",
+  //       CatalogPath: order.catalogPath || "",
+  //       ColorCard: order.colorCard || "",
+  //       SizeCard: order.sizeCard || "",
+  //       ColorList: order.colorList || [],
+  //       SizeList: order.sizeList || [],
+  //       CreatedBy: order.createdBy || "",
+  //       FlexFields: order.flexFields || [{ FFName: "", FFValue: "" }]
+  //     },
+
+  //     MaterialInfo: (order.materialInfo || []).map((m: any) => ({
+  //       AlternateName: m.alternateName || "",
+  //       ArticleName: m.articleName || "",
+  //       Buyer: m.buyer || "",
+  //       CatalogPath: m.catalogPath || "",
+  //       FabricContent: m.fabricContent || [],
+  //       ColorList: m.colorList || [],
+  //       SizeList: m.sizeList || [],
+  //       MaterialType: m.materialType?.toLowerCase() || "",
+  //       ProductGroup: m.productGroup || "",
+  //       Subcategory: m.subCategory || "",
+  //       PurchaseUom: m.purchaseUom || "",
+  //       Remarks: m.remarks || "",
+  //       FlexFields: m.flexFields || [{ FFName: "", FFValue: "" }]
+  //     })),
+
+  //     BomInfo: {
+  //       BomArticleName: order.productNumber || "",
+  //       BuyerRef: order.productNumber || "",
+  //       Description: order.productDescription || "",
+  //       CurrencyCode: order.averageBuyPrice?.currencyISOCode || "",
+  //       AsonDate: order.orderPlacedDate || "",
+  //       Materials: (order.deliveries || []).flatMap(delivery =>
+  //         delivery.articleDeliveries.flatMap(articleDelivery =>
+  //           articleDelivery.packLists.map(pack => ({
+  //             Article_Name: order.productNumber || "",
+  //             ProductGroup: order.productGroup || "",
+  //             SubCategory: order.subCategory || "",
+  //             BodyType: order.typeOfConstruction || "",
+  //             Placement: articleDelivery.articleNumber || "",
+  //             ColorDependency: [articleDelivery.colour || ""],
+  //             SizeDependency: [pack.sizeCode.split(' ')[0]], // clean size like "29/32"
+  //             Consumption: {
+  //               Qty: pack.solidQuantityPerSize || 0,
+  //               ForItems: "",
+  //               UOM: order.purchaseUom || ""
+  //             },
+  //             WastagePercentage: 0,
+  //             SupplierCompanyCode: order.supplierCode || "",
+  //             Rate: {
+  //               Value: articleDelivery.articleCost?.amount || order.averageBuyPrice?.amount || 0,
+  //               Currency_Code: articleDelivery.articleCost?.currencyISOCode || order.averageBuyPrice?.currencyISOCode || ""
+  //             },
+  //             Destinations: [{
+  //               Destination: delivery.termsOfDelivery?.destinationLogisticsCountry?.name || ""
+  //             }],
+  //             SupplierRef: "",
+  //             ProductionRemarks: ""
+  //           }))
+  //         )
+  //       )
+  //     }
+  //   };
+  // }
+
+  //For sales order 
+  // async mapApiResponseToPackageFields(apiResponse: any) {
+  //   const order = apiResponse?.orderDetails?.[0];
+  //   if (!order) return null;
+
+  //   const orderNumberParts = order.orderNumber ? order.orderNumber.split("-") : ["", ""];
+  //   const firstPart = orderNumberParts[0] || "";
+  //   const secondPart = orderNumberParts[1] || "";
+
+  //   // Helper to clean size
+  //   const cleanSize = (size: string) => size.split(" ")[0];
+
+  //   // Helper to format date to YYYY-MM-DD
+  //   const formatDate = (dateStr: string) => {
+  //     if (!dateStr) return "";
+  //     return dateStr.split("T")[0];
+  //   };
+
+  //   // Helper to subtract days from a date
+  //   const subtractDays = (dateStr: string, days: number) => {
+  //     if (!dateStr) return "";
+  //     const date = new Date(dateStr);
+  //     date.setDate(date.getDate() - days);
+  //     return date.toISOString().split("T")[0];
+  //   };
+
+  //   return {
+  //     DocumentType: "SalesOrder",
+  //     DocumentEntity: "StandardSalesOrder_H&M",
+  //     FileName: order.productNumber ? `${order.productNumber}.pdf` : "PDF",
+  //     SalesOrderInfo: [
+  //       {
+  //         manager: order.manager || "",
+  //         divisionmanager: order.divisionManager || "",
+  //         mainocno: order.orderNumber || "",
+  //         shipunderporef: firstPart,
+  //         category: order.category || "",
+  //         buyer: order.orderCategory || "",
+  //         buyerdivisiondept: secondPart,
+  //         defaultset: "",
+  //         usemyaddress: "",
+  //         salesmanager: "",
+  //         sourcingmanager: "",
+  //         orderseason: order.season || "",
+  //         currency: order.currencyISOCode || "",
+  //         agentname: "",
+  //         countryoforigin: order.countryOfOrigin || "",
+  //         floorsetdate: formatDate(order.orderPlacedDate),
+  //         orderfor: "",
+  //         program: "",
+  //         orderinitiationdate: formatDate(order.orderPlacedDate),
+  //         speedcode: "",
+  //         salescontract: "",
+  //         paymentterms: order.termsOfPayment || "",
+  //         consigneeaddress: "",
+  //         lcnumber: "",
+  //         notify1: "",
+  //         notify2: "",
+  //         forwarder: "",
+  //         triminstructions: "",
+  //         washinstructions: "",
+  //         testinginstructions: "",
+  //         fabricinstructions: "",
+  //         packinginstructions: "",
+  //         approvalinstructions: "",
+  //         deliveryinfo: (order.deliveries || []).map((delivery: any) => {
+  //           return (delivery.articleDeliveries || []).map((article: any) => {
+  //             const articleInfo =
+  //               (delivery.articles || []).find((a: any) => a.articleNumber === article.articleNumber) || {};
+  //             const quantityBreakdown = (article.variants || []).map((variant: any) => ({
+  //               color: articleInfo.colour || "",                // Use color from articles
+  //               size: cleanSize(variant.sizeCode || ""),        // Clean size
+  //               quantity: variant.quantity || 0,
+  //               Units: order.purchaseUom || "PCS",
+  //               sellingprice: articleInfo.articleCost?.amount || delivery.averageBuyPrice?.amount || 0
+  //             }));
+
+
+
+  //             const totalQuantity = quantityBreakdown.reduce((sum, item) => sum + item.quantity, 0);
+
+  //             return {
+  //               summarybuyerorderref: delivery.orderNumber || "",
+  //               marketbuyerorderref: delivery.orderNumber || "",
+  //               destinationbuyerorderref: delivery.orderNumber || "",
+  //               deliverybuyerorderref: delivery.orderNumber || "",
+  //               serviceocno: "",
+  //               buyerorderdate: formatDate(delivery.timeOfDeliveryDate),
+  //               ordertype: "Confirmed",
+  //               blockbookingno: "",
+  //               ocfactory: "",
+  //               ocdeliverydate: subtractDays(delivery.timeOfDeliveryDate, 28), // 28 days before
+  //               popackettargetdate: "",
+  //               gacdate: "",
+  //               modeofshipment: delivery.termsOfDelivery?.modeOfTransport || "Sea",
+  //               buyerdeliverydate: formatDate(delivery.timeOfDeliveryDate),
+  //               sealbydate: "",
+  //               originalgacdate: "",
+  //               rawmaterialeta: "",
+  //               deliverycanceldate: "",
+  //               countryoffinaldestination: delivery.termsOfDelivery?.destinationLogisticsCountry?.name || "",
+  //               market: delivery.planningMarketCode || "",
+  //               pcddate: subtractDays(delivery.timeOfDeliveryDate, 4), // 4 days before
+  //               finaldestination: delivery.termsOfDelivery?.destinationLogisticsCountry?.name || "",
+  //               sustainableorder: "",
+  //               articlenamecode: "",
+  //               deloccurrency: "",
+  //               buyerstyleref: delivery.productNumber || "",
+  //               orderqtydetails: {
+  //                 totalquantity: totalQuantity,
+  //                 packingtype: "",
+  //                 packingcodesku: "",
+  //                 quantitybreakdown: quantityBreakdown
+  //               },
+  //               linkblockbooking: "",
+  //               sampleref: "",
+  //               uom: "PCS",
+  //               refstyleno: "",
+  //               totalupchargeamount: 0,
+  //               upchargecurrency: "",
+  //               shiptoaddress: "",
+  //               billto: "",
+  //               deliveryterms: delivery.termsOfDelivery?.modeOfTransport || "Sea",
+  //               portofloading: "",
+  //               portofdischarge: "",
+  //               htsnum: "",
+  //               htscode: "",
+  //               otherinstruction: "",
+  //               tbaremarks: "",
+  //               tbadate: formatDate(new Date().toISOString()),
+  //               sam: 0,
+  //               prodefficiency: 0,
+  //               valueaddition: 0,
+  //               flexfields: [
+  //                 {
+  //                   FFName: "",
+  //                   FFValue: ""
+  //                 }
+  //               ]
+  //             };
+  //           })
+  //         }
+  //     ]
+  //   };
+  // }
+
+  // async mapApiResponseToPackageFields(apiResponse: any) {
+  //   const order = apiResponse?.orderDetails?.[0];
+  //   if (!order) return null;
+
+  //   const orderNumberParts = order.orderNumber ? order.orderNumber.split("-") : ["", ""];
+  //   const firstPart = orderNumberParts[0] || "";
+  //   const secondPart = orderNumberParts[1] || "";
+
+  //   const cleanSize = (size: string) => size.split(" ")[0];
+  //   const formatDate = (dateStr: string) => (dateStr ? dateStr.split("T")[0] : "");
+  //   const subtractDays = (dateStr: string, days: number) => {
+  //     if (!dateStr) return "";
+  //     const date = new Date(dateStr);
+  //     date.setDate(date.getDate() - days);
+  //     return date.toISOString().split("T")[0];
+  //   };
+
+  //   const deliveryInfo = (order.deliveries || []).map((delivery: any) => {
+  //     // Find the article info
+  //     const articleInfo = (delivery.articles || [])[0] || {};
+
+  //     // Build quantity breakdown for all variants of the article
+  //     const quantityBreakdown = (delivery.articleDeliveries || []).flatMap((article: any) => {
+  //       const articleInfo =
+  //         (delivery.articles || []).find((a: any) => a.articleNumber === article.articleNumber) || {};
+
+  //       return (article.variants || []).map((variant: any) => ({
+  //         color: articleInfo.colour || articleInfo.color || "", // <-- FIXED HERE
+  //         size: cleanSize(variant.sizeCode || ""),
+  //         quantity: variant.quantity || 0,
+  //         Units: order.purchaseUom || "PCS",
+  //         sellingprice: articleInfo.articleCost?.amount || delivery.averageBuyPrice?.amount || 0
+  //       }));
+  //     });
+
+  //     const totalQuantity = quantityBreakdown.reduce((sum, item) => sum + item.quantity, 0);
+
+  //     return {
+  //       summarybuyerorderref: delivery.orderNumber || "",
+  //       marketbuyerorderref: delivery.orderNumber || "",
+  //       destinationbuyerorderref: delivery.orderNumber || "",
+  //       deliverybuyerorderref: delivery.orderNumber || "",
+  //       serviceocno: "",
+  //       buyerorderdate: formatDate(delivery.timeOfDeliveryDate),
+  //       ordertype: "Confirmed",
+  //       blockbookingno: "",
+  //       ocfactory: "",
+  //       ocdeliverydate: subtractDays(delivery.timeOfDeliveryDate, 28),
+  //       popackettargetdate: "",
+  //       gacdate: "",
+  //       modeofshipment: delivery.termsOfDelivery?.modeOfTransport || "Sea",
+  //       buyerdeliverydate: formatDate(delivery.timeOfDeliveryDate),
+  //       sealbydate: "",
+  //       originalgacdate: "",
+  //       rawmaterialeta: "",
+  //       deliverycanceldate: "",
+  //       countryoffinaldestination: delivery.termsOfDelivery?.destinationLogisticsCountry?.name || "",
+  //       market: delivery.planningMarketCode || "",
+  //       pcddate: subtractDays(delivery.timeOfDeliveryDate, 4),
+  //       finaldestination: delivery.termsOfDelivery?.destinationLogisticsCountry?.name || "",
+  //       sustainableorder: "",
+  //       articlenamecode: "",
+  //       deloccurrency: "",
+  //       buyerstyleref: delivery.productNumber || "",
+  //       orderqtydetails: {
+  //         totalquantity: totalQuantity,
+  //         packingtype: "",
+  //         packingcodesku: "",
+  //         quantityBreakdown // here all variants in a single array
+  //       },
+  //       linkblockbooking: "",
+  //       sampleref: "",
+  //       uom: "PCS",
+  //       refstyleno: "",
+  //       totalupchargeamount: 0,
+  //       upchargecurrency: "",
+  //       shiptoaddress: "",
+  //       billto: "",
+  //       deliveryterms: delivery.termsOfDelivery?.modeOfTransport || "Sea",
+  //       portofloading: "",
+  //       portofdischarge: "",
+  //       htsnum: "",
+  //       htscode: "",
+  //       otherinstruction: "",
+  //       tbaremarks: "",
+  //       tbadate: formatDate(new Date().toISOString()),
+  //       sam: 0,
+  //       prodefficiency: 0,
+  //       valueaddition: 0,
+  //       flexfields: [{ FFName: "", FFValue: "" }]
+  //     };
+  //   });
+
+  //   return {
+  //     DocumentType: "SalesOrder",
+  //     DocumentEntity: "StandardSalesOrder_H&M",
+  //     FileName: order.productNumber ? `${order.productNumber}.pdf` : "PDF",
+  //     SalesOrderInfo: [
+  //       {
+  //         manager: order.manager || "",
+  //         divisionmanager: order.divisionManager || "",
+  //         mainocno: order.orderNumber || "",
+  //         shipunderporef: firstPart,
+  //         category: order.category || "",
+  //         buyer: order.orderCategory || "",
+  //         buyerdivisiondept: secondPart,
+  //         defaultset: "",
+  //         usemyaddress: "",
+  //         salesmanager: "",
+  //         sourcingmanager: "",
+  //         orderseason: order.season || "",
+  //         currency: order.currencyISOCode || "",
+  //         agentname: "",
+  //         countryoforigin: order.countryOfOrigin || "",
+  //         floorsetdate: formatDate(order.orderPlacedDate),
+  //         orderfor: "",
+  //         program: "",
+  //         orderinitiationdate: formatDate(order.orderPlacedDate),
+  //         speedcode: "",
+  //         salescontract: "",
+  //         paymentterms: order.termsOfPayment || "",
+  //         consigneeaddress: "",
+  //         lcnumber: "",
+  //         notify1: "",
+  //         notify2: "",
+  //         forwarder: "",
+  //         triminstructions: "",
+  //         washinstructions: "",
+  //         testinginstructions: "",
+  //         fabricinstructions: "",
+  //         packinginstructions: "",
+  //         approvalinstructions: "",
+  //         deliveryInfo // each delivery has all variants in quantityBreakdown
+  //       }
+  //     ]
+  //   };
+  // }
+
+  async mapApiResponseToPackageFields(apiResponse: any) {
     const order = apiResponse?.orderDetails?.[0];
     if (!order) return null;
 
+    const orderNumberParts = order.orderNumber ? order.orderNumber.split("-") : ["", ""];
+    const firstPart = orderNumberParts[0] || "";
+    const secondPart = orderNumberParts[1] || "";
+
+    const cleanSize = (size: string) => size.split(" ")[0];
+    const formatDate = (dateStr: string) => (dateStr ? dateStr.split("T")[0] : "");
+    const subtractDays = (dateStr: string, days: number) => {
+      if (!dateStr) return "";
+      const date = new Date(dateStr);
+      date.setDate(date.getDate() - days);
+      return date.toISOString().split("T")[0];
+    };
+
+    const deliveryInfo = (order.deliveries || []).map((delivery: any) => {
+
+      // 🔥 FIX: USE order.articles instead of delivery.articles
+      const findArticleInfo = (articleNumber: string) =>
+        (order.articles || []).find((a: any) => a.articleNumber === articleNumber) || {};
+
+      const quantityBreakdown = (delivery.articleDeliveries || []).flatMap((article: any) => {
+        const articleInfo = findArticleInfo(article.articleNumber);
+
+        return (article.variants || []).map((variant: any) => ({
+          color: articleInfo.colour || articleInfo.color || "",     // <-- NOW CORRECT 🎉
+          size: cleanSize(variant.sizeCode || ""),
+          quantity: variant.quantity || 0,
+          Units: order.purchaseUom || "PCS",
+          sellingprice:
+            articleInfo.articleCost?.amount ||
+            delivery.averageBuyPrice?.amount ||
+            0
+        }));
+      });
+
+      // const totalQuantity = quantityBreakdown.reduce((sum, item) => sum + item.quantity, 0);
+      const totalQuantity = quantityBreakdown.reduce(
+        (sum: number, item: { quantity: number }) => sum + item.quantity,
+        0
+      );
+      return {
+        productNumber: "0008616C",
+        orderNumber: firstPart,
+        // summarybuyerorderref: firstPart || "",
+        summarybuyerorderref: "0008616C-02",
+        marketbuyerorderref: firstPart || "",
+        destinationbuyerorderref: firstPart || "",
+        deliverybuyerorderref: firstPart || "",
+        serviceocno: "",
+        buyerorderdate: formatDate(order.orderPlacedDate),
+        ordertype: "Confirmed",
+        blockbookingno: "",
+        ocfactory: "",
+        ocdeliverydate: subtractDays(delivery.timeOfDeliveryDate, 28),
+        popackettargetdate: "",
+        gacdate: "",
+        modeofshipment: delivery.termsOfDelivery?.modeOfTransport || "",
+        buyerdeliverydate: formatDate(delivery.timeOfDeliveryDate),
+        sealbydate: "",
+        originalgacdate: "",
+        rawmaterialeta: "",
+        deliverycanceldate: "",
+        countryoffinaldestination:
+          delivery.termsOfDelivery?.destinationLogisticsCountry?.name || "",
+        market: delivery.planningMarketCode || "",
+        pcddate: subtractDays(delivery.timeOfDeliveryDate, 4),
+        finaldestination:
+          delivery.termsOfDelivery?.destinationLogisticsCountry?.name || "",
+        sustainableorder: "",
+        articlenamecode: "",
+        deloccurrency: "",
+        // buyerstyleref: delivery.productNumber || "",
+        buyerstyleref: "0008616C",
+        orderqtydetails: {
+          totalquantity: totalQuantity,
+          packingtype: "",
+          packingcodesku: "",
+          quantityBreakdown
+        },
+        linkblockbooking: "",
+        sampleref: "",
+        uom: "PCS",
+        refstyleno: "",
+        totalupchargeamount: 0,
+        upchargecurrency: "",
+        shiptoaddress: "",
+        billto: "",
+        deliveryterms: delivery.termsOfDelivery?.modeOfTransport || "",
+        portofloading: "",
+        portofdischarge: "",
+        htsnum: "",
+        htscode: "",
+        otherinstruction: "",
+        tbaremarks: "",
+        tbadate: "",
+        sam: 0,
+        prodefficiency: 0,
+        valueaddition: 0,
+        flexfields: [{ FFName: "", FFValue: "" }]
+      };
+
+    });
+
     return {
-      DocumentType: "TechPack",
-      DocumentEntity: "nuuds",
-      FileName: order.productNumber ? `${order.productNumber}.pdf` : "PDF Name",
-
-      StyleInfo: {
-        ImagePath: order.imagePath || "",
-        ImageName: order.imageName || "",
-        MaterialType: order.typeOfConstruction?.toLowerCase() || "",
-        ProductGroup: order.productGroup || "",
-        Subcategory: order.subCategory || "",
-        FabricMaterial: order.fabricMaterial || "",
-        Season: order.season || "",
-        Brand: order.brand || "",
-        BuyerRef: order.productNumber || "",
-        SampleRef: order.sampleRef || "",
-        PrintType: order.printType || "",
-        WashType: order.washType || "",
-        EmbroidaryType: order.embroidaryType || "",
-        ArticleName: order.productNumber || "",
-        PurchaseUom: order.purchaseUom || "",
-        ArticleDescription: order.productDescription || "",
-        Remarks: order.remarks || "",
-        Gender: order.customsCustomerGroup || "",
-        BuyerDivision: order.countryOfOrigin || "",
-        CatalogPath: order.catalogPath || "",
-        ColorCard: order.colorCard || "",
-        SizeCard: order.sizeCard || "",
-        ColorList: order.colorList || [],
-        SizeList: order.sizeList || [],
-        CreatedBy: order.createdBy || "",
-        FlexFields: order.flexFields || [{ FFName: "", FFValue: "" }]
-      },
-
-      MaterialInfo: (order.materialInfo || []).map((m: any) => ({
-        AlternateName: m.alternateName || "",
-        ArticleName: m.articleName || "",
-        Buyer: m.buyer || "",
-        CatalogPath: m.catalogPath || "",
-        FabricContent: m.fabricContent || [],
-        ColorList: m.colorList || [],
-        SizeList: m.sizeList || [],
-        MaterialType: m.materialType?.toLowerCase() || "",
-        ProductGroup: m.productGroup || "",
-        Subcategory: m.subCategory || "",
-        PurchaseUom: m.purchaseUom || "",
-        Remarks: m.remarks || "",
-        FlexFields: m.flexFields || [{ FFName: "", FFValue: "" }]
-      })),
-
-      BomInfo: {
-        BomArticleName: order.productNumber || "",
-        BuyerRef: order.productNumber || "",
-        Description: order.productDescription || "",
-        CurrencyCode: order.averageBuyPrice?.currencyISOCode || "",
-        AsonDate: order.orderPlacedDate || "",
-        Materials: (order.deliveries || []).flatMap(delivery =>
-          delivery.articleDeliveries.flatMap(articleDelivery =>
-            articleDelivery.packLists.map(pack => ({
-              Article_Name: order.productNumber || "",
-              ProductGroup: order.productGroup || "",
-              SubCategory: order.subCategory || "",
-              BodyType: order.typeOfConstruction || "",
-              Placement: articleDelivery.articleNumber || "",
-              ColorDependency: [articleDelivery.colour || ""],
-              SizeDependency: [pack.sizeCode.split(' ')[0]], // clean size like "29/32"
-              Consumption: {
-                Qty: pack.solidQuantityPerSize || 0,
-                ForItems: "",
-                UOM: order.purchaseUom || ""
-              },
-              WastagePercentage: 0,
-              SupplierCompanyCode: order.supplierCode || "",
-              Rate: {
-                Value: articleDelivery.articleCost?.amount || order.averageBuyPrice?.amount || 0,
-                Currency_Code: articleDelivery.articleCost?.currencyISOCode || order.averageBuyPrice?.currencyISOCode || ""
-              },
-              Destinations: [{
-                Destination: delivery.termsOfDelivery?.destinationLogisticsCountry?.name || ""
-              }],
-              SupplierRef: "",
-              ProductionRemarks: ""
-            }))
-          )
-        )
-      }
+      DocumentType: "SalesOrder",
+      DocumentEntity: "SalesOrderH&M",
+      FileName: order.productNumber ? `${order.productNumber}.pdf` : "PDF",
+      SalesOrderInfo: [
+        {
+          manager: order.manager || "",
+          divisionmanager: order.divisionManager || "",
+          mainocno: "0008616C-3-2026",
+          shipunderporef: firstPart,
+          category: order.category || "",
+          buyer: order.orderCategory || "",
+          buyerdivisiondept: secondPart,
+          defaultset: "",
+          usemyaddress: "",
+          salesmanager: "",
+          sourcingmanager: "",
+          orderseason: "3-2026",
+          currency: order.currencyISOCode || "USD",
+          agentname: "",
+          countryoforigin: order.countryOfOrigin || "",
+          floorsetdate: formatDate(order.orderPlacedDate),
+          orderfor: "",
+          program: "",
+          orderinitiationdate: formatDate(order.orderPlacedDate),
+          speedcode: "",
+          salescontract: "",
+          paymentterms: order.termsOfPayment || "",
+          consigneeaddress: "",
+          lcnumber: "",
+          notify1: "",
+          notify2: "",
+          forwarder: "",
+          triminstructions: "",
+          washinstructions: "",
+          testinginstructions: "",
+          fabricinstructions: "",
+          packinginstructions: "",
+          approvalinstructions: "",
+          deliveryInfo
+        }
+      ]
     };
   }
 
@@ -1850,7 +2371,7 @@ export class columbiaService {
   // 4️⃣ PUBLIC METHOD → CALL THIS FROM CONTROLLER
   async getMappedOrder(orderNo: string, seasonNo: string) {
     const orderJson = await this.fetchOrderDetails(orderNo, seasonNo);
-    const finalJson = this.mapApiResponseToTechPackDynamic(orderJson);
+    const finalJson = this.mapApiResponseToPackageFields(orderJson);
     return finalJson;
   }
 }

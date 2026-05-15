@@ -434,7 +434,7 @@ export class AuthController {
     @Param('seasonNo') seasonNo: string
   ) {
     const orderJson = await this.gtnservice.fetchOrderDetails(orderNo, seasonNo);
-    const finalJson = await this.gtnservice.mapApiResponseToTechPackDynamic(orderJson);
+    const finalJson = await this.gtnservice.mapApiResponseToPackageFields(orderJson);
 
     return {
       status: true,
