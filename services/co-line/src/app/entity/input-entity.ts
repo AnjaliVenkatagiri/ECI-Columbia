@@ -22,17 +22,13 @@ export class ColumbiaInputEntity {
     // operation: string;
 
     @Column({ name: 'discharge_port', type: 'varchar' })
-<<<<<<< HEAD
-    dischargePort: string;
+    dischargePort!: string;
 
     @Column({ name: 'crm_inv_qty', type: 'varchar' })
-    crmInvQty:string;
+    crmInvQty!:string;
 
     @Column({ name: 'gtn_inv_qty', type: 'varchar' })
-    gtnInvQty:string;
-=======
-    dischargePort!: string;
->>>>>>> 317dc1facbfada5d44ca0d721e2dc36c457685b6
+    gtnInvQty!:string;
     
     @Column({ name: 'vessel_name', type: 'varchar' })
     vesselName!: string;

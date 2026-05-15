@@ -38,7 +38,7 @@ import { InputGap } from '../../../../services/co-line/src/app/dto/input-gap.dto
 import DownloadIcon from '@mui/icons-material/Download';
 import path, { resolve } from 'path';
 import * as fs from 'fs';
-import './input.css';
+import './input-entity';
 
 interface RowData {
   id: number;
