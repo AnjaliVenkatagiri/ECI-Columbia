@@ -4,6 +4,7 @@ export class InputReq {
     bookingNumber: string;
     loadingPort: string;
     dischargePort: string;
+    crmInvQty:string;
     vesselName: string;
     typeOfShipment: string;
     // idr: string;
@@ -16,6 +17,7 @@ export class InputReq {
       bookingNumber: string = '',
       loadingPort: string = '',
       dischargePort: string = '',
+      crmInvQty: string='',
       vesselName: string = '',
       typeOfShipment: string = '',
       // idr: string = '',
@@ -27,6 +29,7 @@ export class InputReq {
       this.bookingNumber = bookingNumber;
       this.loadingPort = loadingPort;
       this.dischargePort = dischargePort;
+      this.crmInvQty = crmInvQty;
       this.vesselName = vesselName;
       this.typeOfShipment = typeOfShipment;
       // this.idr = idr;

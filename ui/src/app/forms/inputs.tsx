@@ -49,6 +49,8 @@ interface RowData {
   dischargePort: string;
   vesselName: string;
   typeOfShipment: string;
+  crmInvQty: string;
+  gtnInvQty:string;
   // idr: string;
   invoiceIssueDate: string;
   status: StatusEnum;
@@ -77,6 +79,8 @@ const InputData: React.FC = () => {
     bookingNumber: '',
     loadingPort: '',
     dischargePort: '',
+    crmInvQty: '',
+    gtnInvQty:'',
     vesselName: '',
     typeOfShipment: '',
     // idr: '',
@@ -1917,6 +1921,11 @@ const InputData: React.FC = () => {
       headerName: 'Discharge Port',
       flex: 1,
     },
+    {
+      field: 'crm_inv_qty',
+      headerName: 'CRM Inv Qty',
+      flex: 1,
+    },
   ];
 
   const columnsAdd: GridColDef[] = [
@@ -1934,6 +1943,12 @@ const InputData: React.FC = () => {
       ),
     },
   ];
+
+  const gtnInvQtyColumn: GridColDef = {
+    field: 'gtn_inv_qty',
+    headerName: 'GTN Inv Qty',
+    flex: 1,
+  };
 
   const columnsAdd1: GridColDef[] = [
     // { field: 'remarks', headerName: 'REMARKS', flex: 1 },
@@ -2140,6 +2155,8 @@ const InputData: React.FC = () => {
             bookingNumber: '',
             loadingPort: '',
             dischargePort: '',
+            crmInvQty: '',
+            gtnInvQty:'',
             vesselName: '',
             typeOfShipment: '',
             invoiceIssueDate: '',
@@ -2211,8 +2228,8 @@ const InputData: React.FC = () => {
           try {
             // 1️⃣ Fetch available file types (INV / PL)
             const metaResponse = await axios.post(
-              // `http://localhost:4015/api/col/handlePDFDownload`,
-              `http://172.20.50.183:4015/api/col/handlePDFDownload`,
+              `http://localhost:4015/api/col/handlePDFDownload`,
+              // `http://172.20.50.183:4015/api/col/handlePDFDownload`,
               payload
             );
 
@@ -2324,8 +2341,8 @@ const InputData: React.FC = () => {
   const handleDownload = async () => {
     try {
       const response = await axios.post(
-        // 'http://localhost:4015/api/col/downloadFileExcel',
-        'http://172.20.50.183:4015/api/col/downloadFileExcel',
+        'http://localhost:4015/api/col/downloadFileExcel',
+        // 'http://172.20.50.183:4015/api/col/downloadFileExcel',
         {},
         {
           // const response = await axios.post('http://172.20.50.183:4015/api/col/downloadFileExcel', {}, {
@@ -2527,13 +2544,20 @@ const InputData: React.FC = () => {
           <DataGrid
             // rows={mainData.filter((row) => row.status === value)}
             rows={mainData.filter((row) => row.status === value)}
+            // columns={
+            //   value === 'OPEN'
+            //     ? // || value === 'COMPLETED'
+            //       [...columns, ...columnsAdd1]
+            //     : value === 'FAILED'
+            //     ? [...columns, ...columnsAdd]
+            //     : [...columns]
+            // }
             columns={
               value === 'OPEN'
-                ? // || value === 'COMPLETED'
-                  [...columns, ...columnsAdd1]
+                ? [...columns, ...columnsAdd1]
                 : value === 'FAILED'
                 ? [...columns, ...columnsAdd]
-                : [...columns]
+                : [...columns, gtnInvQtyColumn] // ← COMPLETED gets the extra column
             }
             paginationModel={{ page, pageSize }}
             onPaginationModelChange={(
@@ -2649,6 +2673,18 @@ const InputData: React.FC = () => {
               InputLabelProps={{ style: { color: 'inherit' } }}
               InputProps={{ style: { color: 'inherit' } }}
             />
+            {/* CRM Inv Qty */}
+            <TextField
+              name="crmInvQty"
+              label="CRM Inv Qty"
+              value={formData.crmInvQty}
+              onChange={handleInputChange}
+              fullWidth
+              margin="normal"
+              InputLabelProps={{ style: { color: 'inherit' } }}
+              InputProps={{ style: { color: 'inherit' } }}
+            />
+
             {/* <TextField
               name="idr"
               label="IDR"

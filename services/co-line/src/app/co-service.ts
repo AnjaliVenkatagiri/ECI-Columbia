@@ -324,6 +324,7 @@ export class columbiaService {
       entity.dischargePort = req.dischargePort;
       entity.loadingPort = req.loadingPort;
       entity.typeOfShipment = req.typeOfShipment;
+      entity.crmInvQty= req.crmInvQty;
       // entity.idr = req.idr;
       // entity.invoiceIssueDate = req.invoiceIssueDate;
       if (req.invoiceIssueDate) {
@@ -371,6 +372,7 @@ export class columbiaService {
         entity.dischargePort = rec['Discharge Port (City Code)'];
         entity.vesselName = rec['Vessel Name'];
         entity.typeOfShipment = rec['Type of Shipment'];
+        entity.crmInvQty=rec['CRM Inv Qty'];
         // entity.idr = rec['IDR'];
         // entity.invoiceIssueDate = rec['Invoice Issue Date'] || null;
         const excelDate = rec['Invoice Issue Date'];
