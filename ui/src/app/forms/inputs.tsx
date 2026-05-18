@@ -2074,8 +2074,8 @@ const InputData: React.FC = () => {
     // console.log(boNo, 'bono');
     // console.log(coNo, 'cino');
     const resp = await axios.post(
-      // `http://localhost:4015/api/col/getSelectedData`,
-      `http://172.20.50.183:4015/api/col/getSelectedData`,
+      `http://localhost:4015/api/col/getSelectedData`,
+      // `http://172.20.50.183:4015/api/col/getSelectedData`,
       { ids: selectedRows }
     );
     console.log(resp.data.data, 'resp');
@@ -2100,8 +2100,8 @@ const InputData: React.FC = () => {
     setLoading(true);
     await axios
       // .post(`http://localhost:3020/api/gtn/runGtn`, { ids: selectedRows })
-      // .post(`http://localhost:4015/api/col/callGtn`, {
-      .post(`http://172.20.50.183:4015/api/col/callGtn`, {
+      .post(`http://localhost:4015/api/col/callGtn`, {
+      // .post(`http://172.20.50.183:4015/api/col/callGtn`, {
         ids: selectedRows,
         ciNo: ciArr,
         boNo: boArr,
@@ -2248,8 +2248,8 @@ const InputData: React.FC = () => {
                   console.log(`Downloading ${file.type} for ${res.ciNumber}`);
 
                   const downloadRes = await axios.post(
-                    // `http://localhost:4015/api/col/handlePDFDownload`,
-                    `http://172.20.50.183:4015/api/col/handlePDFDownload`,
+                    `http://localhost:4015/api/col/handlePDFDownload`,
+                    // `http://172.20.50.183:4015/api/col/handlePDFDownload`,
                     { ciNumber: res.ciNumber, type: file.type },
                     { responseType: 'blob' }
                   );
