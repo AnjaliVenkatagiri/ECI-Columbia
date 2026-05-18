@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Card,
   CardHeader,
@@ -1958,6 +1958,12 @@ const InputData: React.FC = () => {
     flex: 1,
   };
 
+  const remarksColumn: GridColDef = {
+  field: 'remarks',
+  headerName: 'REMARKS',
+  flex: 1,
+};
+
   const columnsAdd1: GridColDef[] = [
     // { field: 'remarks', headerName: 'REMARKS', flex: 1 },
     {
@@ -2382,10 +2388,13 @@ const InputData: React.FC = () => {
     // service.uploadFileBot().then((res:any)=>{
     // })
   };
+  const filteredRows = useMemo(() => {
+  return mainData.filter((row) => row.status === value);
+}, [mainData, value]);
 
   return (
     <>
-      <Card sx={{ padding: 2, boxShadow: 20, marginBottom: 2 }}>
+      <Card sx={{ padding: 2, boxShadow: 20, marginBottom: 2 , height: 'auto',}}>
         <CardHeader
           sx={{
             backgroundColor: '#5584AC',
@@ -2550,10 +2559,11 @@ const InputData: React.FC = () => {
             )}
           </Box>
         </Tabs>
-        <Box sx={{ height: 400 }}>
-          <DataGrid
+        {/* <Box sx={{ height: 400 }}> */}
+          <DataGrid autoHeight
             // rows={mainData.filter((row) => row.status === value)}
-            rows={mainData.filter((row) => row.status === value)}
+            // rows={mainData.filter((row) => row.status === value)}
+            rows={filteredRows}
             // columns={
             //   value === 'OPEN'
             //     ? // || value === 'COMPLETED'
@@ -2567,7 +2577,7 @@ const InputData: React.FC = () => {
                 ? [...columns, ...columnsAdd1]
                 : value === 'FAILED'
                   ? [...columns, ...columnsAdd]
-                  : [...columns, gtnInvQtyColumn] // ← COMPLETED gets the extra column
+                  : [...columns, gtnInvQtyColumn,remarksColumn] // ← COMPLETED gets the extra column
             }
             paginationModel={{ page, pageSize }}
             onPaginationModelChange={(
@@ -2578,14 +2588,23 @@ const InputData: React.FC = () => {
             }}
             pageSizeOptions={[10, 30, 50, 70, 100]}
             // getRowId={(row: any) => row.id} // Ensure unique row identifiers
-            getRowId={(row) => row.ci_number || row.booking_number}
+            // getRowId={(row) => row.ci_number || row.booking_number}
+              getRowId={(row) => row.id}
+
             rowHeight={60}
             isRowSelectable={(params: any) => params.row.frezze !== 'FREZZE'} // Disable selection for frozen rows
             getRowClassName={(params: any) =>
               params.row.frezze === 'FREZZE' ? 'frozen-row' : ''
             }
+             columnHeaderHeight={70}
+  sx={{
+    '& .MuiDataGrid-columnHeaderTitle': {
+      whiteSpace: 'normal',
+      lineHeight: '1.2rem',
+    },
+  }}
           />
-        </Box>
+        {/* </Box> */}
       </Card>
 
       <Drawer anchor="right" open={drawerOpen} onClose={handleDrawerToggle}>
