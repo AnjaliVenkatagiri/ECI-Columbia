@@ -50,7 +50,7 @@ interface RowData {
   vesselName: string;
   typeOfShipment: string;
   crmInvQty: string;
-  gtnInvQty:string;
+  gtnInvQty: string;
   // idr: string;
   invoiceIssueDate: string;
   status: StatusEnum;
@@ -80,7 +80,7 @@ const InputData: React.FC = () => {
     loadingPort: '',
     dischargePort: '',
     crmInvQty: '',
-    gtnInvQty:'',
+    gtnInvQty: '',
     vesselName: '',
     typeOfShipment: '',
     // idr: '',
@@ -234,7 +234,15 @@ const InputData: React.FC = () => {
           setFileUploadDrawerOpen(false);
           getData(); // Refresh data
         } else {
-          message.error(res.internalMessage || 'File upload failed');
+          // message.error(res.internalMessage || 'File upload failed');
+          message.error({
+            content: (
+              <div style={{ whiteSpace: 'pre-line' }}>
+                {res.internalMessage || 'File upload failed'}
+              </div>
+            ),
+            duration: 5,
+          });
         }
       } catch (error) {
         setLoading(false); // Hide loading spinner or similar UI element
@@ -1822,7 +1830,7 @@ const InputData: React.FC = () => {
   //   setCPData1((prev) => [...prev, value]); // Correctly updating the state
   // };
 
-  const addValue = (value: { id: any; [key: string]: any }) => {
+  const addValue = (value: { id: any;[key: string]: any }) => {
     setCPData((prev) => {
       // Filter out the item with the same ID
       const updatedData = prev.filter((item) => item.id !== value.id);
@@ -1831,7 +1839,7 @@ const InputData: React.FC = () => {
     });
   };
 
-  const addValue1 = (value: { id: any; [key: string]: any }) => {
+  const addValue1 = (value: { id: any;[key: string]: any }) => {
     setCPData1((prev) => {
       // Filter out the item with the same ID
       const updatedData = prev.filter((item) => item.id !== value.id);
@@ -1859,22 +1867,22 @@ const InputData: React.FC = () => {
           checked={
             tabName === 'COMPLETED'
               ? selectedRows.length ===
-                  mainData.filter((row) => row.status === 'COMPLETED').length &&
-                selectedRows.length !== 0
+              mainData.filter((row) => row.status === 'COMPLETED').length &&
+              selectedRows.length !== 0
               : tabName === 'OPEN'
-              ? selectedRows.length ===
-                  mainData.filter((row) => row.status === 'OPEN').length &&
+                ? selectedRows.length ===
+                mainData.filter((row) => row.status === 'OPEN').length &&
                 selectedRows.length !== 0
-              : tabName === 'FAILED'
-              ? selectedRows.length ===
+                : tabName === 'FAILED'
+                  ? selectedRows.length ===
                   mainData.filter((row) => row.status === 'FAILED').length &&
-                selectedRows.length !== 0
-              : selectedRows.length === mainData.length
+                  selectedRows.length !== 0
+                  : selectedRows.length === mainData.length
           }
           onChange={handleHeaderCheckboxSelection}
           style={{ color: 'black' }}
-          // disabled={false}
-          // className='unfrozen-row'
+        // disabled={false}
+        // className='unfrozen-row'
         />
       ),
       renderCell: (params: any) => (
@@ -2088,6 +2096,7 @@ const InputData: React.FC = () => {
     let invoiceIssueDate = resp.data.data.map(
       (item: any) => item.invoice_issue_date
     );
+    let crmInvQty = resp.data.data.map((item: any) => item.crm_inv_qty);
 
     console.log(boArr, ciArr);
 
@@ -2095,7 +2104,7 @@ const InputData: React.FC = () => {
     await axios
       // .post(`http://localhost:3020/api/gtn/runGtn`, { ids: selectedRows })
       .post(`http://localhost:4015/api/col/callGtn`, {
-      // .post(`http://172.20.50.183:4015/api/col/callGtn`, {
+        // .post(`http://172.20.50.183:4015/api/col/callGtn`, {
         ids: selectedRows,
         ciNo: ciArr,
         boNo: boArr,
@@ -2108,6 +2117,7 @@ const InputData: React.FC = () => {
         typeShip: typeShip,
         idr: idr,
         invoiceIssueDate: invoiceIssueDate,
+        crmInvQty: crmInvQty
       })
       .then((response: { data: any }) => {
         // Handle success
@@ -2156,7 +2166,7 @@ const InputData: React.FC = () => {
             loadingPort: '',
             dischargePort: '',
             crmInvQty: '',
-            gtnInvQty:'',
+            gtnInvQty: '',
             vesselName: '',
             typeOfShipment: '',
             invoiceIssueDate: '',
@@ -2481,7 +2491,7 @@ const InputData: React.FC = () => {
                   onClick={DeleteData}
                   sx={{ marginTop: -1, marginBottom: 2, marginLeft: 2 }}
                   endIcon={<DeleteIcon />} // Add this line to include the download icon
-                  //  disabled={disabled}
+                //  disabled={disabled}
                 >
                   Delete
                 </Button>
@@ -2556,8 +2566,8 @@ const InputData: React.FC = () => {
               value === 'OPEN'
                 ? [...columns, ...columnsAdd1]
                 : value === 'FAILED'
-                ? [...columns, ...columnsAdd]
-                : [...columns, gtnInvQtyColumn] // ← COMPLETED gets the extra column
+                  ? [...columns, ...columnsAdd]
+                  : [...columns, gtnInvQtyColumn] // ← COMPLETED gets the extra column
             }
             paginationModel={{ page, pageSize }}
             onPaginationModelChange={(

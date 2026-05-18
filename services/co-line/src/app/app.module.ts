@@ -35,7 +35,7 @@ import { AuthController } from './co-controller';
       database: 'internal_apps',
       entities: [ColumbiaInputEntity,DropdownColumbiaEntity],
       synchronize: false,
-      logging: true,
+      logging: false,
     }),
     ColumbiaModule
     
