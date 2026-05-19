@@ -697,7 +697,7 @@ export class columbiaService {
     // console.log(req, 'reeq', req.boNo[0]);
     // for (let i = 0; i < req.boNo.length; i++) {
     // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
-    const browser = await puppeteer.launch({ headless: false });
+    const browser = await puppeteer.launch({ headless: true });
     // const browser = await puppeteer.launch({
     //   headless: true, // Run in headless mode
     //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
