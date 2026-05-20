@@ -3427,7 +3427,7 @@ const InputData: React.FC = () => {
         { responseType: 'blob' }
       );
       const url = window.URL.createObjectURL(
-        new Blob([res.data], {
+        new Blob([response.data], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         })
       );
@@ -3751,7 +3751,7 @@ const InputData: React.FC = () => {
   const getColumns = () => {
     if (value === StatusEnum.OPEN) return [...baseColumns, openActionColumn];
     if (value === StatusEnum.FAILED)
-      return [...baseColumns, failedActionColumn];
+      return [...baseColumns, remarksColumn, failedActionColumn];
     return [...baseColumns, gtnQtyColumn, remarksColumn];
   };
 
