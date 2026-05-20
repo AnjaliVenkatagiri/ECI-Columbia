@@ -331,8 +331,8 @@ export class AuthController {
       }
 
       const downloadDir = path.resolve(__dirname, '../../../downloads');
-      const invPath = path.join(downloadDir, `${ciNumber}INV.pdf`);
-      const plPath = path.join(downloadDir, `${ciNumber}PL.pdf`);
+      const invPath = path.join(downloadDir, `${ciNumber}_INV.pdf`);
+      const plPath = path.join(downloadDir, `${ciNumber}_PL.pdf`);
 
       if (!type) {
         console.log(`?? Metadata request for CI: ${ciNumber}`);

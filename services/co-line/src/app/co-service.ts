@@ -2797,7 +2797,7 @@ export class columbiaService {
   async getMappedOrder(orderNo: string, seasonNo: string) {
     const orderJson = await this.fetchOrderDetails(orderNo, seasonNo);
     const finalJson = this.mapApiResponseToPackageFields(orderJson);
-    return finalJson;
+    return finalJson; 
   }
 }
 
