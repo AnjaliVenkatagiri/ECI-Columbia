@@ -3751,7 +3751,7 @@ const InputData: React.FC = () => {
   const getColumns = () => {
     if (value === StatusEnum.OPEN) return [...baseColumns, openActionColumn];
     if (value === StatusEnum.FAILED)
-      return [...baseColumns, failedActionColumn];
+      return [...baseColumns, remarksColumn, failedActionColumn];
     return [...baseColumns, gtnQtyColumn, remarksColumn];
   };
 
