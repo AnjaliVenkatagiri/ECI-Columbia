@@ -3427,7 +3427,7 @@ const InputData: React.FC = () => {
         { responseType: 'blob' }
       );
       const url = window.URL.createObjectURL(
-        new Blob([res.data], {
+        new Blob([response.data], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         })
       );
