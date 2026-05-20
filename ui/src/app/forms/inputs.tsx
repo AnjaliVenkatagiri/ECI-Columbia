@@ -3079,7 +3079,7 @@ import {
 import { DataSave } from './input-entity';
 const axios = require('axios');
 import { InputGap } from '../../../../services/co-line/src/app/dto/input-gap.dto';
-import './input.css';
+import './input-entity';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -3283,12 +3283,15 @@ const InputData: React.FC = () => {
   const handleRunBot = async () => {
     const resp = await axios.post(
       `http://localhost:4015/api/col/getSelectedData`,
+      // `http://172.20.50.183:4015/api/col/getSelectedData`,
       { ids: selectedRows }
     );
     const d = resp.data.data;
     setLoading(true);
     await axios
+      // .post(`http://localhost:3020/api/gtn/runGtn`, { ids: selectedRows })
       .post(`http://localhost:4015/api/col/callGtn`, {
+        // .post(`http://172.20.50.183:4015/api/col/callGtn`, {
         ids: selectedRows,
         ciNo: d.map((x: any) => x.ci_number),
         boNo: d.map((x: any) => x.booking_number),
@@ -3341,59 +3344,63 @@ const InputData: React.FC = () => {
       return;
     }
     try {
-      const response = await service.getCiData(ids);
-      const ciRecords: any[] = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.data)
-        ? response.data
-        : Array.isArray(response?.data?.data)
-        ? response.data.data
-        : [];
-      if (!ciRecords.length) {
-        message.error('No CI data found');
-        return;
-      }
-      for (const rec of ciRecords) {
-        const ciNumber = rec.ci_number ?? rec.ciNumber;
-        if (!ciNumber) continue;
-        try {
-          const meta = await axios.post(
-            'http://localhost:4015/api/col/handlePDFDownload',
-            { ciNumber }
-          );
-          const files: any[] = Array.isArray(meta.data)
-            ? meta.data
-            : Array.isArray(meta.data?.data)
-            ? meta.data.data
-            : [];
-          for (const file of files) {
-            try {
-              const dl = await axios.post(
-                'http://localhost:4015/api/col/handlePDFDownload',
-                { ciNumber, type: file.type },
-                { responseType: 'blob' }
-              );
-              const url = window.URL.createObjectURL(
-                new Blob([dl.data], { type: 'application/pdf' })
-              );
-              const link = document.createElement('a');
-              link.href = url;
-              link.download = `${ciNumber}_${file.type}.pdf`;
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-              window.URL.revokeObjectURL(url);
-            } catch {
-              message.error(`Failed to download ${file.type} for ${ciNumber}`);
+      const item = await service.getCiData(ids);
+      if (item.status) {
+        console.log(item.data, 'Fetched CI data');
+        for (const res of item.data) {
+          const payload = { ciNumber: res.ciNumber }; // ✅ match backend
+          console.log('Fetching metadata for', res.ciNumber);
+          try {
+            // 1️⃣ Fetch available file types (INV / PL)
+            const metaResponse = await axios.post(
+              `http://localhost:4015/api/col/handlePDFDownload`,
+              // `http://172.20.50.183:4015/api/col/handlePDFDownload`,
+              payload
+            );
+
+            console.log('Metadata response:', metaResponse.data);
+
+            if (Array.isArray(metaResponse.data)) {
+              // 2️⃣ Download each available file
+              for (const file of metaResponse.data) {
+                try {
+                  console.log(`Downloading ${file.type} for ${res.ciNumber}`);
+
+                  const downloadRes = await axios.post(
+                    `http://localhost:4015/api/col/handlePDFDownload`,
+                    // `http://172.20.50.183:4015/api/col/handlePDFDownload`,
+                    { ciNumber: res.ciNumber, type: file.type },
+                    { responseType: 'blob' }
+                  );
+                  // 3️⃣ Create a Blob for download
+                  const blob = new Blob([downloadRes.data], {
+                    type: 'application/pdf',
+                  });
+                  const downloadUrl = window.URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = downloadUrl;
+                  link.download = `${res.ciNumber}_${file.type}.pdf`;
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  window.URL.revokeObjectURL(downloadUrl);
+                } catch (err) {
+                  console.error(
+                    `❌ Error downloading ${file.type} for ${res.ciNumber}:`,
+                    err
+                  );
+                }
+              }
             }
+          } catch (err) {
+            console.error('❌ Error fetching file metadata:', err);
           }
-        } catch {
-          message.error(`Failed to get file list for ${ciNumber}`);
+          // Optional delay between downloads
+          await new Promise((resolve) => setTimeout(resolve, 1000));
         }
-        await new Promise((r) => setTimeout(r, 500));
       }
-    } catch {
-      message.error('Failed to fetch CI data');
+    } catch (err) {
+      console.error('❌ Error fetching CI data:', err);
     } finally {
       setDisable(false);
       setSelectedRows([]);
@@ -3413,8 +3420,9 @@ const InputData: React.FC = () => {
 
   const handleDownload = async () => {
     try {
-      const res = await axios.post(
+      const response = await axios.post(
         'http://localhost:4015/api/col/downloadFileExcel',
+        // 'http://172.20.50.183:4015/api/col/downloadFileExcel',
         {},
         { responseType: 'blob' }
       );
