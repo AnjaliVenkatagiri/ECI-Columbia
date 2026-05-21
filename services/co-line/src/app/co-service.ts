@@ -760,7 +760,7 @@ export class columbiaService {
     // console.log(req, 'reeq', req.boNo[0]);
     // for (let i = 0; i < req.boNo.length; i++) {
     // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
-    const browser = await puppeteer.launch({ headless: false });
+    const browser = await puppeteer.launch({ headless: true });
     // const browser = await puppeteer.launch({
     //   headless: true, // Run in headless mode
     //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
@@ -1435,40 +1435,56 @@ export class columbiaService {
           await new Promise((resolve) => setTimeout(resolve, 1000));
           // Loading Port
           const loadingPort = loadPort;
-          await page.$(
-            'input[name="CommercialInvoice_portOfLoading"][maxlength="5"][size="6"]'
-          );
+
           await page.waitForSelector(
             'input[name="CommercialInvoice_portOfLoading"]',
             { visible: true }
           );
+
+          await page.click(
+            'input[name="CommercialInvoice_portOfLoading"]',
+            { clickCount: 3 }
+          );
+
           await page.type(
             'input[name="CommercialInvoice_portOfLoading"]',
             loadingPort
           );
-          // discharge port
+
+          // Discharge Port
           await new Promise((resolve) => setTimeout(resolve, 1000));
+
           const disPort = dischargePort;
-          await page.$(
-            'input[name="CommercialInvoice_portOfDischarge"][maxlength="5"][size="6"]'
-          );
+
           await page.waitForSelector(
             'input[name="CommercialInvoice_portOfDischarge"]',
             { visible: true }
           );
+
+          await page.click(
+            'input[name="CommercialInvoice_portOfDischarge"]',
+            { clickCount: 3 }
+          );
+
           await page.type(
             'input[name="CommercialInvoice_portOfDischarge"]',
             disPort
           );
-          // vessal name
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-          await page.$(
-            'input[name="CommercialInvoice_vesselName"][maxlength="50"][size="25"]'
+          // vessel name
+          await page.waitForSelector(
+            'input[name="CommercialInvoice_vesselName"]',
+            { visible: true }
           );
-          await page.waitForSelector('input[name="CommercialInvoice_vesselName"]', {
-            visible: true,
-          });
-          await page.type('input[name="CommercialInvoice_vesselName"]', vesselName);
+
+          await page.click(
+            'input[name="CommercialInvoice_vesselName"]',
+            { clickCount: 3 }
+          );
+
+          await page.type(
+            'input[name="CommercialInvoice_vesselName"]',
+            vesselName
+          );
           // Actual Dispatch date
           await new Promise((resolve) => setTimeout(resolve, 1000));
           const currentDate1 = new Date(
@@ -1773,6 +1789,80 @@ export class columbiaService {
               // After Approve and Ok → download the PDF
               console.log('Proceeding to download PDF after Approve...');
             }
+            // Wait for the "Print / PDF" button and click it
+            const printButton1 = await page.waitForSelector(
+              'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
+              { visible: true }
+            );
+
+            await page.evaluate((btn) => btn.click(), printButton1!);
+
+            console.log('Clicking "Print / PDF"');
+
+            // Wait for the PDF option and click it
+            await new Promise((resolve) => setTimeout(resolve, 5000));
+            const viewPdfOption1 = await page.waitForSelector(
+              'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
+              { visible: true }
+            );
+
+            await viewPdfOption1!.click();
+
+            console.log('Clicked view PDF option');
+            if (viewPdfOption1) {
+              console.log('Hovered over the second matching element.');
+              await new Promise((resolve) => setTimeout(resolve, 3000));
+              console.log('View PDF option clicked.');
+              // Wait longer after the click to ensure the request is captured
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+              if (pdfUrlINV) {
+                console.log('PDF URL captured:', pdfUrlINV);
+                // Get cookies for the request
+                const cookies = await page.cookies();
+                // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
+                const fileName1 = `${ciNo}INV.pdf`;
+                await this.downloadPdf(pdfUrlINV, fileName1, cookies);
+                // await this.handlePDFDownload(req);
+                await new Promise((resolve) => setTimeout(resolve, 5000));
+
+                // Close the modal
+                const closeButtonSelector1 = 'button[title="Close"]';
+                await page.waitForSelector(closeButtonSelector1, {
+                  visible: true,
+                });
+                const closeButton = await page.$(closeButtonSelector1);
+                if (closeButton) {
+                  await closeButton.click();
+                  console.log('Close button clicked.');
+                }
+              }
+              if (typeShip?.toLowerCase() !== 'air') {
+                console.log('Completed Successfully!!!');
+
+                await this.inputRepo.update(
+                  { ciNumber: ciNo },
+                  {
+                    status: 'COMPLETED',
+                  }
+                );
+              }
+
+              // return { status: 'COMPLETED' };
+            } else {
+              const errorMessage = 'Error occurred during PDF handling';
+              console.error(errorMessage);
+
+              await this.inputRepo.update(
+                { ciNumber: ciNo },
+                {
+                  status: 'FAILED',
+                  remarks: errorMessage,
+                }
+              );
+
+              // return { status: 'FAILED', ciNo, remarks: errorMessage };
+            }
+
             // ======================================================
             // FORWARDER
             // ======================================================
@@ -1801,7 +1891,7 @@ export class columbiaService {
                 const invoiceFolderLink = links.find(link =>
                   link.href.includes('InvoiceFolder?key=')
                 );
-
+                console.log("It clicked the folder")
                 if (invoiceFolderLink) {
 
                   invoiceFolderLink.scrollIntoView({
@@ -1989,6 +2079,13 @@ export class columbiaService {
                 // After Approve and Ok → download the PDF
                 console.log('Proceeding to download PDF after Approve...');
               }
+              console.log('Completed Successfully!!!');
+              await this.inputRepo.update(
+                { ciNumber: ciNo },
+                {
+                  status: 'COMPLETED',
+                }
+              );
             }
           } else {
             console.log(
@@ -2404,40 +2501,56 @@ export class columbiaService {
             await new Promise((resolve) => setTimeout(resolve, 1000));
             // Loading Port
             const loadingPort = loadPort;
-            await page.$(
-              'input[name="CommercialInvoice_portOfLoading"][maxlength="5"][size="6"]'
-            );
+
             await page.waitForSelector(
               'input[name="CommercialInvoice_portOfLoading"]',
               { visible: true }
             );
+
+            await page.click(
+              'input[name="CommercialInvoice_portOfLoading"]',
+              { clickCount: 3 }
+            );
+
             await page.type(
               'input[name="CommercialInvoice_portOfLoading"]',
               loadingPort
             );
-            // discharge port
+
+            // Discharge Port
             await new Promise((resolve) => setTimeout(resolve, 1000));
+
             const disPort = dischargePort;
-            await page.$(
-              'input[name="CommercialInvoice_portOfDischarge"][maxlength="5"][size="6"]'
-            );
+
             await page.waitForSelector(
               'input[name="CommercialInvoice_portOfDischarge"]',
               { visible: true }
             );
+
+            await page.click(
+              'input[name="CommercialInvoice_portOfDischarge"]',
+              { clickCount: 3 }
+            );
+
             await page.type(
               'input[name="CommercialInvoice_portOfDischarge"]',
               disPort
             );
-            // vessal name
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-            await page.$(
-              'input[name="CommercialInvoice_vesselName"][maxlength="50"][size="25"]'
+            // vessel name
+            await page.waitForSelector(
+              'input[name="CommercialInvoice_vesselName"]',
+              { visible: true }
             );
-            await page.waitForSelector('input[name="CommercialInvoice_vesselName"]', {
-              visible: true,
-            });
-            await page.type('input[name="CommercialInvoice_vesselName"]', vesselName);
+
+            await page.click(
+              'input[name="CommercialInvoice_vesselName"]',
+              { clickCount: 3 }
+            );
+
+            await page.type(
+              'input[name="CommercialInvoice_vesselName"]',
+              vesselName
+            );
             // Actual Dispatch date
             await new Promise((resolve) => setTimeout(resolve, 1000));
             const currentDate1 = new Date(
@@ -2742,6 +2855,82 @@ export class columbiaService {
                 // After Approve and Ok → download the PDF
                 console.log('Proceeding to download PDF after Approve...');
               }
+              await new Promise((resolve) => setTimeout(resolve, 8000));
+
+              // Wait for the "Print / PDF" button and click it
+              const printButton1 = await page.waitForSelector(
+                'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
+                { visible: true }
+              );
+
+              await page.evaluate((btn) => btn.click(), printButton1!);
+
+              console.log('Clicking "Print / PDF"');
+
+              // Wait for the PDF option and click it
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+              const viewPdfOption1 = await page.waitForSelector(
+                'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
+                { visible: true }
+              );
+
+              await viewPdfOption1!.click();
+
+              console.log('Clicked view PDF option');
+              if (viewPdfOption1) {
+                console.log('Hovered over the second matching element.');
+                await new Promise((resolve) => setTimeout(resolve, 3000));
+                console.log('View PDF option clicked.');
+                // Wait longer after the click to ensure the request is captured
+                await new Promise((resolve) => setTimeout(resolve, 5000));
+                if (pdfUrlINV) {
+                  console.log('PDF URL captured:', pdfUrlINV);
+                  // Get cookies for the request
+                  const cookies = await page.cookies();
+                  // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
+                  const fileName1 = `${ciNo}INV.pdf`;
+                  await this.downloadPdf(pdfUrlINV, fileName1, cookies);
+                  // await this.handlePDFDownload(req);
+                  await new Promise((resolve) => setTimeout(resolve, 5000));
+
+                  // Close the modal
+                  const closeButtonSelector1 = 'button[title="Close"]';
+                  await page.waitForSelector(closeButtonSelector1, {
+                    visible: true,
+                  });
+                  const closeButton = await page.$(closeButtonSelector1);
+                  if (closeButton) {
+                    await closeButton.click();
+                    console.log('Close button clicked.');
+                  }
+                }
+                if (typeShip?.toLowerCase() !== 'air') {
+                  console.log('Completed Successfully!!!');
+
+                  await this.inputRepo.update(
+                    { ciNumber: ciNo },
+                    {
+                      status: 'COMPLETED',
+                    }
+                  );
+                }
+                // return { status: 'COMPLETED' };
+              } else {
+                const errorMessage = 'Error occurred during PDF handling';
+                console.error(errorMessage);
+
+                await this.inputRepo.update(
+                  { ciNumber: ciNo },
+                  {
+                    status: 'FAILED',
+                    remarks: errorMessage,
+                  }
+                );
+
+                // return { status: 'FAILED', ciNo, remarks: errorMessage };
+              }
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+
               // ======================================================
               // FORWARDER
               // ======================================================
@@ -2958,6 +3147,13 @@ export class columbiaService {
                   // After Approve and Ok → download the PDF
                   console.log('Proceeding to download PDF after Approve...');
                 }
+                console.log('Completed Successfully!!!');
+                await this.inputRepo.update(
+                  { ciNumber: ciNo },
+                  {
+                    status: 'COMPLETED',
+                  }
+                );
               }
             } else {
               console.log("Invoice already created")
@@ -2969,79 +3165,149 @@ export class columbiaService {
                 }
               )
             }
-          }
-        }
-        await new Promise((resolve) => setTimeout(resolve, 5000));
+          } else {
+            // Wait for the "Print / PDF" button and click it
+            const printButton1 = await page.waitForSelector(
+              'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
+              { visible: true }
+            );
 
-        // Wait for the "Print / PDF" button and click it
-        const printButton1 = await page.waitForSelector(
-          'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
-          { visible: true }
-        );
+            await page.evaluate((btn) => btn.click(), printButton1!);
 
-        await page.evaluate((btn) => btn.click(), printButton1!);
+            console.log('Clicking "Print / PDF"');
 
-        console.log('Clicking "Print / PDF"');
-
-        // Wait for the PDF option and click it
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        const viewPdfOption1 = await page.waitForSelector(
-          'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
-          { visible: true }
-        );
-
-        await viewPdfOption1!.click();
-
-        console.log('Clicked view PDF option');
-        if (viewPdfOption1) {
-          console.log('Hovered over the second matching element.');
-          await new Promise((resolve) => setTimeout(resolve, 3000));
-          console.log('View PDF option clicked.');
-          // Wait longer after the click to ensure the request is captured
-          await new Promise((resolve) => setTimeout(resolve, 5000));
-          if (pdfUrlINV) {
-            console.log('PDF URL captured:', pdfUrlINV);
-            // Get cookies for the request
-            const cookies = await page.cookies();
-            // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-            const fileName1 = `${ciNo}INV.pdf`;
-            await this.downloadPdf(pdfUrlINV, fileName1, cookies);
-            // await this.handlePDFDownload(req);
+            // Wait for the PDF option and click it
             await new Promise((resolve) => setTimeout(resolve, 5000));
+            const viewPdfOption1 = await page.waitForSelector(
+              'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
+              { visible: true }
+            );
 
-            // Close the modal
-            const closeButtonSelector1 = 'button[title="Close"]';
-            await page.waitForSelector(closeButtonSelector1, {
-              visible: true,
-            });
-            const closeButton = await page.$(closeButtonSelector1);
-            if (closeButton) {
-              await closeButton.click();
-              console.log('Close button clicked.');
+            await viewPdfOption1!.click();
+
+            console.log('Clicked view PDF option');
+            if (viewPdfOption1) {
+              console.log('Hovered over the second matching element.');
+              await new Promise((resolve) => setTimeout(resolve, 3000));
+              console.log('View PDF option clicked.');
+              // Wait longer after the click to ensure the request is captured
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+              if (pdfUrlINV) {
+                console.log('PDF URL captured:', pdfUrlINV);
+                // Get cookies for the request
+                const cookies = await page.cookies();
+                // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
+                const fileName1 = `${ciNo}INV.pdf`;
+                await this.downloadPdf(pdfUrlINV, fileName1, cookies);
+                // await this.handlePDFDownload(req);
+                await new Promise((resolve) => setTimeout(resolve, 5000));
+
+                // Close the modal
+                const closeButtonSelector1 = 'button[title="Close"]';
+                await page.waitForSelector(closeButtonSelector1, {
+                  visible: true,
+                });
+                const closeButton = await page.$(closeButtonSelector1);
+                if (closeButton) {
+                  await closeButton.click();
+                  console.log('Close button clicked.');
+                }
+              }
+              console.log('Completed Successfully!!!');
+              await this.inputRepo.update(
+                { ciNumber: ciNo },
+                {
+                  status: 'COMPLETED',
+                }
+              );
+              return { status: 'COMPLETED' };
+            } else {
+              const errorMessage = 'Error occurred during PDF handling';
+              console.error(errorMessage);
+
+              await this.inputRepo.update(
+                { ciNumber: ciNo },
+                {
+                  status: 'FAILED',
+                  remarks: errorMessage,
+                }
+              );
+
+              return { status: 'FAILED', ciNo, remarks: errorMessage };
             }
           }
-          console.log('Completed Successfully!!!');
-          await this.inputRepo.update(
-            { ciNumber: ciNo },
-            {
-              status: 'COMPLETED',
-            }
-          );
-          return { status: 'COMPLETED' };
-        } else {
-          const errorMessage = 'Error occurred during PDF handling';
-          console.error(errorMessage);
-
-          await this.inputRepo.update(
-            { ciNumber: ciNo },
-            {
-              status: 'FAILED',
-              remarks: errorMessage,
-            }
-          );
-
-          return { status: 'FAILED', ciNo, remarks: errorMessage };
         }
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        // //print used for all before(21-05-2026)
+        // // Wait for the "Print / PDF" button and click it
+        // const printButton1 = await page.waitForSelector(
+        //   'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
+        //   { visible: true }
+        // );
+
+        // await page.evaluate((btn) => btn.click(), printButton1!);
+
+        // console.log('Clicking "Print / PDF"');
+
+        // // Wait for the PDF option and click it
+        // await new Promise((resolve) => setTimeout(resolve, 5000));
+        // const viewPdfOption1 = await page.waitForSelector(
+        //   'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
+        //   { visible: true }
+        // );
+
+        // await viewPdfOption1!.click();
+
+        // console.log('Clicked view PDF option');
+        // if (viewPdfOption1) {
+        //   console.log('Hovered over the second matching element.');
+        //   await new Promise((resolve) => setTimeout(resolve, 3000));
+        //   console.log('View PDF option clicked.');
+        //   // Wait longer after the click to ensure the request is captured
+        //   await new Promise((resolve) => setTimeout(resolve, 5000));
+        //   if (pdfUrlINV) {
+        //     console.log('PDF URL captured:', pdfUrlINV);
+        //     // Get cookies for the request
+        //     const cookies = await page.cookies();
+        //     // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
+        //     const fileName1 = `${ciNo}INV.pdf`;
+        //     await this.downloadPdf(pdfUrlINV, fileName1, cookies);
+        //     // await this.handlePDFDownload(req);
+        //     await new Promise((resolve) => setTimeout(resolve, 5000));
+
+        //     // Close the modal
+        //     const closeButtonSelector1 = 'button[title="Close"]';
+        //     await page.waitForSelector(closeButtonSelector1, {
+        //       visible: true,
+        //     });
+        //     const closeButton = await page.$(closeButtonSelector1);
+        //     if (closeButton) {
+        //       await closeButton.click();
+        //       console.log('Close button clicked.');
+        //     }
+        //   }
+        //   console.log('Completed Successfully!!!');
+        //   await this.inputRepo.update(
+        //     { ciNumber: ciNo },
+        //     {
+        //       status: 'COMPLETED',
+        //     }
+        //   );
+        //   return { status: 'COMPLETED' };
+        // } else {
+        //   const errorMessage = 'Error occurred during PDF handling';
+        //   console.error(errorMessage);
+
+        //   await this.inputRepo.update(
+        //     { ciNumber: ciNo },
+        //     {
+        //       status: 'FAILED',
+        //       remarks: errorMessage,
+        //     }
+        //   );
+
+        //   return { status: 'FAILED', ciNo, remarks: errorMessage };
+        // }
       } catch (error) {
         const err = error as Error;
 
@@ -3075,6 +3341,10 @@ export class columbiaService {
         ciNo,
         remarks: err.message,
       };
+    } finally {
+      if (browser) {
+        await browser.close();
+      }
     }
   }
 

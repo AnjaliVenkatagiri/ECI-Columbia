@@ -3351,16 +3351,16 @@ const InputData: React.FC = () => {
   /* ─────────────── Bot / approve / download ─────────────── */
   const handleRunBot = async () => {
     const resp = await axios.post(
-      `http://localhost:4015/api/col/getSelectedData`,
-      // `http://172.20.50.183:4015/api/col/getSelectedData`,
+      // `http://localhost:4015/api/col/getSelectedData`,
+      `http://172.20.50.183:4015/api/col/getSelectedData`,
       { ids: selectedRows }
     );
     const d = resp.data.data;
     setLoading(true);
     await axios
       // .post(`http://localhost:3020/api/gtn/runGtn`, { ids: selectedRows })
-      .post(`http://localhost:4015/api/col/callGtn`, {
-        // .post(`http://172.20.50.183:4015/api/col/callGtn`, {
+      // .post(`http://localhost:4015/api/col/callGtn`, {
+      .post(`http://172.20.50.183:4015/api/col/callGtn`, {
         ids: selectedRows,
         ciNo: d.map((x: any) => x.ci_number),
         boNo: d.map((x: any) => x.booking_number),
@@ -3422,8 +3422,8 @@ const InputData: React.FC = () => {
           try {
             // 1️⃣ Fetch available file types (INV / PL)
             const metaResponse = await axios.post(
-              `http://localhost:4015/api/col/handlePDFDownload`,
-              // `http://172.20.50.183:4015/api/col/handlePDFDownload`,
+              // `http://localhost:4015/api/col/handlePDFDownload`,
+              `http://172.20.50.183:4015/api/col/handlePDFDownload`,
               payload
             );
 
@@ -3436,8 +3436,8 @@ const InputData: React.FC = () => {
                   console.log(`Downloading ${file.type} for ${res.ciNumber}`);
 
                   const downloadRes = await axios.post(
-                    `http://localhost:4015/api/col/handlePDFDownload`,
-                    // `http://172.20.50.183:4015/api/col/handlePDFDownload`,
+                    // `http://localhost:4015/api/col/handlePDFDownload`,
+                    `http://172.20.50.183:4015/api/col/handlePDFDownload`,
                     { ciNumber: res.ciNumber, type: file.type },
                     { responseType: 'blob' }
                   );
@@ -3490,8 +3490,8 @@ const InputData: React.FC = () => {
   const handleDownload = async () => {
     try {
       const response = await axios.post(
-        'http://localhost:4015/api/col/downloadFileExcel',
-        // 'http://172.20.50.183:4015/api/col/downloadFileExcel',
+        // 'http://localhost:4015/api/col/downloadFileExcel',
+        'http://172.20.50.183:4015/api/col/downloadFileExcel',
         {},
         { responseType: 'blob' }
       );
@@ -3742,7 +3742,7 @@ const InputData: React.FC = () => {
         <Checkbox
           checked={selectedRows.includes(record.id)}
           onChange={() => handleRowSelection(record.id)}
-          // disabled={record.freeze_status === 'FREEZE'}
+        // disabled={record.freeze_status === 'FREEZE'}
         />
       ),
     },
