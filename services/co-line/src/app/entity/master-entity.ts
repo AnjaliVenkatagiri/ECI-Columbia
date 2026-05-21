@@ -4,25 +4,25 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn } from 'typeor
 @Entity('master_entity')
 export class MasterEntity {
     @PrimaryGeneratedColumn()
-    id: number;
+    id!: number;
 
     
     @Column({ name: 'country', type: 'varchar' })
-    country: string;
+    country!: string;
 
     @Column({ name: 'style', type: 'varchar' })
-    style: string;
+    style!: string;
 
     @Column({ name: 'description', type: 'varchar' })
-    description: string;
+    description!: string;
 
     @Column({ name: 'short_description', type: 'varchar' })
-    shortDescription: string;
+    shortDescription!: string;
 
     @CreateDateColumn({
         name: 'created_at',
         type: 'datetime'
     })
-    createdAt: Date;
+    createdAt!: Date;
 
 }

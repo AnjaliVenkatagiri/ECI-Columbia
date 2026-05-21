@@ -25,15 +25,15 @@ export class ColumbiaInputEntity {
     dischargePort!: string;
 
     @Column({ name: 'crm_inv_qty', type: 'varchar' })
-    crmInvQty!:string;
+    crmInvQty!: string;
 
     @Column({ name: 'gtn_inv_qty', type: 'varchar' })
-    gtnInvQty!:string;
-    
+    gtnInvQty!: string;
+
     @Column({ name: 'vessel_name', type: 'varchar' })
     vesselName!: string;
 
-    @Column({ name: 'type_of_shipment', type: 'varchar'})
+    @Column({ name: 'type_of_shipment', type: 'varchar' })
     typeOfShipment!: string;
 
     // @Column({ name: 'idr', type: 'varchar'})
@@ -45,22 +45,29 @@ export class ColumbiaInputEntity {
     @Column({ name: 'status', type: 'enum', enum: StatusEnum })
     status!: string;
 
-    @Column({ name: 'country_discharge', type: 'varchar'})
-    countryDischarge!: string;
+    // @Column({ name: 'country_discharge', type: 'varchar' })
+    // countryDischarge!: string;
 
-    @Column({ name: 'frezze', type: 'varchar'})
-    frezze!: string;
+    // @Column({ name: 'freeze_status', type: 'varchar', nullable: true })
+    // freezeStatus!: string;
 
-    @Column({ name: 'remarks', type: 'varchar'})
+    @Column({ name: 'remarks', type: 'varchar' })
     remarks!: string;
-    
+
     @CreateDateColumn({
         name: 'created_at',
         type: 'datetime'
     })
     createdAt!: Date;
 
-    @Column({ name: 'is_active', type: 'tinyint'})
+    @Column({
+        name: 'completed_at',
+        type: 'datetime',
+        nullable: true
+    })
+    completedAt!: Date;
+
+    @Column({ name: 'is_active', type: 'tinyint' })
     isActive!: boolean;
 
 }

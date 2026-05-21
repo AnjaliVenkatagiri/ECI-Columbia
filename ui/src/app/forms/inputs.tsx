@@ -3659,7 +3659,7 @@ const InputData: React.FC = () => {
         <Checkbox
           checked={selectedRows.includes(record.id)}
           onChange={() => handleRowSelection(record.id)}
-          disabled={record.frezze === 'FREZZE'}
+        // disabled={record.freeze_status === 'FREEZE'} 
         />
       ),
     },
