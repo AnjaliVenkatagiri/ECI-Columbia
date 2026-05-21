@@ -3080,6 +3080,7 @@ import { DataSave } from './input-entity';
 const axios = require('axios');
 import { InputGap } from '../../../../services/co-line/src/app/dto/input-gap.dto';
 import './input-entity';
+import * as XLSX from 'xlsx';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -3196,6 +3197,41 @@ const InputData: React.FC = () => {
     });
   };
 
+  const exportToExcel = () => {
+    const exportData = filteredRows.map((r: any) => ({
+      'S.No': r.sNo,
+      'CI Number': r.ci_number,
+      'ASN Number': r.ans_number,
+      'Booking No.': r.booking_number,
+      'Vessel Name': r.vessel_name,
+      'Shipment Type': r.type_of_shipment,
+      'Invoice Date': r.invoice_issue_date
+        ? r.invoice_issue_date.split('T')[0]
+        : '',
+      'Loading Port': r.loading_port,
+      'Discharge Port': r.discharge_port,
+      'CRM Inv Qty': r.crm_inv_qty,
+      'GTN Inv Qty': r.gtn_inv_qty,
+      Remarks: r.remarks && r.remarks !== 'null' ? r.remarks : '',
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Completed');
+
+    // Auto column width
+    const colWidths = Object.keys(exportData[0] || {}).map((key) => ({
+      wch:
+        Math.max(
+          key.length,
+          ...exportData.map((row: any) => String(row[key] || '').length)
+        ) + 2,
+    }));
+    worksheet['!cols'] = colWidths;
+
+    XLSX.writeFile(workbook, `Completed_${todayStr}.xlsx`);
+  };
+
   const getDropdownPortData = (v: any) => {
     service.getDropdownPortData(v).then((item) => {
       if (item.status) setDropdownPort(item.data);
@@ -3222,6 +3258,8 @@ const InputData: React.FC = () => {
             const sample =
               res.data.find((r: any) => r.status === StatusEnum.COMPLETED) ||
               res.data[0];
+            console.log('[completed_at check]', sample?.completed_at);
+
             console.log(
               '[getData] COMPLETED record keys:',
               Object.keys(sample)
@@ -3553,14 +3591,7 @@ const InputData: React.FC = () => {
   };
 
   const getDateStr = (r: any): string => {
-    const raw =
-      r.updated_at || // snake_case from TypeORM/Postgres
-      r.updatedAt || // camelCase
-      r.created_at ||
-      r.createdAt ||
-      r.completedAt ||
-      r.completed_at ||
-      '';
+    const raw = r.completed_at || '';
     return String(raw);
   };
 
@@ -3580,7 +3611,7 @@ const InputData: React.FC = () => {
       return mainData.filter(
         (r) =>
           r.status === StatusEnum.COMPLETED &&
-          getDateStr(r as any).startsWith(todayStr)
+          String((r as any).completed_at || '').startsWith(todayStr)
       );
     }
     return mainData.filter((r) => r.status === value);
@@ -3659,7 +3690,7 @@ const InputData: React.FC = () => {
         <Checkbox
           checked={selectedRows.includes(record.id)}
           onChange={() => handleRowSelection(record.id)}
-        // disabled={record.freeze_status === 'FREEZE'} 
+          // disabled={record.freeze_status === 'FREEZE'}
         />
       ),
     },
@@ -4110,6 +4141,19 @@ const InputData: React.FC = () => {
             <Space size={8} style={{ paddingBottom: 12, flexShrink: 0 }}>
               {showDownload && (
                 <>
+                  <Button
+                    icon={<DownloadOutlined />}
+                    onClick={exportToExcel}
+                    disabled={filteredRows.length === 0}
+                    style={{
+                      borderRadius: 8,
+                      fontWeight: 600,
+                      borderColor: '#389e0d',
+                      color: '#389e0d',
+                    }}
+                  >
+                    Export Excel
+                  </Button>
                   <Button
                     icon={
                       loading1 ? <Spin size="small" /> : <DownloadOutlined />
