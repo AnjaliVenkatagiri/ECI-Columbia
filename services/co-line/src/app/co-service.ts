@@ -128,18 +128,67 @@ export class columbiaService {
     }
   }
 
+  // async updateInputGtnStatus(
+  //   req: ApproveInputIdReq
+  // ): Promise<CommonResponseModel> {
+  //   try {
+  //     if (!req.id || !req.id.length) {
+  //       return new CommonResponseModel(false, 0, 'No IDs provided');
+  //     }
+
+  //     // Fetch all records with FAILED status
+  //     const records = await this.inputRepo.findBy({
+  //       id: In(req.id),
+  //       status: StatusEnum.FAILED,
+  //     });
+
+  //     if (!records.length) {
+  //       return new CommonResponseModel(
+  //         false,
+  //         0,
+  //         'No FAILED records found for given IDs'
+  //       );
+  //     }
+
+  //     // Update status from FAILED → OPEN
+  //     const updatedRecords: ColumbiaInputEntity[] = [];
+  //     for (const record of records) {
+  //       record.status = StatusEnum.OPEN;
+  //       record.remarks = '';
+  //       await this.inputRepo.save(record);
+  //       updatedRecords.push(record);
+  //     }
+
+  //     const updatedIds = updatedRecords.map((r) => r.id);
+  //     return new CommonResponseModel(
+  //       true,
+  //       1,
+  //       'Records moved to OPEN successfully',
+  //       updatedIds
+  //     );
+  //   } catch (err) {
+  //     console.error('Error updating GTN status:', err);
+  //     return new CommonResponseModel(false, 0, 'Failed to update records');
+  //   }
+  // }
   async updateInputGtnStatus(
     req: ApproveInputIdReq
   ): Promise<CommonResponseModel> {
     try {
       if (!req.id || !req.id.length) {
-        return new CommonResponseModel(false, 0, 'No IDs provided');
+        return new CommonResponseModel(
+          false,
+          0,
+          'No IDs provided'
+        );
       }
 
-      // Fetch all records with FAILED status
-      const records = await this.inputRepo.findBy({
-        id: In(req.id),
-        status: StatusEnum.FAILED,
+      // Fetch FAILED records
+      const records = await this.inputRepo.find({
+        where: {
+          id: In(req.id),
+          status: StatusEnum.FAILED,
+        },
       });
 
       if (!records.length) {
@@ -150,28 +199,41 @@ export class columbiaService {
         );
       }
 
-      // Update status from FAILED → OPEN
-      const updatedRecords: ColumbiaInputEntity[] = [];
-      for (const record of records) {
+      // Update records
+      records.forEach((record) => {
+        record.remarks = ''; // or ''
         record.status = StatusEnum.OPEN;
-        record.remarks = '';
-        await this.inputRepo.save(record);
-        updatedRecords.push(record);
-      }
+      });
+      console.log('Before Save =>', records);
 
-      const updatedIds = updatedRecords.map((r) => r.id);
+
+      // Save all at once
+      await this.inputRepo.save(records);
+      console.log('After Save =>', records);
+      console.log(
+        records.map((r) => ({
+          id: r.id,
+          status: r.status,
+          remarks: r.remarks,
+        }))
+      );
+
       return new CommonResponseModel(
         true,
         1,
         'Records moved to OPEN successfully',
-        updatedIds
+        records.map((r) => r.id)
       );
     } catch (err) {
       console.error('Error updating GTN status:', err);
-      return new CommonResponseModel(false, 0, 'Failed to update records');
+
+      return new CommonResponseModel(
+        false,
+        0,
+        'Failed to update records'
+      );
     }
   }
-
   async getDefaultData(req: any): Promise<CommonResponseModel> {
     try {
       console.log('999999', req);
@@ -698,7 +760,7 @@ export class columbiaService {
     // console.log(req, 'reeq', req.boNo[0]);
     // for (let i = 0; i < req.boNo.length; i++) {
     // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
-    const browser = await puppeteer.launch({ headless: true });
+    const browser = await puppeteer.launch({ headless: false });
     // const browser = await puppeteer.launch({
     //   headless: true, // Run in headless mode
     //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
@@ -3954,7 +4016,7 @@ export class columbiaService {
   async getMappedOrder(orderNo: string, seasonNo: string) {
     const orderJson = await this.fetchOrderDetails(orderNo, seasonNo);
     const finalJson = this.mapApiResponseToPackageFields(orderJson);
-    return finalJson; 
+    return finalJson;
   }
 }
 
