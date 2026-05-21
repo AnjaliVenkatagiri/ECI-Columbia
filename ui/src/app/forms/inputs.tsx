@@ -3155,7 +3155,10 @@ const InputData: React.FC = () => {
   const [cpData, setCPData] = useState<any[]>([]);
   const [cpData1, setCPData1] = useState<any[]>([]);
   const [fileUploading, setFileUploading] = useState(false);
-
+  const [columnSearch, setColumnSearch] = useState<Record<string, string>>({});
+  const [activeColumnFilter, setActiveColumnFilter] = useState<string | null>(null);
+  const [globalSearch, setGlobalSearch] = useState<string>('');
+  const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const todayStr = new Date().toISOString().split('T')[0];
   const service = new INPUTservice();
 
@@ -3213,11 +3216,11 @@ const InputData: React.FC = () => {
       .then((res) => {
         console.log()
         if (res.data) {
-           if (res.data.length > 0) {
-          const sample = res.data.find((r: any) => r.status === StatusEnum.COMPLETED) || res.data[0];
-          console.log('[getData] COMPLETED record keys:', Object.keys(sample));
-          console.log('[getData] COMPLETED record:', sample);
-        }
+          if (res.data.length > 0) {
+            const sample = res.data.find((r: any) => r.status === StatusEnum.COMPLETED) || res.data[0];
+            console.log('[getData] COMPLETED record keys:', Object.keys(sample));
+            console.log('[getData] COMPLETED record:', sample);
+          }
           const withSNo = res.data.map((item: RowData, i: number) => ({
             ...item,
             sNo: i + 1,
@@ -3266,7 +3269,18 @@ const InputData: React.FC = () => {
       return next;
     });
   };
+  /* ─────────────── Search ─────────────── */
+  const handleColumnSearch = (key: string, value: string) => {
+    setColumnSearch((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
 
+  const toggleColumnFilter = (key: string) => {
+    setActiveColumnFilter((prev) => (prev === key ? null : key));
+  };
+  /* ─────────────── check box selection ─────────────── */
   const handleHeaderCheckboxSelection = (checked: boolean) => {
     if (checked) {
       let vis: RowData[] = [];
@@ -3534,42 +3548,113 @@ const InputData: React.FC = () => {
 
   const getDateStr = (r: any): string => {
     const raw =
-      r.updated_at   ||  // snake_case from TypeORM/Postgres
-      r.updatedAt    ||  // camelCase
-      r.created_at   ||
-      r.createdAt    ||
-      r.completedAt  ||
+      r.updated_at ||  // snake_case from TypeORM/Postgres
+      r.updatedAt ||  // camelCase
+      r.created_at ||
+      r.createdAt ||
+      r.completedAt ||
       r.completed_at ||
       '';
     return String(raw);
   };
   /* ─────────────── Filtered rows ─────────────── */
+  // const filteredRows = useMemo(() => {
+  //   if (value === StatusEnum.COMPLETED) {
+  //     const todayRecords = mainData.filter(
+  //       (r) =>
+  //         r.status === StatusEnum.COMPLETED &&
+  //         getDateStr(r as any).startsWith(todayStr),
+  //     );
+  //     if (hasSearched && searchedCiNumbers.length > 0) {
+  //       const searchedRecords = mainData.filter(
+  //         (r) =>
+  //           r.status === StatusEnum.COMPLETED &&
+  //           searchedCiNumbers.some(
+  //             (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase(),
+  //           ),
+  //       );
+  //       const merged = [...todayRecords];
+  //       for (const r of searchedRecords) {
+  //         if (!merged.find((x) => x.id === r.id)) merged.push(r);
+  //       }
+  //       return merged;
+  //     }
+  //     return todayRecords;
+  //   }
+  //   return mainData.filter((r) => r.status === value);
+  // },
+  //   [mainData, value, searchedCiNumbers, hasSearched, todayStr]);
   const filteredRows = useMemo(() => {
+    // 1️⃣ Base filter by tab/status
+    let rows = mainData.filter((r) => r.status === value);
+
+    // 2️⃣ COMPLETED special logic (today + CI search)
     if (value === StatusEnum.COMPLETED) {
-        const todayRecords = mainData.filter(
-        (r) =>
-          r.status === StatusEnum.COMPLETED &&
-          getDateStr(r as any).startsWith(todayStr),
+      const todayRecords = rows.filter((r) =>
+        getDateStr(r as any).startsWith(todayStr),
       );
-       if (hasSearched && searchedCiNumbers.length > 0) {
+
+      rows = todayRecords;
+
+      // CI number search merge logic
+      if (hasSearched && searchedCiNumbers.length > 0) {
         const searchedRecords = mainData.filter(
           (r) =>
             r.status === StatusEnum.COMPLETED &&
             searchedCiNumbers.some(
-              (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase(),
+              (ci) =>
+                (r as any).ci_number?.toLowerCase() === ci.toLowerCase(),
             ),
         );
-        const merged = [...todayRecords];
-        for (const r of searchedRecords) {
-          if (!merged.find((x) => x.id === r.id)) merged.push(r);
-        }
-        return merged;
-      }
-      return todayRecords;
-    }
-    return mainData.filter((r) => r.status === value);
-  }, [mainData, value, searchedCiNumbers, hasSearched, todayStr]);
 
+        const merged = [...todayRecords];
+
+        for (const r of searchedRecords) {
+          if (!merged.find((x) => x.id === r.id)) {
+            merged.push(r);
+          }
+        }
+
+        rows = merged;
+      }
+    }
+
+    // 3️⃣ GLOBAL SEARCH (search across all fields)
+    if (globalSearch.trim()) {
+      const search = globalSearch.toLowerCase();
+
+      rows = rows.filter((row) =>
+        Object.values(row).some((val) =>
+          String(val ?? '').toLowerCase().includes(search),
+        ),
+      );
+    }
+
+    // 4️⃣ COLUMN-WISE SEARCH (ERP header filters)
+    if (columnSearch && Object.keys(columnSearch).length > 0) {
+      rows = rows.filter((row) => {
+        return Object.entries(columnSearch).every(([key, value]) => {
+          if (!value) return true;
+
+          const cell = String((row as any)[key] ?? '')
+            .toLowerCase()
+            .trim();
+
+          return cell.includes(value.toLowerCase().trim());
+        });
+      });
+    }
+
+    return rows;
+  }, [
+    mainData,
+    value,
+    todayStr,
+    searchedCiNumbers,
+    hasSearched,
+    globalSearch,
+    columnSearch,
+  ]);
   /* ─────────────── Row selection state ─────────────── */
   const currentTabRows = filteredRows;
   const allSelected =
@@ -3580,6 +3665,54 @@ const InputData: React.FC = () => {
   /* ══════════════════════════════════════════════════════════════════════
      Columns
   ══════════════════════════════════════════════════════════════════════ */
+  const getColumnHeader = (title: string, key: string) => {
+    const isActive = activeColumnFilter === key;
+
+    return (
+      <div style={{ textAlign: 'center' }}>
+        {/* Title + search icon inline */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 6,
+            fontWeight: 600,
+          }}
+        >
+          {title}
+
+          <span
+            style={{
+              cursor: 'pointer',
+              fontSize: 12,
+              color: isActive ? '#1677ff' : '#999',
+            }}
+            onClick={() => toggleColumnFilter(key)}
+          >
+            🔍
+          </span>
+        </div>
+
+        {/* Input only when active */}
+        {isActive && (
+          <Input
+            size="small"
+            autoFocus
+            value={columnSearch[key] || ''}
+            onChange={(e) => handleColumnSearch(key, e.target.value)}
+            placeholder="Search..."
+            style={{
+              marginTop: 6,
+              width: 110,
+              textAlign: 'center',
+              borderRadius: 6,
+            }}
+          />
+        )}
+      </div>
+    );
+  };
   const baseColumns: ColumnsType<any> = [
     {
       title: (
@@ -3610,37 +3743,63 @@ const InputData: React.FC = () => {
         <Text style={{ color: '#8c8c8c', fontSize: 12 }}>{v}</Text>
       ),
     },
+    // {
+    //   title: 'CI Number',
+    //   dataIndex: 'ci_number',
+    //   key: 'ci_number',
+    //   width: 140,
+    //   render: (v: string) => (
+    //     <Text
+    //       strong
+    //       style={{ color: '#1677ff', fontFamily: 'monospace', fontSize: 13 }}
+    //     >
+    //       {v}
+    //     </Text>
+    //   ),
+    // },
     {
-      title: 'CI Number',
+      title: getColumnHeader('CI Number', 'ci_number'),
       dataIndex: 'ci_number',
       key: 'ci_number',
       width: 140,
+      align: 'center',
       render: (v: string) => (
-        <Text
-          strong
-          style={{ color: '#1677ff', fontFamily: 'monospace', fontSize: 13 }}
-        >
+        <Text strong style={{ color: '#1677ff' }}>
           {v}
         </Text>
       ),
     },
+    // {
+    //   title: 'ASN Number',
+    //   dataIndex: 'ans_number',
+    //   key: 'ans_number',
+    //   width: 130,
+    //   render: (v: string) => (
+    //     <Text style={{ fontFamily: 'monospace', fontSize: 13 }}>{v}</Text>
+    //   ),
+    // },
     {
-      title: 'ASN Number',
+      title: getColumnHeader('ASN Number', 'ans_number'),
       dataIndex: 'ans_number',
       key: 'ans_number',
       width: 130,
-      render: (v: string) => (
-        <Text style={{ fontFamily: 'monospace', fontSize: 13 }}>{v}</Text>
-      ),
+      align: 'center',
     },
+    // {
+    //   title: 'Booking No.',
+    //   dataIndex: 'booking_number',
+    //   key: 'booking_number',
+    //   width: 130,
+    //   render: (v: string) => (
+    //     <Text style={{ fontFamily: 'monospace', fontSize: 13 }}>{v}</Text>
+    //   ),
+    // },
     {
-      title: 'Booking No.',
+      title: getColumnHeader('Booking No.', 'booking_number'),
       dataIndex: 'booking_number',
       key: 'booking_number',
       width: 130,
-      render: (v: string) => (
-        <Text style={{ fontFamily: 'monospace', fontSize: 13 }}>{v}</Text>
-      ),
+      align: 'center',
     },
     {
       title: 'Vessel Name',
@@ -3771,7 +3930,7 @@ const InputData: React.FC = () => {
   const getColumns = () => {
     if (value === StatusEnum.OPEN) return [...baseColumns, openActionColumn];
     if (value === StatusEnum.FAILED)
-      return [...baseColumns,remarksColumn, failedActionColumn];
+      return [...baseColumns, remarksColumn, failedActionColumn];
     return [...baseColumns, gtnQtyColumn, remarksColumn];
   };
 
@@ -3806,8 +3965,8 @@ const InputData: React.FC = () => {
   };
 
   /* ─────────────────── Toolbar buttons ─────────────────── */
-  const showDownload  = value !== StatusEnum.FAILED && value !== StatusEnum.OPEN;
-  const showApprove   = value !== StatusEnum.COMPLETED && value !== StatusEnum.OPEN;
+  const showDownload = value !== StatusEnum.FAILED && value !== StatusEnum.OPEN;
+  const showApprove = value !== StatusEnum.COMPLETED && value !== StatusEnum.OPEN;
   const showSaveRunCreate = value !== StatusEnum.COMPLETED && value !== StatusEnum.FAILED;
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -3870,11 +4029,11 @@ const InputData: React.FC = () => {
                     fontWeight: 800,
                   }}
                 >
-                  COLUMBIA
+                  ECI - COLUMBIA
                 </Title>
-                <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: 12 }}>
+                {/* <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: 12 }}>
                   Shipment Input Management
-                </Text>
+                </Text> */}
               </div>
             </div>
 
@@ -4180,37 +4339,37 @@ const InputData: React.FC = () => {
             </div>
           ) : (
             (value !== StatusEnum.COMPLETED || hasSearched) && ( */}
-              <div className="columbia-table">
-                <Table
-                  dataSource={filteredRows}
-                  columns={getColumns()}
-                  rowKey="id"
-                  scroll={{ x: 'max-content' }}
-                  pagination={{
-                    current: page,
-                    pageSize,
-                    onChange: (p, ps) => {
-                      setPage(p);
-                      setPageSize(ps);
-                    },
-                    pageSizeOptions: ['10', '30', '50', '70', '100'],
-                    showSizeChanger: true,
-                    showTotal: (total, range) => (
-                      <Text type="secondary" style={{ fontSize: 13 }}>
-                        Showing {range[0]}–{range[1]} of{' '}
-                        <strong>{total}</strong> records
-                      </Text>
-                    ),
-                    style: { padding: '12px 20px' },
-                  }}
-                  rowClassName={(record: any) =>
-                    record.frezze === 'FREZZE' ? 'frozen-row' : ''
-                  }
-                  size="middle"
-                  style={{ borderRadius: 0 }}
-                />
-              </div>
-            {/* )
+          <div className="columbia-table">
+            <Table
+              dataSource={filteredRows}
+              columns={getColumns()}
+              rowKey="id"
+              scroll={{ x: 'max-content' }}
+              pagination={{
+                current: page,
+                pageSize,
+                onChange: (p, ps) => {
+                  setPage(p);
+                  setPageSize(ps);
+                },
+                pageSizeOptions: ['10', '30', '50', '70', '100'],
+                showSizeChanger: true,
+                showTotal: (total, range) => (
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    Showing {range[0]}–{range[1]} of{' '}
+                    <strong>{total}</strong> records
+                  </Text>
+                ),
+                style: { padding: '12px 20px' },
+              }}
+              rowClassName={(record: any) =>
+                record.frezze === 'FREZZE' ? 'frozen-row' : ''
+              }
+              size="middle"
+              style={{ borderRadius: 0 }}
+            />
+          </div>
+          {/* )
           )} */}
         </Card>
       </div>
