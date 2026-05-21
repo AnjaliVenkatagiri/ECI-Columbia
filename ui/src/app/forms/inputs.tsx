@@ -3110,7 +3110,7 @@ const STATUS_CONFIG: Record<
   OPEN: { color: '#1677ff', bg: '#e6f4ff', dot: '#1677ff' },
   FAILED: { color: '#cf1322', bg: '#fff1f0', dot: '#ff4d4f' },
   COMPLETED: { color: '#389e0d', bg: '#f6ffed', dot: '#52c41a' },
-  RECENTS: { color: '#d46b08', bg: '#fff7e6', dot: '#fa8c16' },
+  // RECENTS: { color: '#d46b08', bg: '#fff7e6', dot: '#fa8c16' },
 };
 
 /* ══════════════════════════════════════════════════════════════════════ */
@@ -3120,7 +3120,7 @@ const InputData: React.FC = () => {
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
-  const [value, setValue] = useState<StatusEnum | 'RECENTS'>(StatusEnum.OPEN);
+  const [value, setValue] = useState<StatusEnum>(StatusEnum.OPEN);
   const [tabName, setTabName] = useState<string>('OPEN');
   const [ciSearchInput, setCiSearchInput] = useState<string>('');
   const [searchedCiNumbers, setSearchedCiNumbers] = useState<string[]>([]);
@@ -3160,17 +3160,17 @@ const InputData: React.FC = () => {
   const service = new INPUTservice();
 
   /* ── Counts ── */
-  const recentsCount = mainData.filter(
-    (r) =>
-      r.status === StatusEnum.COMPLETED &&
-      ((r as any).updated_at || (r as any).createdAt || '').startsWith(todayStr)
-  ).length;
+  // const recentsCount = mainData.filter(
+  //   (r) =>
+  //     r.status === StatusEnum.COMPLETED &&
+  //     ((r as any).updated_at || (r as any).createdAt || '').startsWith(todayStr)
+  // ).length;
 
   /* ── Tab definitions ── */
   const tabItems = [
     { key: StatusEnum.OPEN, label: 'Open', count: counts.OPEN },
     { key: StatusEnum.FAILED, label: 'Failed', count: counts.FAILED },
-    { key: 'RECENTS' as const, label: 'Recents', count: recentsCount },
+    // { key: 'RECENTS' as const, label: 'Recents', count: recentsCount },
     { key: StatusEnum.COMPLETED, label: 'Completed', count: counts.COMPLETED },
   ];
 
@@ -3213,6 +3213,11 @@ const InputData: React.FC = () => {
       .then((res) => {
         console.log()
         if (res.data) {
+           if (res.data.length > 0) {
+          const sample = res.data.find((r: any) => r.status === StatusEnum.COMPLETED) || res.data[0];
+          console.log('[getData] COMPLETED record keys:', Object.keys(sample));
+          console.log('[getData] COMPLETED record:', sample);
+        }
           const withSNo = res.data.map((item: RowData, i: number) => ({
             ...item,
             sNo: i + 1,
@@ -3477,7 +3482,7 @@ const InputData: React.FC = () => {
 
   /* ─────────────── Tab change ─────────────── */
   const handleChange = (key: string) => {
-    setValue(key as StatusEnum | 'RECENTS');
+    setValue(key as StatusEnum);
     setTabName(key);
     if (key !== StatusEnum.COMPLETED) {
       setCiSearchInput('');
@@ -3527,32 +3532,43 @@ const InputData: React.FC = () => {
       .catch(() => message.error('Failed to add data'));
   };
 
+  const getDateStr = (r: any): string => {
+    const raw =
+      r.updated_at   ||  // snake_case from TypeORM/Postgres
+      r.updatedAt    ||  // camelCase
+      r.created_at   ||
+      r.createdAt    ||
+      r.completedAt  ||
+      r.completed_at ||
+      '';
+    return String(raw);
+  };
   /* ─────────────── Filtered rows ─────────────── */
   const filteredRows = useMemo(() => {
-    if (value === 'RECENTS') {
-      return mainData.filter(
-        (r) =>
-          r.status === StatusEnum.COMPLETED &&
-          (
-            (r as any).updated_at ||
-            (r as any).createdAt ||
-            (r as any).updatedAt ||
-            ''
-          ).startsWith(todayStr)
-      );
-    }
     if (value === StatusEnum.COMPLETED) {
-      if (!hasSearched || !searchedCiNumbers.length) return [];
-      return mainData.filter(
+        const todayRecords = mainData.filter(
         (r) =>
           r.status === StatusEnum.COMPLETED &&
-          searchedCiNumbers.some(
-            (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase()
-          )
+          getDateStr(r as any).startsWith(todayStr),
       );
+       if (hasSearched && searchedCiNumbers.length > 0) {
+        const searchedRecords = mainData.filter(
+          (r) =>
+            r.status === StatusEnum.COMPLETED &&
+            searchedCiNumbers.some(
+              (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase(),
+            ),
+        );
+        const merged = [...todayRecords];
+        for (const r of searchedRecords) {
+          if (!merged.find((x) => x.id === r.id)) merged.push(r);
+        }
+        return merged;
+      }
+      return todayRecords;
     }
     return mainData.filter((r) => r.status === value);
-  }, [mainData, value, searchedCiNumbers, hasSearched]);
+  }, [mainData, value, searchedCiNumbers, hasSearched, todayStr]);
 
   /* ─────────────── Row selection state ─────────────── */
   const currentTabRows = filteredRows;
@@ -3790,15 +3806,9 @@ const InputData: React.FC = () => {
   };
 
   /* ─────────────────── Toolbar buttons ─────────────────── */
-  const showDownload = value !== StatusEnum.FAILED && value !== StatusEnum.OPEN;
-  const showApprove =
-    value !== StatusEnum.COMPLETED &&
-    value !== StatusEnum.OPEN &&
-    value !== 'RECENTS';
-  const showSaveRunCreate =
-    value !== StatusEnum.COMPLETED &&
-    value !== StatusEnum.FAILED &&
-    value !== 'RECENTS';
+  const showDownload  = value !== StatusEnum.FAILED && value !== StatusEnum.OPEN;
+  const showApprove   = value !== StatusEnum.COMPLETED && value !== StatusEnum.OPEN;
+  const showSaveRunCreate = value !== StatusEnum.COMPLETED && value !== StatusEnum.FAILED;
 
   /* ══════════════════════════════════════════════════════════════════════
      RENDER
@@ -4145,7 +4155,7 @@ const InputData: React.FC = () => {
           )}
 
           {/* Empty state for COMPLETED before search */}
-          {value === StatusEnum.COMPLETED && !hasSearched ? (
+          {/* {value === StatusEnum.COMPLETED && !hasSearched ? (
             <div style={{ padding: '60px 0', textAlign: 'center' }}>
               <Empty
                 image={<span style={{ fontSize: 56 }}>🔍</span>}
@@ -4169,7 +4179,7 @@ const InputData: React.FC = () => {
               />
             </div>
           ) : (
-            (value !== StatusEnum.COMPLETED || hasSearched) && (
+            (value !== StatusEnum.COMPLETED || hasSearched) && ( */}
               <div className="columbia-table">
                 <Table
                   dataSource={filteredRows}
@@ -4200,8 +4210,8 @@ const InputData: React.FC = () => {
                   style={{ borderRadius: 0 }}
                 />
               </div>
-            )
-          )}
+            {/* )
+          )} */}
         </Card>
       </div>
 
