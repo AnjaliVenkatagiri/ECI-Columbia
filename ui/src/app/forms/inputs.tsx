@@ -3316,11 +3316,15 @@ const InputData: React.FC = () => {
   };
   /* ─────────────── Search ─────────────── */
   const handleColumnSearch = (key: string, value: string) => {
-    setColumnSearch((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-  };
+  setColumnSearch((prev) => ({
+    ...prev,
+    [key]: value,
+  }));
+
+  if (!value.trim()) {
+    setActiveColumnFilter(null);
+  }
+};
 
   const toggleColumnFilter = (key: string) => {
     setActiveColumnFilter((prev) => (prev === key ? null : key));
@@ -3595,27 +3599,75 @@ const InputData: React.FC = () => {
     return String(raw);
   };
 
+  // const filteredRows = useMemo(() => {
+  //   if (value === StatusEnum.COMPLETED) {
+  //     // ✅ If searched, show ONLY the searched records
+  //     if (hasSearched && searchedCiNumbers.length > 0) {
+  //       return mainData.filter(
+  //         (r) =>
+  //           r.status === StatusEnum.COMPLETED &&
+  //           searchedCiNumbers.some(
+  //             (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase()
+  //           )
+  //       );
+  //     }
+  //     // Default (no search): show only today's completed records
+  //     return mainData.filter(
+  //       (r) =>
+  //         r.status === StatusEnum.COMPLETED &&
+  //         String((r as any).completed_at || '').startsWith(todayStr)
+  //     );
+  //   }
+  //   return mainData.filter((r) => r.status === value);
+  // }, [mainData, value, searchedCiNumbers, hasSearched, todayStr]);
+
   const filteredRows = useMemo(() => {
-    if (value === StatusEnum.COMPLETED) {
-      // ✅ If searched, show ONLY the searched records
-      if (hasSearched && searchedCiNumbers.length > 0) {
-        return mainData.filter(
-          (r) =>
-            r.status === StatusEnum.COMPLETED &&
-            searchedCiNumbers.some(
-              (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase()
-            )
-        );
-      }
-      // Default (no search): show only today's completed records
-      return mainData.filter(
+  let rows: RowData[] = [];
+
+  // Existing tab filtering
+  if (value === StatusEnum.COMPLETED) {
+    if (hasSearched && searchedCiNumbers.length > 0) {
+      rows = mainData.filter(
+        (r) =>
+          r.status === StatusEnum.COMPLETED &&
+          searchedCiNumbers.some(
+            (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase()
+          )
+      );
+    } else {
+      rows = mainData.filter(
         (r) =>
           r.status === StatusEnum.COMPLETED &&
           String((r as any).completed_at || '').startsWith(todayStr)
       );
     }
-    return mainData.filter((r) => r.status === value);
-  }, [mainData, value, searchedCiNumbers, hasSearched, todayStr]);
+  } else {
+    rows = mainData.filter((r) => r.status === value);
+  }
+
+  // ✅ Column search filter
+  rows = rows.filter((row) =>
+    Object.entries(columnSearch).every(([key, searchValue]) => {
+      if (!searchValue) return true;
+
+      const fieldValue = String((row as any)[key] || '')
+        .toLowerCase()
+        .trim();
+
+      return fieldValue.includes(searchValue.toLowerCase().trim());
+    })
+  );
+
+  return rows;
+}, [
+  mainData,
+  value,
+  searchedCiNumbers,
+  hasSearched,
+  todayStr,
+  columnSearch,   // important
+]);
+
   /* ─────────────── Row selection state ─────────────── */
   const currentTabRows = filteredRows;
   const allSelected =
