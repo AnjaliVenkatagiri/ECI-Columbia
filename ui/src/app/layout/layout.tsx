@@ -14,186 +14,160 @@
 //   Avatar,
 //   ThemeProvider,
 //   createTheme,
+//   Divider,
 // } from '@mui/material';
-// import { Outlet, Link } from 'react-router-dom';
-// import { LogoutOutlined } from '@mui/icons-material';
+// import { Outlet, Link, useLocation } from 'react-router-dom';
 // import LightModeIcon from '@mui/icons-material/LightMode';
 // import DarkModeIcon from '@mui/icons-material/DarkMode';
-// import { styled } from '@mui/system';
+// import MenuOpenIcon from '@mui/icons-material/MenuOpen';
+// import MenuIcon from '@mui/icons-material/Menu';
 
-// const drawerWidth = 120;
-
-// const DrawerHeader = styled('div')(({ theme }) => ({
-//   display: 'flex',
-//   alignItems: 'center',
-//   justifyContent: 'flex-end',
-//   overflowY: 'auto',
-// }));
+// const expandedWidth = 200;
+// const collapsedWidth = 70;
 
 // const colors = {
-//   dayMode: {
-//     primaryColor: '#283593', // Dark Indigo
-//     secondaryColor: '#FFB74D', // Amber (Accent Color)
-//     backgroundColor: '#212121', // Dark Background
-//     textColor: '#E0E0E0', // Light Gray Text
-//   },
-//   darkMode: {
-//     primaryColor: '#03A9F4', // Light Blue
-//     secondaryColor: '#4CAF50', // Green (Accent Color)
-//     backgroundColor: '#FFFFFF', // Light Background
-//     textColor: '#212121', // Dark Text
+//   light: {
+//     primary: '#1d3557',
+//     bg: '#f5f6fa',
+//     text: '#1f2937',
 //   },
 // };
 
 // export function BasicLayout() {
-//   const [dark, setDark] = useState(true);
-//   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-//   const [userDetails, setUserDetails] = useState({
-//     name: 'User Name',
-//     email: '@shahi.co.in',
-//   });
-//   const [appColors, setAppColors] = useState(colors.dayMode);
+//   const [dark, setDark] = useState(false);
+//   const [collapsed, setCollapsed] = useState(false);
+//   const location = useLocation();
 
-//   useEffect(() => {
-//     setAppColors(dark ? colors.darkMode : colors.dayMode);
-//   }, [dark]);
+//   const appColors = colors.light;
 
 //   const theme = createTheme({
 //     palette: {
 //       mode: dark ? 'dark' : 'light',
-//       primary: {
-//         main: appColors.primaryColor,
-//       },
-//       secondary: {
-//         main: appColors.secondaryColor,
-//       },
+//       primary: { main: appColors.primary },
 //       background: {
-//         default: appColors.backgroundColor,
-//         paper: appColors.backgroundColor,
+//         default: appColors.bg,
+//         paper: '#ffffff',
 //       },
-//       text: {
-//         primary: appColors.textColor,
-//       },
+//     },
+//     typography: {
+//       fontFamily: "'DM Sans','Segoe UI',sans-serif",
 //     },
 //   });
 
-//   const handleLogout = () => {
-//     localStorage.clear();
-//   };
-
-//   const handleModeChange = () => {
-//     setDark(!dark);
-//   };
-
-//   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
-//     setAnchorEl(event.currentTarget);
-//   };
-
-//   const handleClose = () => {
-//     setAnchorEl(null);
-//   };
-
-//   let baseRouterList = [
-//     {
-//       label: 'Columbia',
-//       key: 'input',
-//       path: '/inputdata',
-//     },
-//     // {
-//     //   label: 'Master',
-//     //   key: 'master',
-//     //   path: '/masterdata',
-//     // },
+//   const baseRouterList = [
+//     { label: 'Columbia', key: 'input', path: '/inputdata', icon: '📦' },
 //   ];
+
+//   const isActive = (path: string) => location.pathname === path;
 
 //   return (
 //     <ThemeProvider theme={theme}>
 //       <Box sx={{ display: 'flex' }}>
 //         <CssBaseline />
+
+//         {/* ═════════════ TOP BAR ═════════════ */}
 //         <AppBar
 //           position="fixed"
-//           sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
+//           elevation={0}
+//           sx={{
+//             zIndex: 1201,
+//             background:
+//               'linear-gradient(135deg, #1d3557 0%, #2a5298 60%, #5584AC 100%)',
+//           }}
 //         >
-//           <Toolbar style={{ backgroundColor: appColors.primaryColor }}>
-//             <Typography
-//               variant="h6"
-//               noWrap
-//               component="div"
-//               sx={{ flexGrow: 1 }}
-//               fontStyle={'italic'}
-//               fontWeight={'bold'}
-//               fontSize={'30px'}
+//           <Toolbar>
+//             <IconButton
+//               onClick={() => setCollapsed(!collapsed)}
+//               sx={{ color: '#fff', mr: 1 }}
 //             >
-//               Columbia
+//               {collapsed ? <MenuIcon /> : <MenuOpenIcon />}
+//             </IconButton>
+
+//             <Typography sx={{ flexGrow: 1, fontWeight: 800 }}>
+//               🚢 COLUMBIA
 //             </Typography>
-//             <Tooltip title="Switch mode">
-//               <IconButton color="inherit" onClick={handleModeChange}>
-//                 {dark ? <LightModeIcon /> : <DarkModeIcon />}
-//               </IconButton>
-//             </Tooltip>
-//             <Typography
-//               variant="h6"
-//               noWrap
-//               component="div"
-//               sx={{ marginLeft: 'auto', marginRight: 2 }}
+
+//             <IconButton
+//               color="inherit"
+//               onClick={() => setDark(!dark)}
 //             >
-//               Shahi
-//             </Typography>
-//             <Tooltip title="User Details">
-//               <IconButton color="inherit" onClick={handleMenu}>
-//                 <Avatar>{userDetails.name.charAt(0)}</Avatar>
-//               </IconButton>
-//             </Tooltip>
+//               {dark ? <LightModeIcon /> : <DarkModeIcon />}
+//             </IconButton>
+
+//             <Typography sx={{ mx: 2 }}>Shahi</Typography>
+
+//             <Avatar sx={{ width: 32, height: 32 }}>U</Avatar>
 //           </Toolbar>
 //         </AppBar>
+
+//         {/* ═════════════ SIDEBAR ═════════════ */}
 //         <Drawer
 //           variant="permanent"
 //           sx={{
-//             width: drawerWidth,
+//             width: collapsed ? collapsedWidth : expandedWidth,
 //             flexShrink: 0,
-//             [`& .MuiDrawer-paper`]: {
-//               width: drawerWidth,
+//             '& .MuiDrawer-paper': {
+//               width: collapsed ? collapsedWidth : expandedWidth,
+//               transition: 'width 0.25s ease-in-out',
+//               overflowX: 'hidden',
 //               boxSizing: 'border-box',
+//               background: '#ffffff',
+//               borderRight: '1px solid #eef0f4',
 //             },
 //           }}
 //         >
-//           <DrawerHeader />
-//           <List>
-//             {/* {baseRouterList.map((item) => (
-//               <ListItem 
-//                 key={item.key} 
-//                 component={Link} 
-//                 to={item.path}
-//                 sx={{ cursor: 'pointer' }}  // Add cursor pointer for button-like behavior
-//               >
-//                 <ListItemText primary={item.label} />
-//               </ListItem>
-//             ))} */}
+//           <Toolbar />
+
+//           <Divider />
+
+//           <List sx={{ mt: 1 }}>
 //             {baseRouterList.map((item) => (
-//               <ListItem
+//               <Tooltip
 //                 key={item.key}
-//                 component={Link}
-//                 to={item.path}
-//                 sx={{
-//                   cursor: 'pointer',
-//                   textDecoration: 'none',
-//                   color: 'inherit',
-//                 }}
-//                 style={{top:'100px'}}
+//                 title={collapsed ? item.label : ''}
+//                 placement="right"
 //               >
-//                 <ListItemText primary={item.label} />
-//               </ListItem>
+//                 <ListItem
+//                   component={Link}
+//                   to={item.path}
+//                   sx={{
+//                     mx: 1,
+//                     my: 0.5,
+//                     borderRadius: 2,
+//                     display: 'flex',
+//                     justifyContent: collapsed ? 'center' : 'flex-start',
+//                     gap: 1,
+//                     background: isActive(item.path)
+//                       ? '#eaf2ff'
+//                       : 'transparent',
+//                     color: isActive(item.path) ? '#1d3557' : '#333',
+//                     fontWeight: 600,
+//                     cursor: 'pointer',
+//                     '&:hover': {
+//                       background: '#f1f5ff',
+//                     },
+//                   }}
+//                 >
+//                   <span style={{ fontSize: 18 }}>{item.icon}</span>
+
+//                   {!collapsed && (
+//                     <ListItemText primary={item.label} />
+//                   )}
+//                 </ListItem>
+//               </Tooltip>
 //             ))}
 //           </List>
 //         </Drawer>
+
+//         {/* ═════════════ MAIN CONTENT ═════════════ */}
 //         <Box
 //           component="main"
 //           sx={{
 //             flexGrow: 1,
 //             p: 3,
-//             overflow: 'auto',
-//             height: '100vh',
 //             marginTop: '64px',
+//             background: appColors.bg,
+//             transition: 'all 0.25s ease-in-out',
 //           }}
 //         >
 //           <Outlet />
@@ -205,7 +179,7 @@
 
 // export default BasicLayout;
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   CssBaseline,
@@ -223,77 +197,124 @@ import {
   createTheme,
   Divider,
 } from '@mui/material';
+
 import { Outlet, Link, useLocation } from 'react-router-dom';
+
 import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
-import MenuOpenIcon from '@mui/icons-material/MenuOpen';
-import MenuIcon from '@mui/icons-material/Menu';
+// import MenuOpenIcon from '@mui/icons-material/MenuOpen';
+// import MenuIcon from '@mui/icons-material/Menu';
 
-const expandedWidth = 200;
-const collapsedWidth = 70;
+const expandedWidth = 220;
+const collapsedWidth = 72;
 
 const colors = {
   light: {
     primary: '#1d3557',
     bg: '#f5f6fa',
+    paper: '#ffffff',
     text: '#1f2937',
+    sidebar: '#ffffff',
+    hover: '#f1f5ff',
+    border: '#eef0f4',
+  },
+
+  dark: {
+    primary: '#111827',
+    bg: '#0f172a',
+    paper: '#111827',
+    text: '#f9fafb',
+    sidebar: '#111827',
+    hover: '#1e293b',
+    border: '#1f2937',
   },
 };
 
 export function BasicLayout() {
   const [dark, setDark] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+
   const location = useLocation();
 
-  const appColors = colors.light;
+  const appColors = dark ? colors.dark : colors.light;
 
   const theme = createTheme({
     palette: {
       mode: dark ? 'dark' : 'light',
-      primary: { main: appColors.primary },
+
+      primary: {
+        main: appColors.primary,
+      },
+
       background: {
         default: appColors.bg,
-        paper: '#ffffff',
+        paper: appColors.paper,
+      },
+
+      text: {
+        primary: appColors.text,
       },
     },
+
     typography: {
       fontFamily: "'DM Sans','Segoe UI',sans-serif",
     },
   });
 
   const baseRouterList = [
-    { label: 'Columbia', key: 'input', path: '/inputdata', icon: '📦' },
+    {
+      label: 'Columbia',
+      key: 'input',
+      path: '/inputdata',
+      icon: '👕',
+    },
   ];
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => {
+    return location.pathname === path;
+  };
 
   return (
     <ThemeProvider theme={theme}>
-      <Box sx={{ display: 'flex' }}>
+      {/* <Box sx={{ display: 'flex' }}> */}
+      <Box
+        className={dark ? 'dark-theme' : 'light-theme'}
+        sx={{ display: 'flex' }}
+      >
         <CssBaseline />
 
-        {/* ═════════════ TOP BAR ═════════════ */}
+        {/* ═════════════ HEADER ═════════════ */}
         <AppBar
           position="fixed"
           elevation={0}
           sx={{
             zIndex: 1201,
-            background:
-              'linear-gradient(135deg, #1d3557 0%, #2a5298 60%, #5584AC 100%)',
+            background: dark
+              ? 'linear-gradient(135deg, #0f172a 0%, #111827 60%, #1e293b 100%)'
+              : 'linear-gradient(135deg, #1d3557 0%, #2a5298 60%, #5584AC 100%)',
+
+            boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
           }}
         >
-          <Toolbar>
-            <IconButton
-              onClick={() => setCollapsed(!collapsed)}
-              sx={{ color: '#fff', mr: 1 }}
+          <Toolbar
+            sx={{
+              minHeight: '60px !important',
+            }}
+          >
+            {/* LOGO / TITLE */}
+            <Typography
+              sx={{
+                flexGrow: 1,
+                fontWeight: 800,
+                fontSize: 22,
+                letterSpacing: 1,
+                color: '#fff',
+              }}
             >
-              {collapsed ? <MenuIcon /> : <MenuOpenIcon />}
-            </IconButton>
-
-            <Typography sx={{ flexGrow: 1, fontWeight: 800 }}>
-              🚢 COLUMBIA
+              🧵 SHAHI
             </Typography>
 
+            {/* DARK MODE */}
             <IconButton
               color="inherit"
               onClick={() => setDark(!dark)}
@@ -301,9 +322,27 @@ export function BasicLayout() {
               {dark ? <LightModeIcon /> : <DarkModeIcon />}
             </IconButton>
 
-            <Typography sx={{ mx: 2 }}>Shahi</Typography>
+            {/* USER */}
+            <Typography
+              sx={{
+                mx: 2,
+                fontWeight: 600,
+                color: '#fff',
+              }}
+            >
+              Shahi
+            </Typography>
 
-            <Avatar sx={{ width: 32, height: 32 }}>U</Avatar>
+            <Avatar
+              sx={{
+                width: 34,
+                height: 34,
+                background: '#ffffff22',
+                fontWeight: 700,
+              }}
+            >
+              U
+            </Avatar>
           </Toolbar>
         </AppBar>
 
@@ -313,21 +352,64 @@ export function BasicLayout() {
           sx={{
             width: collapsed ? collapsedWidth : expandedWidth,
             flexShrink: 0,
+
             '& .MuiDrawer-paper': {
               width: collapsed ? collapsedWidth : expandedWidth,
+
               transition: 'width 0.25s ease-in-out',
+
               overflowX: 'hidden',
+
               boxSizing: 'border-box',
-              background: '#ffffff',
-              borderRight: '1px solid #eef0f4',
+
+              background: appColors.sidebar,
+
+              borderRight: `1px solid ${appColors.border}`,
             },
           }}
         >
+          {/* TOP SPACE BELOW HEADER */}
           <Toolbar />
 
-          <Divider />
+          {/* COLLAPSE BUTTON */}
+          {/* <Box
+            sx={{
+              display: 'flex',
 
-          <List sx={{ mt: 1 }}>
+              justifyContent: collapsed
+                ? 'center'
+                : 'flex-end',
+
+              px: 1,
+              py: 1.5,
+            }}
+          >
+            <IconButton
+              onClick={() => setCollapsed(!collapsed)}
+              sx={{
+                background: dark
+                  ? '#1e293b'
+                  : '#f5f7fb',
+
+                borderRadius: 2,
+
+                color: appColors.text,
+
+                '&:hover': {
+                  background: dark
+                    ? '#334155'
+                    : '#e8edf7',
+                },
+              }}
+            >
+              {collapsed ? <MenuIcon /> : <MenuOpenIcon />}
+            </IconButton>
+          </Box>
+
+          <Divider /> */}
+
+          {/* MENU LIST */}
+          <List sx={{ mt: 1, px: 1 }}>
             {baseRouterList.map((item) => (
               <Tooltip
                 key={item.key}
@@ -337,28 +419,65 @@ export function BasicLayout() {
                 <ListItem
                   component={Link}
                   to={item.path}
+                  onClick={() => setCollapsed(!collapsed)}
                   sx={{
-                    mx: 1,
-                    my: 0.5,
-                    borderRadius: 2,
+                    mb: 1,
+
+                    borderRadius: 3,
+
                     display: 'flex',
-                    justifyContent: collapsed ? 'center' : 'flex-start',
-                    gap: 1,
+
+                    justifyContent: collapsed
+                      ? 'center'
+                      : 'flex-start',
+
+                    alignItems: 'center',
+
+                    gap: 1.5,
+
+                    px: collapsed ? 1 : 2,
+
+                    py: 1.3,
+
+                    textDecoration: 'none',
+
                     background: isActive(item.path)
-                      ? '#eaf2ff'
+                      ? dark
+                        ? '#1e3a8a'
+                        : '#eaf2ff'
                       : 'transparent',
-                    color: isActive(item.path) ? '#1d3557' : '#333',
-                    fontWeight: 600,
-                    cursor: 'pointer',
+
+                    color: isActive(item.path)
+                      ? '#60a5fa'
+                      : appColors.text,
+
+                    fontWeight: 700,
+
+                    transition: 'all 0.2s ease',
+
                     '&:hover': {
-                      background: '#f1f5ff',
+                      background: appColors.hover,
                     },
                   }}
                 >
-                  <span style={{ fontSize: 18 }}>{item.icon}</span>
+                  {/* ICON */}
+                  <span
+                    style={{
+                      fontSize: 20,
+                    }}
+                  >
+                    {item.icon}
+                  </span>
 
+                  {/* LABEL */}
                   {!collapsed && (
-                    <ListItemText primary={item.label} />
+                    <ListItemText
+                      primary={item.label}
+                      primaryTypographyProps={{
+                        fontSize: 14,
+                        fontWeight: 700,
+                      }}
+                    />
                   )}
                 </ListItem>
               </Tooltip>
@@ -371,9 +490,17 @@ export function BasicLayout() {
           component="main"
           sx={{
             flexGrow: 1,
+
             p: 3,
-            marginTop: '64px',
+
+            mt: '64px',
+
             background: appColors.bg,
+
+            color: appColors.text,
+
+            minHeight: '100vh',
+
             transition: 'all 0.25s ease-in-out',
           }}
         >

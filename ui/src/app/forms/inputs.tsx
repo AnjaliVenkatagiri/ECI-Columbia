@@ -3734,7 +3734,7 @@ const InputData: React.FC = () => {
       ),
     },
     {
-      title: '#',
+      title: '#Slno',
       dataIndex: 'sNo',
       key: 'sNo',
       width: 55,
@@ -3821,7 +3821,16 @@ const InputData: React.FC = () => {
       key: 'invoice_issue_date',
       width: 120,
       render: (v: string) =>
-        v ? <Text style={{ fontSize: 13 }}>{v.split('T')[0]}</Text> : null,
+        v ? (
+          <Text
+            style={{
+              fontSize: 13,
+              color: 'inherit', // fixes dark mode
+            }}
+          >
+            {v.split('T')[0]}
+          </Text>
+        ) : null,
     },
     {
       title: 'Loading Port',
@@ -3847,6 +3856,18 @@ const InputData: React.FC = () => {
           </Tag>
         ) : null,
     },
+    // {
+    //   title: 'CRM Inv Qty',
+    //   dataIndex: 'crm_inv_qty',
+    //   key: 'crm_inv_qty',
+    //   width: 110,
+    //   align: 'right' as const,
+    //   render: (v: string) => (
+    //     <Text strong style={{ fontFamily: 'monospace' }}>
+    //       {v}
+    //     </Text>
+    //   ),
+    // },
     {
       title: 'CRM Inv Qty',
       dataIndex: 'crm_inv_qty',
@@ -3854,13 +3875,48 @@ const InputData: React.FC = () => {
       width: 110,
       align: 'right' as const,
       render: (v: string) => (
-        <Text strong style={{ fontFamily: 'monospace' }}>
+        <Text
+          strong
+          style={{
+            fontFamily: 'monospace',
+            color: 'inherit', // fixes dark mode
+          }}
+        >
           {v}
         </Text>
       ),
     },
   ];
 
+  // const gtnQtyColumn: any = {
+  //   title: 'GTN Inv Qty',
+  //   dataIndex: 'gtn_inv_qty',
+  //   key: 'gtn_inv_qty',
+  //   width: 110,
+  //   align: 'right',
+  //   render: (v: string) => (
+  //     <Text strong style={{ fontFamily: 'monospace', color: '#389e0d' }}>
+  //       {v}
+  //     </Text>
+  //   ),
+  // };
+
+  // const remarksColumn: any = {
+  //   title: 'Remarks',
+  //   dataIndex: 'remarks',
+  //   key: 'remarks',
+  //   width: 160,
+  //   render: (v: string) =>
+  //     v && v !== 'null' ? (
+  //       <Tooltip title={v}>
+  //         <Text ellipsis style={{ maxWidth: 140, fontSize: 12 }}>
+  //           {v}
+  //         </Text>
+  //       </Tooltip>
+  //     ) : (
+  //       '-'
+  //     ),
+  // };
   const gtnQtyColumn: any = {
     title: 'GTN Inv Qty',
     dataIndex: 'gtn_inv_qty',
@@ -3868,7 +3924,13 @@ const InputData: React.FC = () => {
     width: 110,
     align: 'right',
     render: (v: string) => (
-      <Text strong style={{ fontFamily: 'monospace', color: '#389e0d' }}>
+      <Text
+        strong
+        style={{
+          fontFamily: 'monospace',
+          color: '#52c41a', // brighter green for dark mode
+        }}
+      >
         {v}
       </Text>
     ),
@@ -3882,15 +3944,21 @@ const InputData: React.FC = () => {
     render: (v: string) =>
       v && v !== 'null' ? (
         <Tooltip title={v}>
-          <Text ellipsis style={{ maxWidth: 140, fontSize: 12 }}>
+          <Text
+            ellipsis
+            style={{
+              maxWidth: 140,
+              fontSize: 12,
+              color: 'inherit', // fixes dark mode black text
+            }}
+          >
             {v}
           </Text>
         </Tooltip>
       ) : (
-        '-'
+        <Text style={{ color: 'inherit' }}>-</Text>
       ),
   };
-
   const openActionColumn: any = {
     title: '',
     key: 'action',
@@ -3974,11 +4042,19 @@ const InputData: React.FC = () => {
   ══════════════════════════════════════════════════════════════════════ */
   return (
     <>
-      <div
+      {/* <div
         style={{
           padding: '20px',
           minHeight: '100vh',
           background: '#f5f6fa',
+          fontFamily: "'DM Sans', 'Segoe UI', sans-serif",
+        }}
+      > */}
+      <div
+        className="columbia-page"
+        style={{
+          padding: '20px',
+          minHeight: '100vh',
           fontFamily: "'DM Sans', 'Segoe UI', sans-serif",
         }}
       >

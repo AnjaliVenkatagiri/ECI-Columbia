@@ -1777,219 +1777,219 @@ export class columbiaService {
             // FORWARDER
             // ======================================================
 
-            // if (typeShip?.toLowerCase() === 'air') {
+            if (typeShip?.toLowerCase() === 'air') {
 
-            //   console.log('Air shipment detected');
+              console.log('Air shipment detected');
 
-            //   // Wait for breadcrumb links
-            //   await page.waitForSelector(
-            //     'article.main ul.breadcrumb li a',
-            //     {
-            //       visible: true,
-            //     }
-            //   );
+              // Wait for breadcrumb links
+              await page.waitForSelector(
+                'article.main ul.breadcrumb li a',
+                {
+                  visible: true,
+                }
+              );
 
-            //   // Click dynamic "Invoice Folder XXXXX" link
-            //   await page.evaluate(() => {
+              // Click dynamic "Invoice Folder XXXXX" link
+              await page.evaluate(() => {
 
-            //     const links = Array.from(
-            //       document.querySelectorAll(
-            //         'article.main ul.breadcrumb li a'
-            //       )
-            //     ) as HTMLAnchorElement[];
+                const links = Array.from(
+                  document.querySelectorAll(
+                    'article.main ul.breadcrumb li a'
+                  )
+                ) as HTMLAnchorElement[];
 
-            //     const invoiceFolderLink = links.find(link =>
-            //       link.href.includes('InvoiceFolder?key=')
-            //     );
+                const invoiceFolderLink = links.find(link =>
+                  link.href.includes('InvoiceFolder?key=')
+                );
 
-            //     if (invoiceFolderLink) {
+                if (invoiceFolderLink) {
 
-            //       invoiceFolderLink.scrollIntoView({
-            //         behavior: 'smooth',
-            //         block: 'center',
-            //       });
+                  invoiceFolderLink.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center',
+                  });
 
-            //       invoiceFolderLink.click();
+                  invoiceFolderLink.click();
 
-            //       console.log(
-            //         'Clicked Invoice Folder:',
-            //         invoiceFolderLink.href
-            //       );
-            //     }
+                  console.log(
+                    'Clicked Invoice Folder:',
+                    invoiceFolderLink.href
+                  );
+                }
 
-            //   });
+              });
 
-            //   await new Promise((resolve) => setTimeout(resolve, 5000));
-            //   // Wait for the Documents table
-            //   await page.waitForSelector('table.pagecolor', {
-            //     visible: true,
-            //   });
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+              // Wait for the Documents table
+              await page.waitForSelector('table.pagecolor', {
+                visible: true,
+              });
 
-            //   // Click "Forwarder\'s Cargo Receipt"
-            //   await page.evaluate(() => {
+              // Click "Forwarder\'s Cargo Receipt"
+              await page.evaluate(() => {
 
-            //     // Get all links inside page
-            //     const links = Array.from(
-            //       document.querySelectorAll('a')
-            //     ) as HTMLAnchorElement[];
+                // Get all links inside page
+                const links = Array.from(
+                  document.querySelectorAll('a')
+                ) as HTMLAnchorElement[];
 
-            //     // Find the exact document link
-            //     const forwarderLink = links.find(link =>
-            //       link.textContent
-            //         ?.replace(/\s+/g, ' ')
-            //         .trim()
-            //         .includes("Forwarder's Cargo Receipt")
-            //     );
+                // Find the exact document link
+                const forwarderLink = links.find(link =>
+                  link.textContent
+                    ?.replace(/\s+/g, ' ')
+                    .trim()
+                    .includes("Forwarder's Cargo Receipt")
+                );
 
-            //     if (forwarderLink) {
+                if (forwarderLink) {
 
-            //       forwarderLink.scrollIntoView({
-            //         behavior: 'smooth',
-            //         block: 'center',
-            //       });
+                  forwarderLink.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center',
+                  });
 
-            //       forwarderLink.click();
+                  forwarderLink.click();
 
-            //       console.log(
-            //         'Clicked Forwarder Cargo Receipt:',
-            //         forwarderLink.href
-            //       );
+                  console.log(
+                    'Clicked Forwarder Cargo Receipt:',
+                    forwarderLink.href
+                  );
 
-            //     } else {
+                } else {
 
-            //       console.log(
-            //         "Forwarder's Cargo Receipt link not found"
-            //       );
-            //     }
+                  console.log(
+                    "Forwarder's Cargo Receipt link not found"
+                  );
+                }
 
-            //   });
+              });
 
-            //   await new Promise((resolve) => setTimeout(resolve, 5000));
-            //   // =====================================================
-            //   // SET DISPATCH DATE = EX FACTORY DATE
-            //   // =====================================================
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+              // =====================================================
+              // SET DISPATCH DATE = EX FACTORY DATE
+              // =====================================================
 
-            //   await page.select(
-            //     '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_month',
-            //     exFactoryDate.month
-            //   );
+              await page.select(
+                '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_month',
+                exFactoryDate.month
+              );
 
-            //   await page.select(
-            //     '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_day',
-            //     exFactoryDate.day
-            //   );
+              await page.select(
+                '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_day',
+                exFactoryDate.day
+              );
 
-            //   await page.select(
-            //     '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year',
-            //     exFactoryDate.year
-            //   );
+              await page.select(
+                '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year',
+                exFactoryDate.year
+              );
 
-            //   // Trigger change event
-            //   await page.evaluate(() => {
-            //     const yearDropdown = document.querySelector(
-            //       '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year'
-            //     ) as HTMLSelectElement;
+              // Trigger change event
+              await page.evaluate(() => {
+                const yearDropdown = document.querySelector(
+                  '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year'
+                ) as HTMLSelectElement;
 
-            //     yearDropdown.dispatchEvent(
-            //       new Event('change', { bubbles: true })
-            //     );
-            //   });
+                yearDropdown.dispatchEvent(
+                  new Event('change', { bubbles: true })
+                );
+              });
 
-            //   console.log(
-            //     `Dispatch Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
-            //   );
-            //   await new Promise((resolve) => setTimeout(resolve, 3000));
+              console.log(
+                `Dispatch Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
+              );
+              await new Promise((resolve) => setTimeout(resolve, 3000));
 
-            //   // =====================================================
-            //   // SET ACTUAL DEPARTURE DATE = EX FACTORY DATE
-            //   // =====================================================
+              // =====================================================
+              // SET ACTUAL DEPARTURE DATE = EX FACTORY DATE
+              // =====================================================
 
-            //   await page.select(
-            //     '#ForwarderCargoReceipt_actualShipDate_month',
-            //     exFactoryDate.month
-            //   );
+              await page.select(
+                '#ForwarderCargoReceipt_actualShipDate_month',
+                exFactoryDate.month
+              );
 
-            //   await page.select(
-            //     '#ForwarderCargoReceipt_actualShipDate_day',
-            //     exFactoryDate.day
-            //   );
+              await page.select(
+                '#ForwarderCargoReceipt_actualShipDate_day',
+                exFactoryDate.day
+              );
 
-            //   await page.select(
-            //     '#ForwarderCargoReceipt_actualShipDate_year',
-            //     exFactoryDate.year
-            //   );
+              await page.select(
+                '#ForwarderCargoReceipt_actualShipDate_year',
+                exFactoryDate.year
+              );
 
-            //   // Trigger change event
-            //   await page.evaluate(() => {
-            //     const yearDropdown = document.querySelector(
-            //       '#ForwarderCargoReceipt_actualShipDate_year'
-            //     ) as HTMLSelectElement;
+              // Trigger change event
+              await page.evaluate(() => {
+                const yearDropdown = document.querySelector(
+                  '#ForwarderCargoReceipt_actualShipDate_year'
+                ) as HTMLSelectElement;
 
-            //     yearDropdown.dispatchEvent(
-            //       new Event('change', { bubbles: true })
-            //     );
-            //   });
+                yearDropdown.dispatchEvent(
+                  new Event('change', { bubbles: true })
+                );
+              });
 
-            //   console.log(
-            //     `Actual Departure Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
-            //   );
-            //   await new Promise((resolve) => setTimeout(resolve, 5000));
-            //   // =====================================================
-            //   // CLICK ACKNOWLEDGEMENT CHECKBOX
-            //   // =====================================================
-            //   await page.waitForSelector(
-            //     'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]',
-            //     {
-            //       visible: true,
-            //     }
-            //   );
+              console.log(
+                `Actual Departure Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
+              );
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+              // =====================================================
+              // CLICK ACKNOWLEDGEMENT CHECKBOX
+              // =====================================================
+              await page.waitForSelector(
+                'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]',
+                {
+                  visible: true,
+                }
+              );
 
-            //   await page.click(
-            //     'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]'
-            //   );
+              await page.click(
+                'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]'
+              );
 
-            //   console.log('Acknowledgement checkbox checked');
+              console.log('Acknowledgement checkbox checked');
 
-            //   // validate forwarder
-            //   await new Promise((resolve) => setTimeout(resolve, 3000));
-            //   // Trigger the onclick event using JavaScript execution
-            //   await page.evaluate(() => {
-            //     const button = document.querySelector(
-            //       'input[value="Validate"].styledActionButton'
-            //     ) as HTMLInputElement;
-            //     if (button) {
-            //       button.click(); // Simulate a click, which will trigger the onclick event
-            //     }
-            //   });
-            //   await new Promise((resolve) => setTimeout(resolve, 8000));
-            //   // now approve forwarder
-            //   //APPROVE
-            //   // Check if multiple "Approve" buttons exist, click only the first one
-            //   const approveButtons = await page.$$('input[value="Approve"].styledActionButton');
-            //   if (approveButtons && approveButtons.length > 0) {
-            //     console.log(`Found ${approveButtons.length} Approve button(s), clicking the first one...`);
-            //     await approveButtons[0].click();
-            //     await new Promise((resolve) => setTimeout(resolve, 5000));
-            //     // Prepare to automatically accept the popup that appears after clicking OK
-            //     page.once('dialog', async (dialog) => {
-            //       console.log(`Popup detected: ${dialog.message()}`);
-            //       await dialog.accept();
-            //       console.log('Popup accepted');
-            //     });
-            //     await new Promise((resolve) => setTimeout(resolve, 8000));
+              // validate forwarder
+              await new Promise((resolve) => setTimeout(resolve, 3000));
+              // Trigger the onclick event using JavaScript execution
+              await page.evaluate(() => {
+                const button = document.querySelector(
+                  'input[value="Validate"].styledActionButton'
+                ) as HTMLInputElement;
+                if (button) {
+                  button.click(); // Simulate a click, which will trigger the onclick event
+                }
+              });
+              await new Promise((resolve) => setTimeout(resolve, 8000));
+              // now approve forwarder
+              //APPROVE
+              // Check if multiple "Approve" buttons exist, click only the first one
+              const approveButtons = await page.$$('input[value="Approve"].styledActionButton');
+              if (approveButtons && approveButtons.length > 0) {
+                console.log(`Found ${approveButtons.length} Approve button(s), clicking the first one...`);
+                await approveButtons[0].click();
+                await new Promise((resolve) => setTimeout(resolve, 5000));
+                // Prepare to automatically accept the popup that appears after clicking OK
+                page.once('dialog', async (dialog) => {
+                  console.log(`Popup detected: ${dialog.message()}`);
+                  await dialog.accept();
+                  console.log('Popup accepted');
+                });
+                await new Promise((resolve) => setTimeout(resolve, 8000));
 
-            //     // Check for popup "OK" button and click it
-            //     const okButton = await page.$('input[value="Ok"].styledActionButton');
-            //     if (okButton) {
-            //       console.log('Clicking popup OK button...');
-            //       await okButton.click();
-            //       await new Promise((resolve) => setTimeout(resolve, 8000));
-            //     }
+                // Check for popup "OK" button and click it
+                const okButton = await page.$('input[value="Ok"].styledActionButton');
+                if (okButton) {
+                  console.log('Clicking popup OK button...');
+                  await okButton.click();
+                  await new Promise((resolve) => setTimeout(resolve, 8000));
+                }
 
-            //     // After Approve and Ok → download the PDF
-            //     console.log('Proceeding to download PDF after Approve...');
-            //   }
-            // }
+                // After Approve and Ok → download the PDF
+                console.log('Proceeding to download PDF after Approve...');
+              }
+            }
           } else {
             console.log(
               `❌ Price mismatch → Skipping Approve. DB: ${dbAmount} | PAGE: ${pageAmount}`
