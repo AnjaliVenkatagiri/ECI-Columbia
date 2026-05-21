@@ -3156,7 +3156,9 @@ const InputData: React.FC = () => {
   const [cpData1, setCPData1] = useState<any[]>([]);
   const [fileUploading, setFileUploading] = useState(false);
   const [columnSearch, setColumnSearch] = useState<Record<string, string>>({});
-  const [activeColumnFilter, setActiveColumnFilter] = useState<string | null>(null);
+  const [activeColumnFilter, setActiveColumnFilter] = useState<string | null>(
+    null
+  );
   const [globalSearch, setGlobalSearch] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const todayStr = new Date().toISOString().split('T')[0];
@@ -3214,11 +3216,16 @@ const InputData: React.FC = () => {
     service
       .getInputData()
       .then((res) => {
-        console.log()
+        console.log();
         if (res.data) {
           if (res.data.length > 0) {
-            const sample = res.data.find((r: any) => r.status === StatusEnum.COMPLETED) || res.data[0];
-            console.log('[getData] COMPLETED record keys:', Object.keys(sample));
+            const sample =
+              res.data.find((r: any) => r.status === StatusEnum.COMPLETED) ||
+              res.data[0];
+            console.log(
+              '[getData] COMPLETED record keys:',
+              Object.keys(sample)
+            );
             console.log('[getData] COMPLETED record:', sample);
           }
           const withSNo = res.data.map((item: RowData, i: number) => ({
@@ -3344,7 +3351,6 @@ const InputData: React.FC = () => {
       req.id = selectedRows;
       const res = await service.updateInputGtnStatus(req);
       if (res?.status) {
-
         notification.success({ message: 'Status Updated' });
         getData();
         setSelectedRows([]);
@@ -3548,8 +3554,8 @@ const InputData: React.FC = () => {
 
   const getDateStr = (r: any): string => {
     const raw =
-      r.updated_at ||  // snake_case from TypeORM/Postgres
-      r.updatedAt ||  // camelCase
+      r.updated_at || // snake_case from TypeORM/Postgres
+      r.updatedAt || // camelCase
       r.created_at ||
       r.createdAt ||
       r.completedAt ||
@@ -3557,104 +3563,28 @@ const InputData: React.FC = () => {
       '';
     return String(raw);
   };
-  /* ─────────────── Filtered rows ─────────────── */
-  // const filteredRows = useMemo(() => {
-  //   if (value === StatusEnum.COMPLETED) {
-  //     const todayRecords = mainData.filter(
-  //       (r) =>
-  //         r.status === StatusEnum.COMPLETED &&
-  //         getDateStr(r as any).startsWith(todayStr),
-  //     );
-  //     if (hasSearched && searchedCiNumbers.length > 0) {
-  //       const searchedRecords = mainData.filter(
-  //         (r) =>
-  //           r.status === StatusEnum.COMPLETED &&
-  //           searchedCiNumbers.some(
-  //             (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase(),
-  //           ),
-  //       );
-  //       const merged = [...todayRecords];
-  //       for (const r of searchedRecords) {
-  //         if (!merged.find((x) => x.id === r.id)) merged.push(r);
-  //       }
-  //       return merged;
-  //     }
-  //     return todayRecords;
-  //   }
-  //   return mainData.filter((r) => r.status === value);
-  // },
-  //   [mainData, value, searchedCiNumbers, hasSearched, todayStr]);
+
   const filteredRows = useMemo(() => {
-    // 1️⃣ Base filter by tab/status
-    let rows = mainData.filter((r) => r.status === value);
-
-    // 2️⃣ COMPLETED special logic (today + CI search)
     if (value === StatusEnum.COMPLETED) {
-      const todayRecords = rows.filter((r) =>
-        getDateStr(r as any).startsWith(todayStr),
-      );
-
-      rows = todayRecords;
-
-      // CI number search merge logic
+      // ✅ If searched, show ONLY the searched records
       if (hasSearched && searchedCiNumbers.length > 0) {
-        const searchedRecords = mainData.filter(
+        return mainData.filter(
           (r) =>
             r.status === StatusEnum.COMPLETED &&
             searchedCiNumbers.some(
-              (ci) =>
-                (r as any).ci_number?.toLowerCase() === ci.toLowerCase(),
-            ),
+              (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase()
+            )
         );
-
-        const merged = [...todayRecords];
-
-        for (const r of searchedRecords) {
-          if (!merged.find((x) => x.id === r.id)) {
-            merged.push(r);
-          }
-        }
-
-        rows = merged;
       }
-    }
-
-    // 3️⃣ GLOBAL SEARCH (search across all fields)
-    if (globalSearch.trim()) {
-      const search = globalSearch.toLowerCase();
-
-      rows = rows.filter((row) =>
-        Object.values(row).some((val) =>
-          String(val ?? '').toLowerCase().includes(search),
-        ),
+      // Default (no search): show only today's completed records
+      return mainData.filter(
+        (r) =>
+          r.status === StatusEnum.COMPLETED &&
+          getDateStr(r as any).startsWith(todayStr)
       );
     }
-
-    // 4️⃣ COLUMN-WISE SEARCH (ERP header filters)
-    if (columnSearch && Object.keys(columnSearch).length > 0) {
-      rows = rows.filter((row) => {
-        return Object.entries(columnSearch).every(([key, value]) => {
-          if (!value) return true;
-
-          const cell = String((row as any)[key] ?? '')
-            .toLowerCase()
-            .trim();
-
-          return cell.includes(value.toLowerCase().trim());
-        });
-      });
-    }
-
-    return rows;
-  }, [
-    mainData,
-    value,
-    todayStr,
-    searchedCiNumbers,
-    hasSearched,
-    globalSearch,
-    columnSearch,
-  ]);
+    return mainData.filter((r) => r.status === value);
+  }, [mainData, value, searchedCiNumbers, hasSearched, todayStr]);
   /* ─────────────── Row selection state ─────────────── */
   const currentTabRows = filteredRows;
   const allSelected =
@@ -3966,8 +3896,10 @@ const InputData: React.FC = () => {
 
   /* ─────────────────── Toolbar buttons ─────────────────── */
   const showDownload = value !== StatusEnum.FAILED && value !== StatusEnum.OPEN;
-  const showApprove = value !== StatusEnum.COMPLETED && value !== StatusEnum.OPEN;
-  const showSaveRunCreate = value !== StatusEnum.COMPLETED && value !== StatusEnum.FAILED;
+  const showApprove =
+    value !== StatusEnum.COMPLETED && value !== StatusEnum.OPEN;
+  const showSaveRunCreate =
+    value !== StatusEnum.COMPLETED && value !== StatusEnum.FAILED;
 
   /* ══════════════════════════════════════════════════════════════════════
      RENDER
@@ -4035,42 +3967,6 @@ const InputData: React.FC = () => {
                   Shipment Input Management
                 </Text> */}
               </div>
-            </div>
-
-            {/* Stats row */}
-            <div style={{ display: 'flex', gap: 24 }}>
-              {[
-                { label: 'Open', value: counts.OPEN, color: '#60a5fa' },
-                { label: 'Failed', value: counts.FAILED, color: '#f87171' },
-                {
-                  label: 'Completed',
-                  value: counts.COMPLETED,
-                  color: '#4ade80',
-                },
-              ].map((s) => (
-                <div key={s.label} style={{ textAlign: 'center' }}>
-                  <div
-                    style={{
-                      fontSize: 22,
-                      fontWeight: 800,
-                      color: s.color,
-                      lineHeight: 1.1,
-                    }}
-                  >
-                    {s.value}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 11,
-                      color: 'rgba(255,255,255,0.55)',
-                      textTransform: 'uppercase',
-                      letterSpacing: 1,
-                    }}
-                  >
-                    {s.label}
-                  </div>
-                </div>
-              ))}
             </div>
 
             <Button
@@ -4176,7 +4072,7 @@ const InputData: React.FC = () => {
 
               {showSaveRunCreate && (
                 <>
-                  <Button
+                  {/* <Button
                     icon={<SaveOutlined />}
                     onClick={savePortAndCountryData}
                     style={{
@@ -4187,7 +4083,7 @@ const InputData: React.FC = () => {
                     }}
                   >
                     Save
-                  </Button>
+                  </Button> */}
                   <Button
                     icon={<PlusOutlined />}
                     onClick={() => setDrawerOpen(true)}
@@ -4356,8 +4252,8 @@ const InputData: React.FC = () => {
                 showSizeChanger: true,
                 showTotal: (total, range) => (
                   <Text type="secondary" style={{ fontSize: 13 }}>
-                    Showing {range[0]}–{range[1]} of{' '}
-                    <strong>{total}</strong> records
+                    Showing {range[0]}–{range[1]} of <strong>{total}</strong>{' '}
+                    records
                   </Text>
                 ),
                 style: { padding: '12px 20px' },
@@ -4388,16 +4284,6 @@ const InputData: React.FC = () => {
         width={500}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        extra={
-          <Button
-            type="primary"
-            icon={<SaveOutlined />}
-            onClick={handleFormSubmit}
-            style={{ borderRadius: 8 }}
-          >
-            Save Record
-          </Button>
-        }
         bodyStyle={{ paddingTop: 8 }}
       >
         <Form layout="vertical" style={{ fontFamily: 'inherit' }}>
@@ -4456,6 +4342,25 @@ const InputData: React.FC = () => {
               />
             </Form.Item>
           ))}
+
+          <Divider />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            {/* <Button
+        icon={<SaveOutlined />}
+        onClick={savePortAndCountryData}
+        style={{ borderRadius: 8, borderColor: '#ff4d4f', color: '#ff4d4f' }}
+      >
+        Save
+      </Button> */}
+            <Button
+              type="primary"
+              icon={<SaveOutlined />}
+              onClick={handleFormSubmit}
+              style={{ borderRadius: 8 }}
+            >
+              Save Record
+            </Button>
+          </div>
         </Form>
       </Drawer>
 
