@@ -1843,8 +1843,11 @@ export class columbiaService {
                   { ciNumber: ciNo },
                   {
                     status: 'COMPLETED',
+                    completedAt: new Date(),
                   }
                 );
+
+                return { status: 'COMPLETED' };
               }
 
               // return { status: 'COMPLETED' };
@@ -2911,8 +2914,11 @@ export class columbiaService {
                     { ciNumber: ciNo },
                     {
                       status: 'COMPLETED',
+                      completedAt: new Date(),
                     }
                   );
+
+                  return { status: 'COMPLETED' };
                 }
                 // return { status: 'COMPLETED' };
               } else {
@@ -3214,12 +3220,15 @@ export class columbiaService {
                 }
               }
               console.log('Completed Successfully!!!');
+
               await this.inputRepo.update(
                 { ciNumber: ciNo },
                 {
                   status: 'COMPLETED',
+                  completedAt: new Date(),
                 }
               );
+
               return { status: 'COMPLETED' };
             } else {
               const errorMessage = 'Error occurred during PDF handling';
