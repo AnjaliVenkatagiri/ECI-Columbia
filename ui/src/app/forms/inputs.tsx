@@ -3211,6 +3211,7 @@ const InputData: React.FC = () => {
     service
       .getInputData()
       .then((res) => {
+        console.log()
         if (res.data) {
           const withSNo = res.data.map((item: RowData, i: number) => ({
             ...item,
@@ -3324,6 +3325,7 @@ const InputData: React.FC = () => {
       req.id = selectedRows;
       const res = await service.updateInputGtnStatus(req);
       if (res?.status) {
+
         notification.success({ message: 'Status Updated' });
         getData();
         setSelectedRows([]);
@@ -3703,13 +3705,15 @@ const InputData: React.FC = () => {
     key: 'remarks',
     width: 160,
     render: (v: string) =>
-      v ? (
+      v && v !== 'null' ? (
         <Tooltip title={v}>
           <Text ellipsis style={{ maxWidth: 140, fontSize: 12 }}>
             {v}
           </Text>
         </Tooltip>
-      ) : null,
+      ) : (
+        '-'
+      ),
   };
 
   const openActionColumn: any = {
@@ -3751,7 +3755,7 @@ const InputData: React.FC = () => {
   const getColumns = () => {
     if (value === StatusEnum.OPEN) return [...baseColumns, openActionColumn];
     if (value === StatusEnum.FAILED)
-      return [...baseColumns, remarksColumn, failedActionColumn];
+      return [...baseColumns, failedActionColumn];
     return [...baseColumns, gtnQtyColumn, remarksColumn];
   };
 
