@@ -912,7 +912,7 @@ export class columbiaService {
           // Get cookies for the request
           const cookies = await page.cookies();
           // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-          const fileName1 = `${ciNo}PL.pdf`;
+          const fileName1 = `${ciNo}_PL.pdf`;
           await this.downloadPdf(pdfUrlPL, fileName1, cookies);
           console.log('Downloaded Packing list', fileName1);
           // await this.handlePDFDownload(req);
@@ -1820,7 +1820,7 @@ export class columbiaService {
                 // Get cookies for the request
                 const cookies = await page.cookies();
                 // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-                const fileName1 = `${ciNo}INV.pdf`;
+                const fileName1 = `${ciNo}_IN.pdf`;
                 await this.downloadPdf(pdfUrlINV, fileName1, cookies);
                 // await this.handlePDFDownload(req);
                 await new Promise((resolve) => setTimeout(resolve, 5000));
@@ -2891,7 +2891,7 @@ export class columbiaService {
                   // Get cookies for the request
                   const cookies = await page.cookies();
                   // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-                  const fileName1 = `${ciNo}INV.pdf`;
+                  const fileName1 = `${ciNo}_IN.pdf`;
                   await this.downloadPdf(pdfUrlINV, fileName1, cookies);
                   // await this.handlePDFDownload(req);
                   await new Promise((resolve) => setTimeout(resolve, 5000));
@@ -3203,7 +3203,7 @@ export class columbiaService {
                 // Get cookies for the request
                 const cookies = await page.cookies();
                 // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-                const fileName1 = `${ciNo}INV.pdf`;
+                const fileName1 = `${ciNo}_IN.pdf`;
                 await this.downloadPdf(pdfUrlINV, fileName1, cookies);
                 // await this.handlePDFDownload(req);
                 await new Promise((resolve) => setTimeout(resolve, 5000));
