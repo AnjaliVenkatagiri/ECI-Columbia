@@ -331,7 +331,7 @@ export class AuthController {
       }
 
       const downloadDir = path.resolve(__dirname, '../../../downloads');
-      const invPath = path.join(downloadDir, `${ciNumber}_INV.pdf`);
+      const invPath = path.join(downloadDir, `${ciNumber}_IN.pdf`);
       const plPath = path.join(downloadDir, `${ciNumber}_PL.pdf`);
 
       if (!type) {
