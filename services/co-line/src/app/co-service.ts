@@ -320,8 +320,8 @@ export class columbiaService {
     console.log(data, 'updatekjkb');
     data[0].ci;
 
-    const folderPath = path.join(__dirname, '../../../INV & PL/');
-    const filePath = path.join(folderPath, `${data[0].po}INV.pdf`);
+    const folderPath = path.join(__dirname, '../../../IN & PL/');
+    const filePath = path.join(folderPath, `${data[0].po}IN.pdf`);
     const filePath1 = path.join(folderPath, `${data[0].po}PL.pdf`);
     try {
       fs.unlinkSync(filePath);

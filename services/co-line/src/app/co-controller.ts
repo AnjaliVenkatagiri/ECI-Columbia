@@ -347,14 +347,14 @@ export class AuthController {
         console.log(`? No files found for CI: ${ciNumber}`);
         return res
           .status(HttpStatus.NOT_FOUND)
-          .send('No INV or PL files found for this CI number');
+          .send('No IN or PL files found for this CI number');
       }
 
       if (!type) {
         const files: any[] = [];
         if (invExists)
-          files.push({ type: 'INV', fileName: `${ciNumber}INV.pdf` });
-        if (plExists) files.push({ type: 'PL', fileName: `${ciNumber}PL.pdf` });
+          files.push({ type: 'IN', fileName: `${ciNumber}_IN.pdf` });
+        if (plExists) files.push({ type: 'PL', fileName: `${ciNumber}_PL.pdf` });
         console.log(
           `? Available files for CI ${ciNumber}:`,
           files.map((f) => f.type).join(', ')

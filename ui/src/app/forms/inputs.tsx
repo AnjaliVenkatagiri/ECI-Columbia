@@ -3054,6 +3054,7 @@ import {
   Form,
   Row,
   Col,
+  DatePicker,
 } from 'antd';
 import {
   PlusOutlined,
@@ -3081,7 +3082,10 @@ const axios = require('axios');
 import { InputGap } from '../../../../services/co-line/src/app/dto/input-gap.dto';
 import './input-entity';
 import * as XLSX from 'xlsx';
+import type { RangePickerProps } from 'antd/es/date-picker';
+import dayjs, { Dayjs } from 'dayjs';
 
+const { RangePicker } = DatePicker;
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
@@ -3118,6 +3122,8 @@ const STATUS_CONFIG: Record<
 const InputData: React.FC = () => {
   /* ── State ── */
   const [mainData, setMainData] = useState<RowData[]>([]);
+  const [dateRange, setDateRange] = useState<[Dayjs, Dayjs] | null>(null);
+  const [hasDateSearched, setHasDateSearched] = useState(false);
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
@@ -3179,6 +3185,15 @@ const InputData: React.FC = () => {
     // { key: 'RECENTS' as const, label: 'Recents', count: recentsCount },
     { key: StatusEnum.COMPLETED, label: 'Completed', count: counts.COMPLETED },
   ];
+
+  const handleDateSearch = () => {
+    if (dateRange) setHasDateSearched(true);
+  };
+
+  const handleDateClear = () => {
+    setDateRange(null);
+    setHasDateSearched(false);
+  };
 
   /* ── Lifecycle ── */
   useEffect(() => {
@@ -3316,15 +3331,15 @@ const InputData: React.FC = () => {
   };
   /* ─────────────── Search ─────────────── */
   const handleColumnSearch = (key: string, value: string) => {
-  setColumnSearch((prev) => ({
-    ...prev,
-    [key]: value,
-  }));
+    setColumnSearch((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
 
-  if (!value.trim()) {
-    setActiveColumnFilter(null);
-  }
-};
+    if (!value.trim()) {
+      setActiveColumnFilter(null);
+    }
+  };
 
   const toggleColumnFilter = (key: string) => {
     setActiveColumnFilter((prev) => (prev === key ? null : key));
@@ -3546,6 +3561,10 @@ const InputData: React.FC = () => {
   const handleChange = (key: string) => {
     setValue(key as StatusEnum);
     setTabName(key);
+    setColumnSearch({});
+    setActiveColumnFilter(null);
+    setDateRange(null);
+    setHasDateSearched(false);
     if (key !== StatusEnum.COMPLETED) {
       setCiSearchInput('');
       setSearchedCiNumbers([]);
@@ -3622,51 +3641,68 @@ const InputData: React.FC = () => {
   // }, [mainData, value, searchedCiNumbers, hasSearched, todayStr]);
 
   const filteredRows = useMemo(() => {
-  let rows: RowData[] = [];
+    let rows: RowData[] = [];
 
-  // Existing tab filtering
-  if (value === StatusEnum.COMPLETED) {
-    if (hasSearched && searchedCiNumbers.length > 0) {
-      rows = mainData.filter(
-        (r) =>
-          r.status === StatusEnum.COMPLETED &&
-          searchedCiNumbers.some(
-            (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase()
-          )
+    // Existing tab filtering
+    if (value === StatusEnum.COMPLETED) {
+      const completedRows = mainData.filter(
+        (r) => r.status === StatusEnum.COMPLETED
       );
+
+      if (hasSearched && searchedCiNumbers.length > 0) {
+        rows = mainData.filter(
+          (r) =>
+            r.status === StatusEnum.COMPLETED &&
+            searchedCiNumbers.some(
+              (ci) => (r as any).ci_number?.toLowerCase() === ci.toLowerCase()
+            )
+        );
+      } else if (hasDateSearched && dateRange) {
+        const [start, end] = dateRange;
+        rows = completedRows.filter((r) => {
+          const completedAt = (r as any).completed_at;
+          if (!completedAt) return false;
+          const d = dayjs(completedAt);
+          return (
+            d.isAfter(start.startOf('day').subtract(1, 'ms')) &&
+            d.isBefore(end.endOf('day').add(1, 'ms'))
+          );
+        });
+      } else {
+        rows = mainData.filter(
+          (r) =>
+            r.status === StatusEnum.COMPLETED &&
+            String((r as any).completed_at || '').startsWith(todayStr)
+        );
+      }
     } else {
-      rows = mainData.filter(
-        (r) =>
-          r.status === StatusEnum.COMPLETED &&
-          String((r as any).completed_at || '').startsWith(todayStr)
-      );
+      rows = mainData.filter((r) => r.status === value);
     }
-  } else {
-    rows = mainData.filter((r) => r.status === value);
-  }
 
-  // ✅ Column search filter
-  rows = rows.filter((row) =>
-    Object.entries(columnSearch).every(([key, searchValue]) => {
-      if (!searchValue) return true;
+    // ✅ Column search filter
+    rows = rows.filter((row) =>
+      Object.entries(columnSearch).every(([key, searchValue]) => {
+        if (!searchValue) return true;
 
-      const fieldValue = String((row as any)[key] || '')
-        .toLowerCase()
-        .trim();
+        const fieldValue = String((row as any)[key] || '')
+          .toLowerCase()
+          .trim();
 
-      return fieldValue.includes(searchValue.toLowerCase().trim());
-    })
-  );
+        return fieldValue.includes(searchValue.toLowerCase().trim());
+      })
+    );
 
-  return rows;
-}, [
-  mainData,
-  value,
-  searchedCiNumbers,
-  hasSearched,
-  todayStr,
-  columnSearch,   // important
-]);
+    return rows;
+  }, [
+    mainData,
+    value,
+    searchedCiNumbers,
+    hasSearched,
+    todayStr,
+    columnSearch,
+    dateRange,
+    hasDateSearched,
+  ]);
 
   /* ─────────────── Row selection state ─────────────── */
   const currentTabRows = filteredRows;
@@ -3726,6 +3762,7 @@ const InputData: React.FC = () => {
       </div>
     );
   };
+
   const baseColumns: ColumnsType<any> = [
     {
       title: (
@@ -3742,7 +3779,7 @@ const InputData: React.FC = () => {
         <Checkbox
           checked={selectedRows.includes(record.id)}
           onChange={() => handleRowSelection(record.id)}
-        // disabled={record.freeze_status === 'FREEZE'}
+          // disabled={record.freeze_status === 'FREEZE'}
         />
       ),
     },
@@ -4297,86 +4334,184 @@ const InputData: React.FC = () => {
                 borderBottom: '1px solid #f0f0f0',
               }}
             >
-              <Row gutter={16} align="middle">
-                <Col flex="auto">
-                  <Text
-                    strong
-                    style={{ display: 'block', marginBottom: 4, fontSize: 13 }}
+              <Row gutter={24} align="top">
+                {/* ── Left: CI Number Search ── */}
+                <Col flex="1">
+                  <div
+                    style={{
+                      background: '#fff',
+                      border: '1px solid #e8e8e8',
+                      borderRadius: 10,
+                      padding: '14px 16px',
+                    }}
                   >
-                    Search by CI Number
-                  </Text>
-                  <Text
-                    type="secondary"
-                    style={{ fontSize: 11, display: 'block', marginBottom: 8 }}
-                  >
-                    Enter one or more CI Numbers separated by commas or new
-                    lines
-                  </Text>
-                  <TextArea
-                    rows={3}
-                    placeholder={`e.g.\n3425034084, 3425034085`}
-                    value={ciSearchInput}
-                    onChange={(e) => setCiSearchInput(e.target.value)}
-                    style={{ borderRadius: 8, fontSize: 13, resize: 'none' }}
-                  />
-                </Col>
-                <Col
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                    paddingTop: 28,
-                  }}
-                >
-                  <Button
-                    type="primary"
-                    icon={<SearchOutlined />}
-                    onClick={handleCiSearch}
-                    disabled={!ciSearchInput.trim()}
-                    style={{ borderRadius: 8, minWidth: 110, fontWeight: 600 }}
-                  >
-                    Search
-                  </Button>
-                  <Button
-                    icon={<ClearOutlined />}
-                    onClick={handleCiSearchClear}
-                    disabled={!hasSearched}
-                    style={{ borderRadius: 8, minWidth: 110, fontWeight: 600 }}
-                  >
-                    Clear
-                  </Button>
-                </Col>
-                {hasSearched && (
-                  <Col>
-                    <div
+                    <Text
+                      strong
                       style={{
-                        background: '#e6f4ff',
-                        border: '1px solid #91caff',
-                        borderRadius: 8,
-                        padding: '8px 14px',
-                        fontSize: 13,
-                        color: '#1677ff',
-                        fontWeight: 600,
+                        display: 'block',
+                        marginBottom: 4,
+                        fontSize: 18,
                       }}
                     >
-                      {filteredRows.length} result
-                      {filteredRows.length !== 1 ? 's' : ''} found
-                      {searchedCiNumbers.length > 0 && (
-                        <Text
-                          type="secondary"
-                          style={{
-                            fontWeight: 400,
-                            marginLeft: 4,
-                            fontSize: 12,
-                          }}
-                        >
-                          for {searchedCiNumbers.length} CI number
-                          {searchedCiNumbers.length !== 1 ? 's' : ''}
-                        </Text>
-                      )}
+                      🔍 Search by CI Number
+                    </Text>
+                    <Text
+                      type="secondary"
+                      style={{
+                        fontSize: 13,
+                        display: 'block',
+                        marginBottom: 8,
+                      }}
+                    >
+                      Enter one or more CI Numbers separated by commas or new
+                      lines
+                    </Text>
+                    <TextArea
+                      rows={1}
+                      placeholder={`e.g.\n3425034084, 3425034085`}
+                      value={ciSearchInput}
+                      onChange={(e) => {
+                        setCiSearchInput(e.target.value);
+                        // clear date range if user starts typing CI
+                        if (e.target.value) {
+                          setDateRange(null);
+                          setHasDateSearched(false);
+                        }
+                      }}
+                      style={{
+                        // width: 180,
+                        resize: 'none',
+                        borderRadius: 6,
+                        fontSize: 12,
+                        padding: '4px 8px',
+                        minHeight: 38,
+                      }}
+                    />
+                    <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                      <Button
+                        type="primary"
+                        icon={<SearchOutlined />}
+                        onClick={handleCiSearch}
+                        disabled={!ciSearchInput.trim()}
+                        style={{ borderRadius: 8, flex: 1, fontWeight: 600 }}
+                      >
+                        Search
+                      </Button>
+                      <Button
+                        icon={<ClearOutlined />}
+                        onClick={handleCiSearchClear}
+                        disabled={!hasSearched}
+                        style={{ borderRadius: 8, fontWeight: 600 }}
+                      >
+                        Clear
+                      </Button>
                     </div>
-                  </Col>
-                )}
+                    {hasSearched && (
+                      <div
+                        style={{
+                          marginTop: 8,
+                          padding: '6px 10px',
+                          background: '#e6f4ff',
+                          borderRadius: 6,
+                          fontSize: 12,
+                          color: '#1677ff',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {filteredRows.length} result
+                        {filteredRows.length !== 1 ? 's' : ''} for{' '}
+                        {searchedCiNumbers.length} CI number
+                        {searchedCiNumbers.length !== 1 ? 's' : ''}
+                      </div>
+                    )}
+                  </div>
+                </Col>
+
+                {/* ── Right: Date Range Search ── */}
+                <Col flex="1">
+                  <div
+                    style={{
+                      background: '#fff',
+                      border: '1px solid #e8e8e8',
+                      borderRadius: 10,
+                      padding: '14px 16px',
+                    }}
+                  >
+                    <Text
+                      strong
+                      style={{
+                        display: 'block',
+                        marginBottom: 4,
+                        fontSize: 18,
+                      }}
+                    >
+                      📅 Search by Date Range
+                    </Text>
+                    <Text
+                      type="secondary"
+                      style={{
+                        fontSize: 13,
+                        display: 'block',
+                        marginBottom: 8,
+                      }}
+                    >
+                      select the date
+                    </Text>
+                    <RangePicker
+                      style={{ width: '100%', borderRadius: 8 }}
+                      value={dateRange}
+                      onChange={(vals) => {
+                        setDateRange(vals as [Dayjs, Dayjs] | null);
+                        setHasDateSearched(false);
+                        // clear CI search if user picks dates
+                        if (vals) {
+                          setCiSearchInput('');
+                          setSearchedCiNumbers([]);
+                          setHasSearched(false);
+                        }
+                      }}
+                      allowClear
+                      format="YYYY-MM-DD"
+                    />
+                    <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                      <Button
+                        type="primary"
+                        icon={<SearchOutlined />}
+                        onClick={handleDateSearch}
+                        disabled={!dateRange}
+                        style={{ borderRadius: 8, flex: 1, fontWeight: 600 }}
+                      >
+                        Search
+                      </Button>
+                      <Button
+                        icon={<ClearOutlined />}
+                        onClick={handleDateClear}
+                        disabled={!hasDateSearched}
+                        style={{ borderRadius: 8, fontWeight: 600 }}
+                      >
+                        Clear
+                      </Button>
+                    </div>
+                    {hasDateSearched && dateRange && (
+                      <div
+                        style={{
+                          marginTop: 8,
+                          padding: '6px 10px',
+                          background: '#f6ffed',
+                          borderRadius: 6,
+                          fontSize: 12,
+                          color: '#389e0d',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {filteredRows.length} record
+                        {filteredRows.length !== 1 ? 's' : ''} from{' '}
+                        {dateRange[0].format('MMM D')} →{' '}
+                        {dateRange[1].format('MMM D, YYYY')}
+                      </div>
+                    )}
+                  </div>
+                </Col>
               </Row>
             </div>
           )}

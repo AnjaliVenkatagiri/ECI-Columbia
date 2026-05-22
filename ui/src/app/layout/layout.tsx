@@ -489,7 +489,7 @@ export function BasicLayout() {
         <Box
           component="main"
           sx={{
-            flexGrow: 1,
+            // flexGrow: 1,
 
             p: 3,
 
@@ -501,7 +501,12 @@ export function BasicLayout() {
 
             minHeight: '100vh',
 
-            transition: 'all 0.25s ease-in-out',
+    transition: ' 0.25s ease-in-out', // smooth but only margin moves, not content
+    width: collapsed
+      ? `calc(100% - ${collapsedWidth}px)`
+      : `calc(100% - ${expandedWidth}px)`,
+
+            // transition: 'all 0.25s ease-in-out',
           }}
         >
           <Outlet />
