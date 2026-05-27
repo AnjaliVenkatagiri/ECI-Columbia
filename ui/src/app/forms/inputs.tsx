@@ -1959,10 +1959,10 @@ const InputData: React.FC = () => {
   };
 
   const remarksColumn: GridColDef = {
-  field: 'remarks',
-  headerName: 'REMARKS',
-  flex: 1,
-};
+    field: 'remarks',
+    headerName: 'REMARKS',
+    flex: 1,
+  };
 
   const columnsAdd1: GridColDef[] = [
     // { field: 'remarks', headerName: 'REMARKS', flex: 1 },
@@ -2082,8 +2082,8 @@ const InputData: React.FC = () => {
     // console.log(boNo, 'bono');
     // console.log(coNo, 'cino');
     const resp = await axios.post(
-      // `http://localhost:4015/api/col/getSelectedData`,
-      `http://172.20.50.183:4015/api/col/getSelectedData`,
+      `http://localhost:4015/api/col/getSelectedData`,
+      // `http://172.20.50.183:4015/api/col/getSelectedData`,
       { ids: selectedRows }
     );
     console.log(resp.data.data, 'resp');
@@ -2109,8 +2109,8 @@ const InputData: React.FC = () => {
     setLoading(true);
     await axios
       // .post(`http://localhost:3020/api/gtn/runGtn`, { ids: selectedRows })
-      // .post(`http://localhost:4015/api/col/callGtn`, {
-        .post(`http://172.20.50.183:4015/api/col/callGtn`, {
+      .post(`http://localhost:4015/api/col/callGtn`, {
+        // .post(`http://172.20.50.183:4015/api/col/callGtn`, {
         ids: selectedRows,
         ciNo: ciArr,
         boNo: boArr,
@@ -2244,8 +2244,8 @@ const InputData: React.FC = () => {
           try {
             // 1️⃣ Fetch available file types (INV / PL)
             const metaResponse = await axios.post(
-              // `http://localhost:4015/api/col/handlePDFDownload`,
-              `http://172.20.50.183:4015/api/col/handlePDFDownload`,
+              `http://localhost:4015/api/col/handlePDFDownload`,
+              // `http://172.20.50.183:4015/api/col/handlePDFDownload`,
               payload
             );
 
@@ -2258,8 +2258,8 @@ const InputData: React.FC = () => {
                   console.log(`Downloading ${file.type} for ${res.ciNumber}`);
 
                   const downloadRes = await axios.post(
-                    // `http://localhost:4015/api/col/handlePDFDownload`,
-                    `http://172.20.50.183:4015/api/col/handlePDFDownload`,
+                    `http://localhost:4015/api/col/handlePDFDownload`,
+                    // `http://172.20.50.183:4015/api/col/handlePDFDownload`,
                     { ciNumber: res.ciNumber, type: file.type },
                     { responseType: 'blob' }
                   );
@@ -2357,8 +2357,8 @@ const InputData: React.FC = () => {
   const handleDownload = async () => {
     try {
       const response = await axios.post(
-        // 'http://localhost:4015/api/col/downloadFileExcel',
-        'http://172.20.50.183:4015/api/col/downloadFileExcel',
+        'http://localhost:4015/api/col/downloadFileExcel',
+        // 'http://172.20.50.183:4015/api/col/downloadFileExcel',
         {},
         {
           // const response = await axios.post('http://172.20.50.183:4015/api/col/downloadFileExcel', {}, {
@@ -2389,12 +2389,12 @@ const InputData: React.FC = () => {
     // })
   };
   const filteredRows = useMemo(() => {
-  return mainData.filter((row) => row.status === value);
-}, [mainData, value]);
+    return mainData.filter((row) => row.status === value);
+  }, [mainData, value]);
 
   return (
     <>
-      <Card sx={{ padding: 2, boxShadow: 20, marginBottom: 2 , height: 'auto',}}>
+      <Card sx={{ padding: 2, boxShadow: 20, marginBottom: 2, height: 'auto', }}>
         <CardHeader
           sx={{
             backgroundColor: '#5584AC',
@@ -2560,50 +2560,50 @@ const InputData: React.FC = () => {
           </Box>
         </Tabs>
         {/* <Box sx={{ height: 400 }}> */}
-          <DataGrid autoHeight
-            // rows={mainData.filter((row) => row.status === value)}
-            // rows={mainData.filter((row) => row.status === value)}
-            rows={filteredRows}
-            // columns={
-            //   value === 'OPEN'
-            //     ? // || value === 'COMPLETED'
-            //       [...columns, ...columnsAdd1]
-            //     : value === 'FAILED'
-            //     ? [...columns, ...columnsAdd]
-            //     : [...columns]
-            // }
-            columns={
-              value === 'OPEN'
-                ? [...columns, ...columnsAdd1]
-                : value === 'FAILED'
-                  ? [...columns, ...columnsAdd]
-                  : [...columns, gtnInvQtyColumn,remarksColumn] // ← COMPLETED gets the extra column
-            }
-            paginationModel={{ page, pageSize }}
-            onPaginationModelChange={(
-              newPaginationModel: GridPaginationModel
-            ) => {
-              setPage(newPaginationModel.page);
-              setPageSize(newPaginationModel.pageSize);
-            }}
-            pageSizeOptions={[10, 30, 50, 70, 100]}
-            // getRowId={(row: any) => row.id} // Ensure unique row identifiers
-            // getRowId={(row) => row.ci_number || row.booking_number}
-              getRowId={(row) => row.id}
+        <DataGrid autoHeight
+          // rows={mainData.filter((row) => row.status === value)}
+          // rows={mainData.filter((row) => row.status === value)}
+          rows={filteredRows}
+          // columns={
+          //   value === 'OPEN'
+          //     ? // || value === 'COMPLETED'
+          //       [...columns, ...columnsAdd1]
+          //     : value === 'FAILED'
+          //     ? [...columns, ...columnsAdd]
+          //     : [...columns]
+          // }
+          columns={
+            value === 'OPEN'
+              ? [...columns, ...columnsAdd1]
+              : value === 'FAILED'
+                ? [...columns, ...columnsAdd]
+                : [...columns, gtnInvQtyColumn, remarksColumn] // ← COMPLETED gets the extra column
+          }
+          paginationModel={{ page, pageSize }}
+          onPaginationModelChange={(
+            newPaginationModel: GridPaginationModel
+          ) => {
+            setPage(newPaginationModel.page);
+            setPageSize(newPaginationModel.pageSize);
+          }}
+          pageSizeOptions={[10, 30, 50, 70, 100]}
+          // getRowId={(row: any) => row.id} // Ensure unique row identifiers
+          // getRowId={(row) => row.ci_number || row.booking_number}
+          getRowId={(row) => row.id}
 
-            rowHeight={60}
-            isRowSelectable={(params: any) => params.row.frezze !== 'FREZZE'} // Disable selection for frozen rows
-            getRowClassName={(params: any) =>
-              params.row.frezze === 'FREZZE' ? 'frozen-row' : ''
-            }
-             columnHeaderHeight={70}
-  sx={{
-    '& .MuiDataGrid-columnHeaderTitle': {
-      whiteSpace: 'normal',
-      lineHeight: '1.2rem',
-    },
-  }}
-          />
+          rowHeight={60}
+          isRowSelectable={(params: any) => params.row.frezze !== 'FREZZE'} // Disable selection for frozen rows
+          getRowClassName={(params: any) =>
+            params.row.frezze === 'FREZZE' ? 'frozen-row' : ''
+          }
+          columnHeaderHeight={70}
+          sx={{
+            '& .MuiDataGrid-columnHeaderTitle': {
+              whiteSpace: 'normal',
+              lineHeight: '1.2rem',
+            },
+          }}
+        />
         {/* </Box> */}
       </Card>
 
