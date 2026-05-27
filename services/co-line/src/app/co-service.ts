@@ -128,67 +128,18 @@ export class columbiaService {
     }
   }
 
-  // async updateInputGtnStatus(
-  //   req: ApproveInputIdReq
-  // ): Promise<CommonResponseModel> {
-  //   try {
-  //     if (!req.id || !req.id.length) {
-  //       return new CommonResponseModel(false, 0, 'No IDs provided');
-  //     }
-
-  //     // Fetch all records with FAILED status
-  //     const records = await this.inputRepo.findBy({
-  //       id: In(req.id),
-  //       status: StatusEnum.FAILED,
-  //     });
-
-  //     if (!records.length) {
-  //       return new CommonResponseModel(
-  //         false,
-  //         0,
-  //         'No FAILED records found for given IDs'
-  //       );
-  //     }
-
-  //     // Update status from FAILED → OPEN
-  //     const updatedRecords: ColumbiaInputEntity[] = [];
-  //     for (const record of records) {
-  //       record.status = StatusEnum.OPEN;
-  //       record.remarks = '';
-  //       await this.inputRepo.save(record);
-  //       updatedRecords.push(record);
-  //     }
-
-  //     const updatedIds = updatedRecords.map((r) => r.id);
-  //     return new CommonResponseModel(
-  //       true,
-  //       1,
-  //       'Records moved to OPEN successfully',
-  //       updatedIds
-  //     );
-  //   } catch (err) {
-  //     console.error('Error updating GTN status:', err);
-  //     return new CommonResponseModel(false, 0, 'Failed to update records');
-  //   }
-  // }
   async updateInputGtnStatus(
     req: ApproveInputIdReq
   ): Promise<CommonResponseModel> {
     try {
       if (!req.id || !req.id.length) {
-        return new CommonResponseModel(
-          false,
-          0,
-          'No IDs provided'
-        );
+        return new CommonResponseModel(false, 0, 'No IDs provided');
       }
 
-      // Fetch FAILED records
-      const records = await this.inputRepo.find({
-        where: {
-          id: In(req.id),
-          status: StatusEnum.FAILED,
-        },
+      // Fetch all records with FAILED status
+      const records = await this.inputRepo.findBy({
+        id: In(req.id),
+        status: StatusEnum.FAILED,
       });
 
       if (!records.length) {
@@ -230,18 +181,14 @@ export class columbiaService {
         true,
         1,
         'Records moved to OPEN successfully',
-        records.map((r) => r.id)
+        updatedIds
       );
     } catch (err) {
       console.error('Error updating GTN status:', err);
-
-      return new CommonResponseModel(
-        false,
-        0,
-        'Failed to update records'
-      );
+      return new CommonResponseModel(false, 0, 'Failed to update records');
     }
   }
+
   async getDefaultData(req: any): Promise<CommonResponseModel> {
     try {
       console.log('999999', req);
@@ -328,8 +275,8 @@ export class columbiaService {
     console.log(data, 'updatekjkb');
     data[0].ci;
 
-    const folderPath = path.join(__dirname, '../../../IN & PL/');
-    const filePath = path.join(folderPath, `${data[0].po}IN.pdf`);
+    const folderPath = path.join(__dirname, '../../../INV & PL/');
+    const filePath = path.join(folderPath, `${data[0].po}INV.pdf`);
     const filePath1 = path.join(folderPath, `${data[0].po}PL.pdf`);
     try {
       fs.unlinkSync(filePath);
@@ -768,7 +715,7 @@ export class columbiaService {
     // console.log(req, 'reeq', req.boNo[0]);
     // for (let i = 0; i < req.boNo.length; i++) {
     // console.log(req.coNo[i], ' |||||| ', req.boNo[i]);
-    const browser = await puppeteer.launch({ headless: true });
+    const browser = await puppeteer.launch({ headless: false });
     // const browser = await puppeteer.launch({
     //   headless: true, // Run in headless mode
     //   args: ['--no-sandbox', '--disable-setuid-sandbox'], // Useful flags for Docker or CI environments
@@ -920,7 +867,7 @@ export class columbiaService {
           // Get cookies for the request
           const cookies = await page.cookies();
           // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-          const fileName1 = `${ciNo}_PL.pdf`;
+          const fileName1 = `${ciNo}PL.pdf`;
           await this.downloadPdf(pdfUrlPL, fileName1, cookies);
           console.log('Downloaded Packing list', fileName1);
           // await this.handlePDFDownload(req);
@@ -1389,7 +1336,7 @@ export class columbiaService {
             console.log('✅ Price matched. Proceeding with approval process.');
           } else {
             console.log('❌ Price mismatch.');
-            // return
+            return
             console.log(
               `DB: ${dbAmount} | PAGE: ${pageAmount}`
             );
@@ -1443,56 +1390,40 @@ export class columbiaService {
           await new Promise((resolve) => setTimeout(resolve, 1000));
           // Loading Port
           const loadingPort = loadPort;
-
+          await page.$(
+            'input[name="CommercialInvoice_portOfLoading"][maxlength="5"][size="6"]'
+          );
           await page.waitForSelector(
             'input[name="CommercialInvoice_portOfLoading"]',
             { visible: true }
           );
-
-          await page.click(
-            'input[name="CommercialInvoice_portOfLoading"]',
-            { clickCount: 3 }
-          );
-
           await page.type(
             'input[name="CommercialInvoice_portOfLoading"]',
             loadingPort
           );
-
-          // Discharge Port
+          // discharge port
           await new Promise((resolve) => setTimeout(resolve, 1000));
-
           const disPort = dischargePort;
-
+          await page.$(
+            'input[name="CommercialInvoice_portOfDischarge"][maxlength="5"][size="6"]'
+          );
           await page.waitForSelector(
             'input[name="CommercialInvoice_portOfDischarge"]',
             { visible: true }
           );
-
-          await page.click(
-            'input[name="CommercialInvoice_portOfDischarge"]',
-            { clickCount: 3 }
-          );
-
           await page.type(
             'input[name="CommercialInvoice_portOfDischarge"]',
             disPort
           );
-          // vessel name
-          await page.waitForSelector(
-            'input[name="CommercialInvoice_vesselName"]',
-            { visible: true }
+          // vessal name
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          await page.$(
+            'input[name="CommercialInvoice_vesselName"][maxlength="50"][size="25"]'
           );
-
-          await page.click(
-            'input[name="CommercialInvoice_vesselName"]',
-            { clickCount: 3 }
-          );
-
-          await page.type(
-            'input[name="CommercialInvoice_vesselName"]',
-            vesselName
-          );
+          await page.waitForSelector('input[name="CommercialInvoice_vesselName"]', {
+            visible: true,
+          });
+          await page.type('input[name="CommercialInvoice_vesselName"]', vesselName);
           // Actual Dispatch date
           await new Promise((resolve) => setTimeout(resolve, 1000));
           const currentDate1 = new Date(
@@ -1797,307 +1728,223 @@ export class columbiaService {
               // After Approve and Ok → download the PDF
               console.log('Proceeding to download PDF after Approve...');
             }
-            // Wait for the "Print / PDF" button and click it
-            const printButton1 = await page.waitForSelector(
-              'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
-              { visible: true }
-            );
-
-            await page.evaluate((btn) => btn.click(), printButton1!);
-
-            console.log('Clicking "Print / PDF"');
-
-            // Wait for the PDF option and click it
-            await new Promise((resolve) => setTimeout(resolve, 5000));
-            const viewPdfOption1 = await page.waitForSelector(
-              'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
-              { visible: true }
-            );
-
-            await viewPdfOption1!.click();
-
-            console.log('Clicked view PDF option');
-            if (viewPdfOption1) {
-              console.log('Hovered over the second matching element.');
-              await new Promise((resolve) => setTimeout(resolve, 3000));
-              console.log('View PDF option clicked.');
-              // Wait longer after the click to ensure the request is captured
-              await new Promise((resolve) => setTimeout(resolve, 5000));
-              if (pdfUrlINV) {
-                console.log('PDF URL captured:', pdfUrlINV);
-                // Get cookies for the request
-                const cookies = await page.cookies();
-                // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-                const fileName1 = `${ciNo}_IN.pdf`;
-                await this.downloadPdf(pdfUrlINV, fileName1, cookies);
-                // await this.handlePDFDownload(req);
-                await new Promise((resolve) => setTimeout(resolve, 5000));
-
-                // Close the modal
-                const closeButtonSelector1 = 'button[title="Close"]';
-                await page.waitForSelector(closeButtonSelector1, {
-                  visible: true,
-                });
-                const closeButton = await page.$(closeButtonSelector1);
-                if (closeButton) {
-                  await closeButton.click();
-                  console.log('Close button clicked.');
-                }
-              }
-              if (typeShip?.toLowerCase() !== 'air') {
-                console.log('Completed Successfully!!!');
-
-                await this.inputRepo.update(
-                  { ciNumber: ciNo },
-                  {
-                    status: 'COMPLETED',
-                    completedAt: new Date(),
-                  }
-                );
-
-                return { status: 'COMPLETED' };
-              }
-
-              // return { status: 'COMPLETED' };
-            } else {
-              const errorMessage = 'Error occurred during PDF handling';
-              console.error(errorMessage);
-
-              await this.inputRepo.update(
-                { ciNumber: ciNo },
-                {
-                  status: 'FAILED',
-                  remarks: errorMessage,
-                }
-              );
-
-              // return { status: 'FAILED', ciNo, remarks: errorMessage };
-            }
-
             // ======================================================
             // FORWARDER
             // ======================================================
 
-            if (typeShip?.toLowerCase() === 'air') {
+            // if (typeShip?.toLowerCase() === 'air') {
 
-              console.log('Air shipment detected');
+            //   console.log('Air shipment detected');
 
-              // Wait for breadcrumb links
-              await page.waitForSelector(
-                'article.main ul.breadcrumb li a',
-                {
-                  visible: true,
-                }
-              );
+            //   // Wait for breadcrumb links
+            //   await page.waitForSelector(
+            //     'article.main ul.breadcrumb li a',
+            //     {
+            //       visible: true,
+            //     }
+            //   );
 
-              // Click dynamic "Invoice Folder XXXXX" link
-              await page.evaluate(() => {
+            //   // Click dynamic "Invoice Folder XXXXX" link
+            //   await page.evaluate(() => {
 
-                const links = Array.from(
-                  document.querySelectorAll(
-                    'article.main ul.breadcrumb li a'
-                  )
-                ) as HTMLAnchorElement[];
+            //     const links = Array.from(
+            //       document.querySelectorAll(
+            //         'article.main ul.breadcrumb li a'
+            //       )
+            //     ) as HTMLAnchorElement[];
 
-                const invoiceFolderLink = links.find(link =>
-                  link.href.includes('InvoiceFolder?key=')
-                );
-                console.log("It clicked the folder")
-                if (invoiceFolderLink) {
+            //     const invoiceFolderLink = links.find(link =>
+            //       link.href.includes('InvoiceFolder?key=')
+            //     );
 
-                  invoiceFolderLink.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center',
-                  });
+            //     if (invoiceFolderLink) {
 
-                  invoiceFolderLink.click();
+            //       invoiceFolderLink.scrollIntoView({
+            //         behavior: 'smooth',
+            //         block: 'center',
+            //       });
 
-                  console.log(
-                    'Clicked Invoice Folder:',
-                    invoiceFolderLink.href
-                  );
-                }
+            //       invoiceFolderLink.click();
 
-              });
+            //       console.log(
+            //         'Clicked Invoice Folder:',
+            //         invoiceFolderLink.href
+            //       );
+            //     }
 
-              await new Promise((resolve) => setTimeout(resolve, 5000));
-              // Wait for the Documents table
-              await page.waitForSelector('table.pagecolor', {
-                visible: true,
-              });
+            //   });
 
-              // Click "Forwarder\'s Cargo Receipt"
-              await page.evaluate(() => {
+            //   await new Promise((resolve) => setTimeout(resolve, 5000));
+            //   // Wait for the Documents table
+            //   await page.waitForSelector('table.pagecolor', {
+            //     visible: true,
+            //   });
 
-                // Get all links inside page
-                const links = Array.from(
-                  document.querySelectorAll('a')
-                ) as HTMLAnchorElement[];
+            //   // Click "Forwarder\'s Cargo Receipt"
+            //   await page.evaluate(() => {
 
-                // Find the exact document link
-                const forwarderLink = links.find(link =>
-                  link.textContent
-                    ?.replace(/\s+/g, ' ')
-                    .trim()
-                    .includes("Forwarder's Cargo Receipt")
-                );
+            //     // Get all links inside page
+            //     const links = Array.from(
+            //       document.querySelectorAll('a')
+            //     ) as HTMLAnchorElement[];
 
-                if (forwarderLink) {
+            //     // Find the exact document link
+            //     const forwarderLink = links.find(link =>
+            //       link.textContent
+            //         ?.replace(/\s+/g, ' ')
+            //         .trim()
+            //         .includes("Forwarder's Cargo Receipt")
+            //     );
 
-                  forwarderLink.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center',
-                  });
+            //     if (forwarderLink) {
 
-                  forwarderLink.click();
+            //       forwarderLink.scrollIntoView({
+            //         behavior: 'smooth',
+            //         block: 'center',
+            //       });
 
-                  console.log(
-                    'Clicked Forwarder Cargo Receipt:',
-                    forwarderLink.href
-                  );
+            //       forwarderLink.click();
 
-                } else {
+            //       console.log(
+            //         'Clicked Forwarder Cargo Receipt:',
+            //         forwarderLink.href
+            //       );
 
-                  console.log(
-                    "Forwarder's Cargo Receipt link not found"
-                  );
-                }
+            //     } else {
 
-              });
+            //       console.log(
+            //         "Forwarder's Cargo Receipt link not found"
+            //       );
+            //     }
 
-              await new Promise((resolve) => setTimeout(resolve, 5000));
-              // =====================================================
-              // SET DISPATCH DATE = EX FACTORY DATE
-              // =====================================================
+            //   });
 
-              await page.select(
-                '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_month',
-                exFactoryDate.month
-              );
+            //   await new Promise((resolve) => setTimeout(resolve, 5000));
+            //   // =====================================================
+            //   // SET DISPATCH DATE = EX FACTORY DATE
+            //   // =====================================================
 
-              await page.select(
-                '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_day',
-                exFactoryDate.day
-              );
+            //   await page.select(
+            //     '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_month',
+            //     exFactoryDate.month
+            //   );
 
-              await page.select(
-                '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year',
-                exFactoryDate.year
-              );
+            //   await page.select(
+            //     '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_day',
+            //     exFactoryDate.day
+            //   );
 
-              // Trigger change event
-              await page.evaluate(() => {
-                const yearDropdown = document.querySelector(
-                  '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year'
-                ) as HTMLSelectElement;
+            //   await page.select(
+            //     '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year',
+            //     exFactoryDate.year
+            //   );
 
-                yearDropdown.dispatchEvent(
-                  new Event('change', { bubbles: true })
-                );
-              });
+            //   // Trigger change event
+            //   await page.evaluate(() => {
+            //     const yearDropdown = document.querySelector(
+            //       '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year'
+            //     ) as HTMLSelectElement;
 
-              console.log(
-                `Dispatch Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
-              );
-              await new Promise((resolve) => setTimeout(resolve, 3000));
+            //     yearDropdown.dispatchEvent(
+            //       new Event('change', { bubbles: true })
+            //     );
+            //   });
 
-              // =====================================================
-              // SET ACTUAL DEPARTURE DATE = EX FACTORY DATE
-              // =====================================================
+            //   console.log(
+            //     `Dispatch Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
+            //   );
+            //   await new Promise((resolve) => setTimeout(resolve, 3000));
 
-              await page.select(
-                '#ForwarderCargoReceipt_actualShipDate_month',
-                exFactoryDate.month
-              );
+            //   // =====================================================
+            //   // SET ACTUAL DEPARTURE DATE = EX FACTORY DATE
+            //   // =====================================================
 
-              await page.select(
-                '#ForwarderCargoReceipt_actualShipDate_day',
-                exFactoryDate.day
-              );
+            //   await page.select(
+            //     '#ForwarderCargoReceipt_actualShipDate_month',
+            //     exFactoryDate.month
+            //   );
 
-              await page.select(
-                '#ForwarderCargoReceipt_actualShipDate_year',
-                exFactoryDate.year
-              );
+            //   await page.select(
+            //     '#ForwarderCargoReceipt_actualShipDate_day',
+            //     exFactoryDate.day
+            //   );
 
-              // Trigger change event
-              await page.evaluate(() => {
-                const yearDropdown = document.querySelector(
-                  '#ForwarderCargoReceipt_actualShipDate_year'
-                ) as HTMLSelectElement;
+            //   await page.select(
+            //     '#ForwarderCargoReceipt_actualShipDate_year',
+            //     exFactoryDate.year
+            //   );
 
-                yearDropdown.dispatchEvent(
-                  new Event('change', { bubbles: true })
-                );
-              });
+            //   // Trigger change event
+            //   await page.evaluate(() => {
+            //     const yearDropdown = document.querySelector(
+            //       '#ForwarderCargoReceipt_actualShipDate_year'
+            //     ) as HTMLSelectElement;
 
-              console.log(
-                `Actual Departure Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
-              );
-              await new Promise((resolve) => setTimeout(resolve, 5000));
-              // =====================================================
-              // CLICK ACKNOWLEDGEMENT CHECKBOX
-              // =====================================================
-              await page.waitForSelector(
-                'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]',
-                {
-                  visible: true,
-                }
-              );
+            //     yearDropdown.dispatchEvent(
+            //       new Event('change', { bubbles: true })
+            //     );
+            //   });
 
-              await page.click(
-                'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]'
-              );
+            //   console.log(
+            //     `Actual Departure Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
+            //   );
+            //   await new Promise((resolve) => setTimeout(resolve, 5000));
+            //   // =====================================================
+            //   // CLICK ACKNOWLEDGEMENT CHECKBOX
+            //   // =====================================================
+            //   await page.waitForSelector(
+            //     'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]',
+            //     {
+            //       visible: true,
+            //     }
+            //   );
 
-              console.log('Acknowledgement checkbox checked');
+            //   await page.click(
+            //     'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]'
+            //   );
 
-              // validate forwarder
-              await new Promise((resolve) => setTimeout(resolve, 3000));
-              // Trigger the onclick event using JavaScript execution
-              await page.evaluate(() => {
-                const button = document.querySelector(
-                  'input[value="Validate"].styledActionButton'
-                ) as HTMLInputElement;
-                if (button) {
-                  button.click(); // Simulate a click, which will trigger the onclick event
-                }
-              });
-              await new Promise((resolve) => setTimeout(resolve, 8000));
-              // now approve forwarder
-              //APPROVE
-              // Check if multiple "Approve" buttons exist, click only the first one
-              const approveButtons = await page.$$('input[value="Approve"].styledActionButton');
-              if (approveButtons && approveButtons.length > 0) {
-                console.log(`Found ${approveButtons.length} Approve button(s), clicking the first one...`);
-                await approveButtons[0].click();
-                await new Promise((resolve) => setTimeout(resolve, 5000));
-                // Prepare to automatically accept the popup that appears after clicking OK
-                page.once('dialog', async (dialog) => {
-                  console.log(`Popup detected: ${dialog.message()}`);
-                  await dialog.accept();
-                  console.log('Popup accepted');
-                });
-                await new Promise((resolve) => setTimeout(resolve, 8000));
+            //   console.log('Acknowledgement checkbox checked');
 
-                // Check for popup "OK" button and click it
-                const okButton = await page.$('input[value="Ok"].styledActionButton');
-                if (okButton) {
-                  console.log('Clicking popup OK button...');
-                  await okButton.click();
-                  await new Promise((resolve) => setTimeout(resolve, 8000));
-                }
+            //   // validate forwarder
+            //   await new Promise((resolve) => setTimeout(resolve, 3000));
+            //   // Trigger the onclick event using JavaScript execution
+            //   await page.evaluate(() => {
+            //     const button = document.querySelector(
+            //       'input[value="Validate"].styledActionButton'
+            //     ) as HTMLInputElement;
+            //     if (button) {
+            //       button.click(); // Simulate a click, which will trigger the onclick event
+            //     }
+            //   });
+            //   await new Promise((resolve) => setTimeout(resolve, 8000));
+            //   // now approve forwarder
+            //   //APPROVE
+            //   // Check if multiple "Approve" buttons exist, click only the first one
+            //   const approveButtons = await page.$$('input[value="Approve"].styledActionButton');
+            //   if (approveButtons && approveButtons.length > 0) {
+            //     console.log(`Found ${approveButtons.length} Approve button(s), clicking the first one...`);
+            //     await approveButtons[0].click();
+            //     await new Promise((resolve) => setTimeout(resolve, 5000));
+            //     // Prepare to automatically accept the popup that appears after clicking OK
+            //     page.once('dialog', async (dialog) => {
+            //       console.log(`Popup detected: ${dialog.message()}`);
+            //       await dialog.accept();
+            //       console.log('Popup accepted');
+            //     });
+            //     await new Promise((resolve) => setTimeout(resolve, 8000));
 
-                // After Approve and Ok → download the PDF
-                console.log('Proceeding to download PDF after Approve...');
-              }
-              console.log('Completed Successfully!!!');
-              await this.inputRepo.update(
-                { ciNumber: ciNo },
-                {
-                  status: 'COMPLETED',
-                }
-              );
-            }
+            //     // Check for popup "OK" button and click it
+            //     const okButton = await page.$('input[value="Ok"].styledActionButton');
+            //     if (okButton) {
+            //       console.log('Clicking popup OK button...');
+            //       await okButton.click();
+            //       await new Promise((resolve) => setTimeout(resolve, 8000));
+            //     }
+
+            //     // After Approve and Ok → download the PDF
+            //     console.log('Proceeding to download PDF after Approve...');
+            //   }
+            // }
           } else {
             console.log(
               `❌ Price mismatch → Skipping Approve. DB: ${dbAmount} | PAGE: ${pageAmount}`
@@ -2152,1179 +1999,84 @@ export class columbiaService {
             // Wait for page/navigation/modal load
             await new Promise((resolve) => setTimeout(resolve, 8000));
           }
-          // ***Invoice - Identification***
-          const asnInput = await page.$('input[name="CommercialInvoice_asnNumber"]');
-          if (asnInput) {
-            await page.waitForSelector('input[name="CommercialInvoice_asnNumber"]', { visible: true });
-            // Set ASN number safely
-            await page.evaluate((ansNoValue) => {
-              const input = document.querySelector('input[name="CommercialInvoice_asnNumber"]') as HTMLInputElement | null;
-              if (input) {
-                input.value = ''; // clear existing value
-                input.value = ansNoValue;
-              }
-            }, ansNo);
+          await this.inputRepo.update(
+            { ciNumber: ciNo },
+            {
 
-            console.log(`ASN Number entered: ${ansNo}`);
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-
-            // await page.waitForSelector('#CommercialInvoice_shipmentMethod', { visible: true });
-            // // Directly select the typeShip value coming from backend
-            // if (typeShip) {
-            //   await page.select('#CommercialInvoice_shipmentMethod', typeShip);
-            //   console.log(`Shipment method selected: ${typeShip}`);
-            // } else {
-            //   console.log('No typeShip value provided, skipping shipment method selection.');
-            // }
-            await page.waitForSelector('#CommercialInvoice_shipmentMethod', { visible: true });
-
-            // Normalize case-insensitive match for dropdown options
-            if (typeShip) {
-              const normalizedType = typeShip.trim().toLowerCase();
-              // Get all dropdown options and find one that matches (case-insensitive)
-              const options = await page.$$eval('#CommercialInvoice_shipmentMethod option', opts =>
-                opts.map(o => ({ value: o.value, text: o.textContent.trim().toLowerCase() }))
-              );
-              const match = options.find(o => o.value.toLowerCase() === normalizedType || o.text === normalizedType);
-              if (match) {
-                await page.select('#CommercialInvoice_shipmentMethod', match.value);
-                console.log(`Shipment method selected: ${match.value}`);
-              } else {
-                console.log(`No matching shipment method found for: ${typeShip}`);
-              }
-            } else {
-              console.log('No typeShip value provided, skipping shipment method selection.');
+              remarks: 'Invoice Already Exists.',
             }
-
-            // Trigger change event to sync the form
-            await page.evaluate(() => {
-              document
-                .querySelector('#CommercialInvoice_shipmentMethod')
-                ?.dispatchEvent(new Event('change'));
-            });
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-
-            // Invoice created date
-            // Step 2: Set Invoice Issue Date using invoiceCreatedDate (from backend)
-            const invoiceDate = new Date(invoiceIssueDate);
-            const issueMonth = invoiceDate.getMonth() + 1; // months are 0-based
-            const issueDay = invoiceDate.getDate();
-            const issueYear = invoiceDate.getFullYear();
-
-            console.log(
-              `Setting Invoice Issue Date: ${issueMonth}/${issueDay}/${issueYear}`
-            );
-
-            // Select month
-            await page.select(
-              '#CommercialInvoice_issueDate_month',
-              issueMonth.toString()
-            );
-            await new Promise((resolve) => setTimeout(resolve, 1000)); // allow day dropdown update
-
-            // Select day
-            await page.select(
-              '#CommercialInvoice_issueDate_day',
-              issueDay.toString()
-            );
-
-            // Select year
-            await page.select(
-              '#CommercialInvoice_issueDate_year',
-              issueYear.toString()
-            );
-
-            // Trigger change events so syncDateValue() runs
-            await page.evaluate(() => {
-              document
-                .querySelector('#CommercialInvoice_issueDate_month')
-                ?.dispatchEvent(new Event('change'));
-
-              document
-                .querySelector('#CommercialInvoice_issueDate_day')
-                ?.dispatchEvent(new Event('change'));
-
-              document
-                .querySelector('#CommercialInvoice_issueDate_year')
-                ?.dispatchEvent(new Event('change'));
-            });
-
-            console.log(
-              `Invoice Issue Date successfully set to: ${issueMonth}/${issueDay
-                .toString()
-                .padStart(2, '0')}/${issueYear}`
-            );
-            await new Promise((resolve) => setTimeout(resolve, 3000)); // allow day dropdown update
-
-            // Step 1: Get the selected values for the ship date
-            const selectedMonth = await page.$eval(
-              '#CommercialInvoice_shipDate_month option:checked',
-              (el) => el.value
-            );
-            const selectedDay = await page.$eval(
-              '#CommercialInvoice_shipDate_day option:checked',
-              (el) => el.value
-            );
-            const selectedYear = await page.$eval(
-              '#CommercialInvoice_shipDate_year option:checked',
-              (el) => el.value
-            );
-            // Save in variable
-            const exFactoryDate = {
-              month: selectedMonth,
-              day: selectedDay,
-              year: selectedYear,
-            };
-            console.log(
-              `Selected Ex factory date: ${selectedMonth}/${selectedDay}/${selectedYear}`
-            );
-            // Step 2: Increment the date by 1 day
-            const currentDate = new Date(
-              `${selectedYear}-${selectedMonth}-${selectedDay}`
-            );
-            currentDate.setDate(currentDate.getDate() + 1);
-            const newMonth = currentDate.getMonth() + 1; // Months are 0-based
-            const newDay = currentDate.getDate();
-            const newYear = currentDate.getFullYear();
-            console.log(
-              `Updated expected shipment date: ${newMonth}/${newDay}/${newYear}`
-            );
-            // Step 3: Set the month first, wait for the day dropdown to update
-            await page.select(
-              '#CommercialInvoice_expectedShipmentDate_month',
-              newMonth.toString()
-            );
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-            // const availableDays = await page.$$eval('#CommercialInvoice_expectedShipmentDate_day option',(options) => options.map((option) => option.value));
-            // console.log(`Available days for month ${newMonth}: ${availableDays.join(', ')}`);
-            // console.log(
-            //   `Trying to select day: ${newDay.toString().padStart(2, '0')}`
-            // );
-            // if (availableDays.includes(newDay.toString().padStart(2, '0'))) {
-            //   await page.select(
-            //     '#CommercialInvoice_expectedShipmentDate_day',
-            //     newDay.toString().padStart(2, '0')
-            //   );
-            // } else if (availableDays.includes(newDay.toString())) {
-            //   // In case the dropdown doesn't use padded days, try without padding
-            //   console.log(`Trying to select day without padding: ${newDay}`);
-            await page.select(
-              '#CommercialInvoice_expectedShipmentDate_day',
-              newDay.toString()
-            );
-            // } else {
-            //   console.error(`Day ${newDay} is not available for month ${newMonth}`);
-            // }
-
-            // Step 6: Set the year
-            await page.select(
-              '#CommercialInvoice_expectedShipmentDate_year',
-              newYear.toString()
-            );
-
-            // Step 7: Manually trigger change events for the dropdowns
-            await page.evaluate(() => {
-              document
-                .querySelector('#CommercialInvoice_expectedShipmentDate_month')
-                ?.dispatchEvent(new Event('change'));
-
-              document
-                .querySelector('#CommercialInvoice_expectedShipmentDate_day')
-                ?.dispatchEvent(new Event('change'));
-
-              document
-                .querySelector('#CommercialInvoice_expectedShipmentDate_year')
-                ?.dispatchEvent(new Event('change'));
-            });
-
-            // Step 8: Log the final expected shipment date
-            console.log(
-              `Updated expected shipment date: ${newMonth}/${newDay
-                .toString()
-                .padStart(2, '0')}/${newYear}`
-            );
-
-            // Step 8: Wait for and get the selected month, day, and year from the dropdowns
-            const expectedMonth = await page.$eval(
-              '#CommercialInvoice_expectedShipmentDate_month option:checked',
-              (el) => el.value // Get the value of the selected month
-            );
-            const expectedDay = await page.$eval(
-              '#CommercialInvoice_expectedShipmentDate_day option:checked',
-              (el) => el.value // Get the value of the selected day
-            );
-            const expectedYear = await page.$eval(
-              '#CommercialInvoice_expectedShipmentDate_year option:checked',
-              (el) => el.value // Get the value of the selected year
-            );
-            // Use backticks for template literals to interpolate the values
-            const expectedDate = `${expectedMonth}/${expectedDay}/${expectedYear}`;
-
-            console.log(expectedDate);
-            // 	FCR/HAWB
-            await page.waitForSelector(
-              '#CommercialInvoice_reference__2_propertyValue',
-              { visible: true }
-            );
-
-            await page.click('#CommercialInvoice_reference__2_propertyValue', {
-              clickCount: 3,
-            });
-
-            await page.type(
-              '#CommercialInvoice_reference__2_propertyValue',
-              boNo
-            );
-            //Build
-            // Wait for the anchor link to be available on the page
-            await page.waitForSelector(
-              'a[href="javascript:jumpToStep(\'Build\')"]'
-            );
-
-            // Select the anchor link by its href attribute
-            const buildLink = await page.$(
-              'a[href="javascript:jumpToStep(\'Build\')"]'
-            );
-
-            if (buildLink) {
-              // Click on the link
-              await buildLink.click();
-            }
-
-            await new Promise((resolve) => setTimeout(resolve, 5000));
-            // GET INVOICE TOTAL FROM TABLE BY TEXT (DYNAMIC TABLE POSITION)
-            await page.waitForSelector('table.pagecolor');
-
-            const invoiceTotalText = await page.evaluate(() => {
-              const tables = Array.from(document.querySelectorAll('table.pagecolor'));
-
-              for (const table of tables) {
-                const rows = Array.from(table.querySelectorAll('tr'));
-
-                for (const row of rows) {
-                  const cells = Array.from(row.querySelectorAll('td'));
-
-                  const labelCell = cells.find((td) =>
-                    td.innerText.replace(/\s+/g, ' ').trim().includes('Invoice Total')
-                  );
-
-                  if (labelCell && cells.length > 0) {
-                    // Last td contains amount
-                    const amount =
-                      cells[cells.length - 1].innerText.replace(/,/g, '').trim();
-
-                    return amount;
-                  }
-                }
-              }
-
-              return null;
-            });
-
-            console.log('Invoice Total from page:', invoiceTotalText);
-            // ======================================================
-            // SAVE EXTRACTED VALUE INTO DB COLUMN -> gtnInvQty
-            // ======================================================
-
-            await this.inputRepo.update(
-              { ciNumber: ciNo }, // condition
-              {
-                gtnInvQty: invoiceTotalText || '0.00',
-              }
-            );
-
-            console.log(
-              `GTN Invoice Qty updated in DB: ${invoiceTotalText}`
-            );
-            // ======================================================
-            // MATCH WITH DB VALUE
-            // crm_inv_qty already coming from DB
-            // ======================================================
-
-            const dbAmount = Number(
-              String(crmInvQty).replace(/,/g, '').trim()
-            ).toFixed(2);
-
-            const pageAmount = Number(
-              String(invoiceTotalText).replace(/,/g, '').trim()
-            ).toFixed(2);
-
-            console.log('DB Amount:', dbAmount);
-            console.log('Page Amount:', pageAmount);
-
-            const isPriceMatched = dbAmount === pageAmount;
-
-            if (isPriceMatched) {
-              console.log('✅ Price matched. Proceeding with approval process.');
-            } else {
-              console.log('❌ Price mismatch.');
-              // return
-              console.log(
-                `DB: ${dbAmount} | PAGE: ${pageAmount}`
-              );
-            }
-            // Additional terms
-            // Wait for the anchor link to be available on the page
-            await page.waitForSelector(
-              'a[href="javascript:jumpToStep(\'AdditionalTerms\')"]'
-            );
-            // Select the anchor link by its href attribute
-            const additionalTermsLink = await page.$(
-              'a[href="javascript:jumpToStep(\'AdditionalTerms\')"]'
-            );
-            if (additionalTermsLink) {
-              // Click on the link
-              await additionalTermsLink.click();
-            }
-            await new Promise((resolve) => setTimeout(resolve, 5000));
-            // Select all checkboxes
-            const checkboxSelectors = [
-              'input[name="CommercialInvoice_phrase__1_ackOfTerm_checkbox"]',
-              'input[name="CommercialInvoice_phrase__2_ackOfTerm_checkbox"]',
-              'input[name="CommercialInvoice_phrase__3_ackOfTerm_checkbox"]',
-            ];
-
-            // for (const selector of checkboxSelectors) {
-            //   // Check if the checkbox is already selected
-            //   const isChecked = await page.$eval(
-            //     selector,
-            //     (checkbox: HTMLInputElement) => checkbox.checked
-            //   );
-
-            //   // If not checked, click the checkbox to select it
-            //   if (!isChecked) {
-            //     await page.click(selector);
-            //     console.log(`Selected checkbox: ${selector}`);
-            //   }
-            // }
-            for (const selector of checkboxSelectors) {
-              // Check if the checkbox is already selected
-              const isChecked = await page.$eval(selector, (checkbox) => {
-                return (checkbox as HTMLInputElement).checked;
-              });
-
-              // If not checked, click the checkbox to select it
-              if (!isChecked) {
-                await page.click(selector);
-                console.log(`Selected checkbox: ${selector}`);
-              }
-            }
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-            // Loading Port
-            const loadingPort = loadPort;
-
-            await page.waitForSelector(
-              'input[name="CommercialInvoice_portOfLoading"]',
-              { visible: true }
-            );
-
-            await page.click(
-              'input[name="CommercialInvoice_portOfLoading"]',
-              { clickCount: 3 }
-            );
-
-            await page.type(
-              'input[name="CommercialInvoice_portOfLoading"]',
-              loadingPort
-            );
-
-            // Discharge Port
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-
-            const disPort = dischargePort;
-
-            await page.waitForSelector(
-              'input[name="CommercialInvoice_portOfDischarge"]',
-              { visible: true }
-            );
-
-            await page.click(
-              'input[name="CommercialInvoice_portOfDischarge"]',
-              { clickCount: 3 }
-            );
-
-            await page.type(
-              'input[name="CommercialInvoice_portOfDischarge"]',
-              disPort
-            );
-            // vessel name
-            await page.waitForSelector(
-              'input[name="CommercialInvoice_vesselName"]',
-              { visible: true }
-            );
-
-            await page.click(
-              'input[name="CommercialInvoice_vesselName"]',
-              { clickCount: 3 }
-            );
-
-            await page.type(
-              'input[name="CommercialInvoice_vesselName"]',
-              vesselName
-            );
-            // Actual Dispatch date
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-            const currentDate1 = new Date(
-              `${expectedYear}-${expectedMonth}-${expectedDay}`
-            );
-            currentDate1.setDate(currentDate1.getDate() + 7);
-            const newMonth1 = currentDate1.getMonth() + 1; // Months are 0-based
-            const newDay1 = currentDate1.getDate();
-            const newYear1 = currentDate1.getFullYear();
-            console.log(
-              `Updated Actual Dispatch date: ${newMonth1}/${newDay1}/${newYear1}`
-            );
-
-            await page.select(
-              '#CommercialInvoice_actualShipDate_month',
-              newMonth1.toString()
-            );
-            await page.select(
-              '#CommercialInvoice_actualShipDate_day',
-              newDay1.toString()
-            );
-            await page.select(
-              '#CommercialInvoice_actualShipDate_year',
-              newYear1.toString()
-            );
-
-            // Manually trigger the 'change' events for the dropdowns to sync the form
-            await page.evaluate(() => {
-              document
-                .querySelector('#CommercialInvoice_actualShipDate_month')!
-                .dispatchEvent(new Event('change'));
-
-              document
-                .querySelector('#CommercialInvoice_actualShipDate_day')!
-                .dispatchEvent(new Event('change'));
-
-              document
-                .querySelector('#CommercialInvoice_actualShipDate_year')!
-                .dispatchEvent(new Event('change'));
-            });
-
-            // Get the values of the selected month, day, and year
-            const actualMonth = await page.$eval(
-              '#CommercialInvoice_actualShipDate_month option:checked',
-              (el) => el.value
-            );
-            const actualDay = await page.$eval(
-              '#CommercialInvoice_actualShipDate_day option:checked',
-              (el) => el.value
-            );
-            const actualYear = await page.$eval(
-              '#CommercialInvoice_actualShipDate_year option:checked',
-              (el) => el.value
-            );
-            console.log(
-              `Actual shipment date set: ${actualMonth}/${actualDay}/${actualYear}`
-            );
-
-            // Estimated arrival date
-            // const currentDate2 = new Date(
-            //   `${expectedYear}-${expectedMonth}-${expectedDay}`
-            // );
-            // currentDate2.setDate(currentDate2.getDate() + 30);
-            // const newMonth2 = currentDate2.getMonth() + 1; // Months are 0-based
-            // const newDay2 = currentDate2.getDate();
-            // const newYear2 = currentDate2.getFullYear();
-            // console.log(
-            //   `Updated Arrival Dispatch date: ${newMonth2}/${newDay2}/${newYear2}`
-            // );
-
-            // await page.select(
-            //   '#CommercialInvoice_estimatedArrivalDate_month',
-            //   newMonth2.toString()
-            // );
-            // await page.select(
-            //   '#CommercialInvoice_estimatedArrivalDate_day',
-            //   newDay2.toString()
-            // );
-            // await page.select(
-            //   '#CommercialInvoice_estimatedArrivalDate_year',
-            //   newYear2.toString()
-            // );
-
-            // // Manually trigger the 'change' events for the dropdowns to sync the form
-            // await page.evaluate(() => {
-            //   document
-            //     .querySelector('#CommercialInvoice_estimatedArrivalDate_month')
-            //     .dispatchEvent(new Event('change'));
-            //   document
-            //     .querySelector('#CommercialInvoice_estimatedArrivalDate_day')
-            //     .dispatchEvent(new Event('change'));
-            //   document
-            //     .querySelector('#CommercialInvoice_estimatedArrivalDate_year')
-            //     .dispatchEvent(new Event('change'));
-            // });
-            // Estimated Arrival Date
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-            const arrivalDate = new Date(
-              `${expectedYear}-${expectedMonth}-${expectedDay}`
-            );
-            // Add +7 for departure, then +7 (air) or +30 (ocean)
-            const isAir = vesselName && vesselName.toLowerCase().includes('air');
-            arrivalDate.setDate(arrivalDate.getDate() + 7 + (isAir ? 7 : 30));
-
-            const arrMonth = arrivalDate.getMonth() + 1;
-            const arrDay = arrivalDate.getDate();
-            const arrYear = arrivalDate.getFullYear();
-
-            console.log(
-              `Estimated Arrival date set: ${arrMonth}/${arrDay}/${arrYear} (${vesselName.toUpperCase()})`
-            );
-
-            await page.select(
-              '#CommercialInvoice_estimatedArrivalDate_month',
-              arrMonth.toString()
-            );
-            await page.select(
-              '#CommercialInvoice_estimatedArrivalDate_day',
-              arrDay.toString()
-            );
-            await page.select(
-              '#CommercialInvoice_estimatedArrivalDate_year',
-              arrYear.toString()
-            );
-
-            await page.evaluate(() => {
-              ['month', 'day', 'year'].forEach((part) => {
-                document
-                  .querySelector(`#CommercialInvoice_estimatedArrivalDate_${part}`)
-                  ?.dispatchEvent(new Event('change'));
-              });
-            });
-
-            console.log(`Actual Arrival date set: ${arrMonth}/${arrDay}/${arrYear}`);
-            // Get the values of the selected month, day, and year for the arrival date
-            const arrivalMonth = await page.$eval(
-              '#CommercialInvoice_estimatedArrivalDate_month option:checked',
-              (el) => el.value
-            );
-            const arrivalDay = await page.$eval(
-              '#CommercialInvoice_estimatedArrivalDate_day option:checked',
-              (el) => el.value
-            );
-            const arrivalYear = await page.$eval(
-              '#CommercialInvoice_estimatedArrivalDate_year option:checked',
-              (el) => el.value
-            );
-            console.log(
-              `Actual Arrival date: ${arrivalMonth}/${arrivalDay}/${arrivalYear}`
-            );
-
-            // Parties
-            // Wait for the anchor link to be available on the page
-            await page.waitForSelector('a[href="javascript:jumpToStep(\'Party\')"]');
-            // Select the anchor link by its href attribute
-            const partiesTermsLink = await page.$(
-              'a[href="javascript:jumpToStep(\'Party\')"]'
-            );
-            if (partiesTermsLink) {
-              // Click on the link
-              await partiesTermsLink.click();
-            }
-            await new Promise((resolve) => setTimeout(resolve, 3000));
-            // Step 2: Go to the select element based on typeShip
-            // Step 2: Go to the select element based on vessel name
-            if (isAir) {
-              // For air shipment, select "Seller"
-              await page.select('#CommercialInvoice_PODCreator', 'Seller');
-              console.log('Vessel is Air — POD Creator set to Seller.');
-              // LOOK UP
-              await page.waitForSelector('.searchbuttontext');
-              // Click on the link
-              await page.click('.searchbuttontext');
-              await new Promise((resolve) => setTimeout(resolve, 1000));
-              // Get the iframes available on the page
-              const frames = await page.frames();
-
-              // Log the URLs of all iframes for debugging
-              console.log('Available iframes:');
-              frames.forEach((frame) => {
-                console.log(frame.url());
-              });
-
-              const iframeHandle = await page.waitForSelector(
-                'iframe[src*="ProviderPartyPopUp.jsp"]'
-              );
-              if (iframeHandle) {
-                console.log('found Iframe');
-
-                // Get the iframe's content frame
-                const iframe = await iframeHandle.contentFrame();
-                await new Promise((resolve) => setTimeout(resolve, 1000));
-
-                if (iframe) {
-                  // Wait for the input field to be available
-                  await iframe.waitForSelector('input[name="PartyNameSearchString"]');
-
-                  // Type the search string into the input field
-                  await iframe.type('input[name="PartyNameSearchString"]', 'Shahi');
-
-                  // Wait for the search button to be available and click it
-                  await iframe.waitForSelector(
-                    'input[type="button"][onclick*="submitUserAction(\'Search\')"]'
-                  );
-                  await iframe.click(
-                    'input[type="button"][onclick*="submitUserAction(\'Search\')"]'
-                  );
-                  await new Promise((resolve) => setTimeout(resolve, 5000));
-                  await iframe.waitForSelector('a[href="#"][onclick*="setAddress"]');
-                  await iframe.click('a[href="#"][onclick*="setAddress"]');
-                } else {
-                  console.log('Unable to access the iframe content');
-                }
-              } else {
-                console.log('Iframe not found');
-              }
-            } else {
-              // For ocean shipment, no change (Consolidator by default)
-              console.log(
-                'Vessel is Ocean — Consolidator (LSP) is selected by default.'
-              );
-            }
-
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-            // Preview
-            await page.waitForSelector('a[href="javascript:jumpToStep(\'Review\')"]');
-            // Select the anchor link by its href attribute
-            const previewTermsLink = await page.$(
-              'a[href="javascript:jumpToStep(\'Review\')"]'
-            );
-            if (previewTermsLink) {
-              // Click on the link
-              await previewTermsLink.click();
-            }
-            // validate
-            await new Promise((resolve) => setTimeout(resolve, 5000));
-            // Trigger the onclick event using JavaScript execution
-            await page.evaluate(() => {
-              const button = document.querySelector(
-                'input[value="Validate"].styledActionButton'
-              ) as HTMLInputElement;
-              if (button) {
-                button.click(); // Simulate a click, which will trigger the onclick event
-              }
-            });
-            await new Promise((resolve) => setTimeout(resolve, 8000));
-
-            // //APPROVE
-            // // Check if multiple "Approve" buttons exist, click only the first one
-            // const approveButtons = await page.$$('input[value="Approve"].styledActionButton');
-            // if (approveButtons && approveButtons.length > 0) {
-            //   console.log(`Found ${approveButtons.length} Approve button(s), clicking the first one...`);
-            //   await approveButtons[0].click();
-            // await new Promise((resolve) => setTimeout(resolve, 5000));
-            // // Prepare to automatically accept the popup that appears after clicking OK
-            // page.once('dialog', async (dialog) => {
-            //   console.log(`Popup detected: ${dialog.message()}`);
-            //   await dialog.accept();
-            //   console.log('Popup accepted');
-            // });
-            // await new Promise((resolve) => setTimeout(resolve, 8000));
-
-            // // Check for popup "OK" button and click it
-            // const okButton = await page.$('input[value="Ok"].styledActionButton');
-            // if (okButton) {
-            //   console.log('Clicking popup OK button...');
-            //   await okButton.click();
-            //   await new Promise((resolve) => setTimeout(resolve, 8000));
-            // }
-
-            // // After Approve and Ok → download the PDF
-            // console.log('Proceeding to download PDF after Approve...');
-            // ======================================================
-            // APPROVE ONLY IF PRICE MATCHED
-            // ======================================================
-
-            if (isPriceMatched) {
-              console.log('✅ Price matched → Approving document');
-              //APPROVE
-              // Check if multiple "Approve" buttons exist, click only the first one
-              const approveButtons = await page.$$('input[value="Approve"].styledActionButton');
-              if (approveButtons && approveButtons.length > 0) {
-                console.log(`Found ${approveButtons.length} Approve button(s), clicking the first one...`);
-                await approveButtons[0].click();
-                await new Promise((resolve) => setTimeout(resolve, 5000));
-                // Prepare to automatically accept the popup that appears after clicking OK
-                page.once('dialog', async (dialog) => {
-                  console.log(`Popup detected: ${dialog.message()}`);
-                  await dialog.accept();
-                  console.log('Popup accepted');
-                });
-                await new Promise((resolve) => setTimeout(resolve, 8000));
-
-                // Check for popup "OK" button and click it
-                const okButton = await page.$('input[value="Ok"].styledActionButton');
-                if (okButton) {
-                  console.log('Clicking popup OK button...');
-                  await okButton.click();
-                  await new Promise((resolve) => setTimeout(resolve, 8000));
-                }
-
-                // After Approve and Ok → download the PDF
-                console.log('Proceeding to download PDF after Approve...');
-              }
-              await new Promise((resolve) => setTimeout(resolve, 8000));
-
-              // Wait for the "Print / PDF" button and click it
-              const printButton1 = await page.waitForSelector(
-                'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
-                { visible: true }
-              );
-
-              await page.evaluate((btn) => btn.click(), printButton1!);
-
-              console.log('Clicking "Print / PDF"');
-
-              // Wait for the PDF option and click it
-              await new Promise((resolve) => setTimeout(resolve, 5000));
-              const viewPdfOption1 = await page.waitForSelector(
-                'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
-                { visible: true }
-              );
-
-              await viewPdfOption1!.click();
-
-              console.log('Clicked view PDF option');
-              if (viewPdfOption1) {
-                console.log('Hovered over the second matching element.');
-                await new Promise((resolve) => setTimeout(resolve, 3000));
-                console.log('View PDF option clicked.');
-                // Wait longer after the click to ensure the request is captured
-                await new Promise((resolve) => setTimeout(resolve, 5000));
-                if (pdfUrlINV) {
-                  console.log('PDF URL captured:', pdfUrlINV);
-                  // Get cookies for the request
-                  const cookies = await page.cookies();
-                  // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-                  const fileName1 = `${ciNo}_IN.pdf`;
-                  await this.downloadPdf(pdfUrlINV, fileName1, cookies);
-                  // await this.handlePDFDownload(req);
-                  await new Promise((resolve) => setTimeout(resolve, 5000));
-
-                  // Close the modal
-                  const closeButtonSelector1 = 'button[title="Close"]';
-                  await page.waitForSelector(closeButtonSelector1, {
-                    visible: true,
-                  });
-                  const closeButton = await page.$(closeButtonSelector1);
-                  if (closeButton) {
-                    await closeButton.click();
-                    console.log('Close button clicked.');
-                  }
-                }
-                if (typeShip?.toLowerCase() !== 'air') {
-                  console.log('Completed Successfully!!!');
-
-                  await this.inputRepo.update(
-                    { ciNumber: ciNo },
-                    {
-                      status: 'COMPLETED',
-                      completedAt: new Date(),
-                    }
-                  );
-
-                  return { status: 'COMPLETED' };
-                }
-                // return { status: 'COMPLETED' };
-              } else {
-                const errorMessage = 'Error occurred during PDF handling';
-                console.error(errorMessage);
-
-                await this.inputRepo.update(
-                  { ciNumber: ciNo },
-                  {
-                    status: 'FAILED',
-                    remarks: errorMessage,
-                  }
-                );
-
-                // return { status: 'FAILED', ciNo, remarks: errorMessage };
-              }
-              await new Promise((resolve) => setTimeout(resolve, 5000));
-
-              // ======================================================
-              // FORWARDER
-              // ======================================================
-
-              if (typeShip?.toLowerCase() === 'air') {
-
-                console.log('Air shipment detected');
-
-                // Wait for breadcrumb links
-                await page.waitForSelector(
-                  'article.main ul.breadcrumb li a',
-                  {
-                    visible: true,
-                  }
-                );
-
-                // Click dynamic "Invoice Folder XXXXX" link
-                await page.evaluate(() => {
-
-                  const links = Array.from(
-                    document.querySelectorAll(
-                      'article.main ul.breadcrumb li a'
-                    )
-                  ) as HTMLAnchorElement[];
-
-                  const invoiceFolderLink = links.find(link =>
-                    link.href.includes('InvoiceFolder?key=')
-                  );
-
-                  if (invoiceFolderLink) {
-
-                    invoiceFolderLink.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'center',
-                    });
-
-                    invoiceFolderLink.click();
-
-                    console.log(
-                      'Clicked Invoice Folder:',
-                      invoiceFolderLink.href
-                    );
-                  }
-
-                });
-
-                await new Promise((resolve) => setTimeout(resolve, 5000));
-                // Wait for the Documents table
-                await page.waitForSelector('table.pagecolor', {
-                  visible: true,
-                });
-
-                // Click "Forwarder\'s Cargo Receipt"
-                await page.evaluate(() => {
-
-                  // Get all links inside page
-                  const links = Array.from(
-                    document.querySelectorAll('a')
-                  ) as HTMLAnchorElement[];
-
-                  // Find the exact document link
-                  const forwarderLink = links.find(link =>
-                    link.textContent
-                      ?.replace(/\s+/g, ' ')
-                      .trim()
-                      .includes("Forwarder's Cargo Receipt")
-                  );
-
-                  if (forwarderLink) {
-
-                    forwarderLink.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'center',
-                    });
-
-                    forwarderLink.click();
-
-                    console.log(
-                      'Clicked Forwarder Cargo Receipt:',
-                      forwarderLink.href
-                    );
-
-                  } else {
-
-                    console.log(
-                      "Forwarder's Cargo Receipt link not found"
-                    );
-                  }
-
-                });
-
-                await new Promise((resolve) => setTimeout(resolve, 5000));
-                // =====================================================
-                // SET DISPATCH DATE = EX FACTORY DATE
-                // =====================================================
-
-                await page.select(
-                  '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_month',
-                  exFactoryDate.month
-                );
-
-                await page.select(
-                  '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_day',
-                  exFactoryDate.day
-                );
-
-                await page.select(
-                  '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year',
-                  exFactoryDate.year
-                );
-
-                // Trigger change event
-                await page.evaluate(() => {
-                  const yearDropdown = document.querySelector(
-                    '#ForwarderCargoReceipt_shippingDocumentTerms_dispatchDate_year'
-                  ) as HTMLSelectElement;
-
-                  yearDropdown.dispatchEvent(
-                    new Event('change', { bubbles: true })
-                  );
-                });
-
-                console.log(
-                  `Dispatch Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
-                );
-                await new Promise((resolve) => setTimeout(resolve, 3000));
-
-                // =====================================================
-                // SET ACTUAL DEPARTURE DATE = EX FACTORY DATE
-                // =====================================================
-
-                await page.select(
-                  '#ForwarderCargoReceipt_actualShipDate_month',
-                  exFactoryDate.month
-                );
-
-                await page.select(
-                  '#ForwarderCargoReceipt_actualShipDate_day',
-                  exFactoryDate.day
-                );
-
-                await page.select(
-                  '#ForwarderCargoReceipt_actualShipDate_year',
-                  exFactoryDate.year
-                );
-
-                // Trigger change event
-                await page.evaluate(() => {
-                  const yearDropdown = document.querySelector(
-                    '#ForwarderCargoReceipt_actualShipDate_year'
-                  ) as HTMLSelectElement;
-
-                  yearDropdown.dispatchEvent(
-                    new Event('change', { bubbles: true })
-                  );
-                });
-
-                console.log(
-                  `Actual Departure Date Set: ${exFactoryDate.month}/${exFactoryDate.day}/${exFactoryDate.year}`
-                );
-                await new Promise((resolve) => setTimeout(resolve, 5000));
-                // =====================================================
-                // CLICK ACKNOWLEDGEMENT CHECKBOX
-                // =====================================================
-                await page.waitForSelector(
-                  'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]',
-                  {
-                    visible: true,
-                  }
-                );
-
-                await page.click(
-                  'input[name="ForwarderCargoReceipt_shippingDocumentTerms_ackOfLogisticsPvdrStmtcheckbox"]'
-                );
-
-                console.log('Acknowledgement checkbox checked');
-
-                // validate forwarder
-                await new Promise((resolve) => setTimeout(resolve, 3000));
-                // Trigger the onclick event using JavaScript execution
-                await page.evaluate(() => {
-                  const button = document.querySelector(
-                    'input[value="Validate"].styledActionButton'
-                  ) as HTMLInputElement;
-                  if (button) {
-                    button.click(); // Simulate a click, which will trigger the onclick event
-                  }
-                });
-                await new Promise((resolve) => setTimeout(resolve, 8000));
-                // now approve forwarder
-                //APPROVE
-                // Check if multiple "Approve" buttons exist, click only the first one
-                const approveButtons = await page.$$('input[value="Approve"].styledActionButton');
-                if (approveButtons && approveButtons.length > 0) {
-                  console.log(`Found ${approveButtons.length} Approve button(s), clicking the first one...`);
-                  await approveButtons[0].click();
-                  await new Promise((resolve) => setTimeout(resolve, 5000));
-                  // Prepare to automatically accept the popup that appears after clicking OK
-                  page.once('dialog', async (dialog) => {
-                    console.log(`Popup detected: ${dialog.message()}`);
-                    await dialog.accept();
-                    console.log('Popup accepted');
-                  });
-                  await new Promise((resolve) => setTimeout(resolve, 8000));
-
-                  // Check for popup "OK" button and click it
-                  const okButton = await page.$('input[value="Ok"].styledActionButton');
-                  if (okButton) {
-                    console.log('Clicking popup OK button...');
-                    await okButton.click();
-                    await new Promise((resolve) => setTimeout(resolve, 8000));
-                  }
-
-                  // After Approve and Ok → download the PDF
-                  console.log('Proceeding to download PDF after Approve...');
-                }
-                console.log('Completed Successfully!!!');
-                await this.inputRepo.update(
-                  { ciNumber: ciNo },
-                  {
-                    status: 'COMPLETED',
-                  }
-                );
-              }
-            } else {
-              console.log("Invoice already created")
-              await this.inputRepo.update(
-                { ciNumber: ciNo },
-                {
-
-                  remarks: 'Invoice Already Exists.',
-                }
-              )
-            }
-          } else {
-            // Wait for the "Print / PDF" button and click it
-            const printButton1 = await page.waitForSelector(
-              'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
-              { visible: true }
-            );
-
-            await page.evaluate((btn) => btn.click(), printButton1!);
-
-            console.log('Clicking "Print / PDF"');
-
-            // Wait for the PDF option and click it
-            await new Promise((resolve) => setTimeout(resolve, 5000));
-            const viewPdfOption1 = await page.waitForSelector(
-              'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
-              { visible: true }
-            );
-
-            await viewPdfOption1!.click();
-
-            console.log('Clicked view PDF option');
-            if (viewPdfOption1) {
-              console.log('Hovered over the second matching element.');
-              await new Promise((resolve) => setTimeout(resolve, 3000));
-              console.log('View PDF option clicked.');
-              // Wait longer after the click to ensure the request is captured
-              await new Promise((resolve) => setTimeout(resolve, 5000));
-              if (pdfUrlINV) {
-                console.log('PDF URL captured:', pdfUrlINV);
-                // Get cookies for the request
-                const cookies = await page.cookies();
-                // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-                const fileName1 = `${ciNo}_IN.pdf`;
-                await this.downloadPdf(pdfUrlINV, fileName1, cookies);
-                // await this.handlePDFDownload(req);
-                await new Promise((resolve) => setTimeout(resolve, 5000));
-
-                // Close the modal
-                const closeButtonSelector1 = 'button[title="Close"]';
-                await page.waitForSelector(closeButtonSelector1, {
-                  visible: true,
-                });
-                const closeButton = await page.$(closeButtonSelector1);
-                if (closeButton) {
-                  await closeButton.click();
-                  console.log('Close button clicked.');
-                }
-              }
-              console.log('Completed Successfully!!!');
-
-              await this.inputRepo.update(
-                { ciNumber: ciNo },
-                {
-                  status: 'COMPLETED',
-                  completedAt: new Date(),
-                }
-              );
-
-              return { status: 'COMPLETED' };
-            } else {
-              const errorMessage = 'Error occurred during PDF handling';
-              console.error(errorMessage);
-
-              await this.inputRepo.update(
-                { ciNumber: ciNo },
-                {
-                  status: 'FAILED',
-                  remarks: errorMessage,
-                }
-              );
-
-              return { status: 'FAILED', ciNo, remarks: errorMessage };
-            }
-          }
+          )
         }
         await new Promise((resolve) => setTimeout(resolve, 5000));
-        // //print used for all before(21-05-2026)
-        // // Wait for the "Print / PDF" button and click it
-        // const printButton1 = await page.waitForSelector(
-        //   'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
-        //   { visible: true }
-        // );
+        // Wait for the "Print / PDF" button and click it
+        const printButton1 = await page.waitForSelector(
+          'button.btn-menu.popupmenu-trigger[title="Print / PDF"]',
+          { visible: true }
+        );
 
-        // await page.evaluate((btn) => btn.click(), printButton1!);
+        await page.evaluate((btn) => btn.click(), printButton1!);
 
-        // console.log('Clicking "Print / PDF"');
+        console.log('Clicking "Print / PDF"');
 
-        // // Wait for the PDF option and click it
-        // await new Promise((resolve) => setTimeout(resolve, 5000));
-        // const viewPdfOption1 = await page.waitForSelector(
-        //   'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
-        //   { visible: true }
-        // );
+        // Wait for the PDF option and click it
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        const viewPdfOption1 = await page.waitForSelector(
+          'a[href^="javascript:loadDocumentPDF"][role="menuitem"]',
+          { visible: true }
+        );
 
-        // await viewPdfOption1!.click();
+        await viewPdfOption1!.click();
 
-        // console.log('Clicked view PDF option');
-        // if (viewPdfOption1) {
-        //   console.log('Hovered over the second matching element.');
-        //   await new Promise((resolve) => setTimeout(resolve, 3000));
-        //   console.log('View PDF option clicked.');
-        //   // Wait longer after the click to ensure the request is captured
-        //   await new Promise((resolve) => setTimeout(resolve, 5000));
-        //   if (pdfUrlINV) {
-        //     console.log('PDF URL captured:', pdfUrlINV);
-        //     // Get cookies for the request
-        //     const cookies = await page.cookies();
-        //     // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
-        //     const fileName1 = `${ciNo}INV.pdf`;
-        //     await this.downloadPdf(pdfUrlINV, fileName1, cookies);
-        //     // await this.handlePDFDownload(req);
-        //     await new Promise((resolve) => setTimeout(resolve, 5000));
+        console.log('Clicked view PDF option');
+        if (viewPdfOption1) {
+          console.log('Hovered over the second matching element.');
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+          console.log('View PDF option clicked.');
+          // Wait longer after the click to ensure the request is captured
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          if (pdfUrlINV) {
+            console.log('PDF URL captured:', pdfUrlINV);
+            // Get cookies for the request
+            const cookies = await page.cookies();
+            // const fileName1 = `${3424014633}PL.pdf`; //ci_number// Adjust file name for Packing List
+            const fileName1 = `${ciNo}INV.pdf`;
+            await this.downloadPdf(pdfUrlINV, fileName1, cookies);
+            // await this.handlePDFDownload(req);
+            await new Promise((resolve) => setTimeout(resolve, 5000));
 
-        //     // Close the modal
-        //     const closeButtonSelector1 = 'button[title="Close"]';
-        //     await page.waitForSelector(closeButtonSelector1, {
-        //       visible: true,
-        //     });
-        //     const closeButton = await page.$(closeButtonSelector1);
-        //     if (closeButton) {
-        //       await closeButton.click();
-        //       console.log('Close button clicked.');
-        //     }
-        //   }
-        //   console.log('Completed Successfully!!!');
-        //   await this.inputRepo.update(
-        //     { ciNumber: ciNo },
-        //     {
-        //       status: 'COMPLETED',
-        //     }
-        //   );
-        //   return { status: 'COMPLETED' };
-        // } else {
-        //   const errorMessage = 'Error occurred during PDF handling';
-        //   console.error(errorMessage);
+            // Close the modal
+            const closeButtonSelector1 = 'button[title="Close"]';
+            await page.waitForSelector(closeButtonSelector1, {
+              visible: true,
+            });
+            const closeButton = await page.$(closeButtonSelector1);
+            if (closeButton) {
+              await closeButton.click();
+              console.log('Close button clicked.');
+            }
+          }
+          console.log('Completed Successfully!!!');
+          await this.inputRepo.update(
+            { ciNumber: ciNo },
+            {
+              status: 'COMPLETED',
+            }
+          );
+          return { status: 'COMPLETED' };
+        } else {
+          const errorMessage = 'Error occurred during PDF handling';
+          console.error(errorMessage);
 
-        //   await this.inputRepo.update(
-        //     { ciNumber: ciNo },
-        //     {
-        //       status: 'FAILED',
-        //       remarks: errorMessage,
-        //     }
-        //   );
+          await this.inputRepo.update(
+            { ciNumber: ciNo },
+            {
+              status: 'FAILED',
+              remarks: errorMessage,
+            }
+          );
 
-        //   return { status: 'FAILED', ciNo, remarks: errorMessage };
-        // }
+          return { status: 'FAILED', ciNo, remarks: errorMessage };
+        }
       } catch (error) {
         const err = error as Error;
 
@@ -3358,10 +2110,6 @@ export class columbiaService {
         ciNo,
         remarks: err.message,
       };
-    } finally {
-      if (browser) {
-        await browser.close();
-      }
     }
   }
 

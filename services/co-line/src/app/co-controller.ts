@@ -331,8 +331,8 @@ export class AuthController {
       }
 
       const downloadDir = path.resolve(__dirname, '../../../downloads');
-      const invPath = path.join(downloadDir, `${ciNumber}_IN.pdf`);
-      const plPath = path.join(downloadDir, `${ciNumber}_PL.pdf`);
+      const invPath = path.join(downloadDir, `${ciNumber}INV.pdf`);
+      const plPath = path.join(downloadDir, `${ciNumber}PL.pdf`);
 
       if (!type) {
         console.log(`?? Metadata request for CI: ${ciNumber}`);
@@ -347,14 +347,14 @@ export class AuthController {
         console.log(`? No files found for CI: ${ciNumber}`);
         return res
           .status(HttpStatus.NOT_FOUND)
-          .send('No IN or PL files found for this CI number');
+          .send('No INV or PL files found for this CI number');
       }
 
       if (!type) {
         const files: any[] = [];
         if (invExists)
-          files.push({ type: 'IN', fileName: `${ciNumber}_IN.pdf` });
-        if (plExists) files.push({ type: 'PL', fileName: `${ciNumber}_PL.pdf` });
+          files.push({ type: 'INV', fileName: `${ciNumber}INV.pdf` });
+        if (plExists) files.push({ type: 'PL', fileName: `${ciNumber}PL.pdf` });
         console.log(
           `? Available files for CI ${ciNumber}:`,
           files.map((f) => f.type).join(', ')
