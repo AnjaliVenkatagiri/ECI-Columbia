@@ -1,1 +1,197 @@
-/* You can add global styles to this file, and also import other style files */
+/* =========================================================
+   PAGE
+========================================================= */
+
+.light-theme .columbia-page {
+    background: #f5f6fa;
+    color: #111827;
+}
+
+.dark-theme .columbia-page {
+    background: #0f172a;
+    color: #f3f4f6;
+}
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.dark-theme .ant-card {
+    background: #111827 !important;
+    border-color: #1f2937 !important;
+    color: #f3f4f6 !important;
+}
+
+.dark-theme .ant-card-head {
+    background: #111827 !important;
+    border-color: #1f2937 !important;
+}
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.dark-theme .ant-table {
+    background: #111827 !important;
+    color: #f3f4f6 !important;
+}
+
+.dark-theme .ant-table-container {
+    border-color: #1f2937 !important;
+}
+
+.dark-theme .ant-table-thead>tr>th {
+    background: #1f2937 !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid #374151 !important;
+}
+
+.dark-theme .ant-table-tbody>tr>td {
+    background: #111827 !important;
+    color: #e5e7eb !important;
+    border-bottom: 1px solid #1f2937 !important;
+}
+
+.dark-theme .ant-table-tbody>tr:hover>td {
+    background: #1e293b !important;
+}
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+.dark-theme .ant-input,
+.dark-theme .ant-input-affix-wrapper,
+.dark-theme .ant-select-selector,
+.dark-theme .ant-picker,
+.dark-theme textarea.ant-input {
+    background: #1f2937 !important;
+    border-color: #374151 !important;
+    color: #ffffff !important;
+}
+
+.dark-theme .ant-input::placeholder,
+.dark-theme textarea.ant-input::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* =========================================================
+   DRAWER
+========================================================= */
+
+.dark-theme .ant-drawer-content {
+    background: #111827 !important;
+    color: white !important;
+}
+
+.dark-theme .ant-drawer-header {
+    background: #111827 !important;
+    border-bottom: 1px solid #1f2937 !important;
+}
+
+.dark-theme .ant-drawer-title {
+    color: white !important;
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.dark-theme .ant-btn-default {
+    background: #1f2937 !important;
+    border-color: #374151 !important;
+    color: #f3f4f6 !important;
+}
+
+.dark-theme .ant-btn-default:hover {
+    border-color: #60a5fa !important;
+    color: #60a5fa !important;
+}
+
+/* =========================================================
+   TABS
+========================================================= */
+
+.dark-theme .ant-tabs-tab {
+    color: #cbd5e1 !important;
+}
+
+.dark-theme .ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: #60a5fa !important;
+}
+
+.dark-theme .ant-tabs-ink-bar {
+    background: #60a5fa !important;
+}
+
+/* =========================================================
+   PAGINATION
+========================================================= */
+
+.dark-theme .ant-pagination-item {
+    background: #1f2937 !important;
+    border-color: #374151 !important;
+}
+
+.dark-theme .ant-pagination-item a {
+    color: white !important;
+}
+
+.dark-theme .ant-pagination-item-active {
+    border-color: #60a5fa !important;
+}
+
+.dark-theme .ant-pagination-item-active a {
+    color: #60a5fa !important;
+}
+
+/* =========================================================
+   CHECKBOX
+========================================================= */
+
+.dark-theme .ant-checkbox-inner {
+    background: #1f2937 !important;
+    border-color: #475569 !important;
+}
+
+/* =========================================================
+   TAG
+========================================================= */
+
+.dark-theme .ant-tag {
+    border: none !important;
+}
+
+/* =========================================================
+   DIVIDER
+========================================================= */
+
+.dark-theme .ant-divider {
+    border-color: #1f2937 !important;
+}
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.dark-theme .ant-empty-description {
+    color: #cbd5e1 !important;
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+.dark-theme ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+.dark-theme ::-webkit-scrollbar-track {
+    background: #0f172a;
+}
