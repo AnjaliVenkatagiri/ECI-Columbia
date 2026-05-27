@@ -3134,6 +3134,7 @@ const InputData: React.FC = () => {
   const [hasSearched, setHasSearched] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [isFrozen, setIsFrozen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading1, setLoading1] = useState<boolean>(false);
   const [fileUploadDrawerOpen, setFileUploadDrawerOpen] =
     useState<boolean>(false);
@@ -3347,21 +3348,22 @@ const InputData: React.FC = () => {
   /* ─────────────── check box selection ─────────────── */
   const handleHeaderCheckboxSelection = (checked: boolean) => {
     if (checked) {
-      let vis: RowData[] = [];
-      if (tabName === 'COMPLETED')
-        vis = mainData.filter((r) => r.status === 'COMPLETED');
-      else if (tabName === 'OPEN')
-        vis = mainData.filter((r) => r.status === 'OPEN');
-      else if (tabName === 'FAILED')
-        vis = mainData.filter((r) => r.status === 'FAILED');
-      else vis = mainData;
-      setSelectedRows(vis.map((r) => r.id));
-      setDisable(false);
+      // let vis: RowData[] = [];
+      // if (tabName === 'COMPLETED')
+      //   vis = mainData.filter((r) => r.status === 'COMPLETED');
+      // else if (tabName === 'OPEN')
+      //   vis = mainData.filter((r) => r.status === 'OPEN');
+      // else if (tabName === 'FAILED')
+      //   vis = mainData.filter((r) => r.status === 'FAILED');
+      // else vis = mainData;
+      setSelectedRows(filteredRows.map((r: any) => r.id));
+      setDisable(filteredRows.length === 0);
     } else {
       setSelectedRows([]);
       setDisable(true);
     }
   };
+
 
   /* ─────────────── Bot / approve / download ─────────────── */
   const handleRunBot = async () => {
@@ -3527,22 +3529,99 @@ const InputData: React.FC = () => {
     }
   };
 
+  // const handleFileUpload = async () => {
+  //   if (!selectedFile) {
+  //     message.error('Please select a file');
+  //     return;
+  //   }
+  //   const fd = new FormData();
+  //   fd.append('file', selectedFile);
+  //   try {
+  //     setFileUploading(true);
+  //     const res = await service.saveExcelValuesToInput(fd);
+  //     setFileUploading(false);
+  //     if (res.status) {
+  //       message.success('File uploaded successfully');
+  //       setFileUploadDrawerOpen(false);
+  //       getData();
+  //     } else
+  //       message.error({
+  //         content: (
+  //           <div style={{ whiteSpace: 'pre-line' }}>
+  //             {res.internalMessage || 'File upload failed'}
+  //           </div>
+  //         ),
+  //         duration: 5,
+  //       });
+  //   } catch {
+  //     setFileUploading(false);
+  //     message.error('An error occurred');
+  //   }
+  // };
   const handleFileUpload = async () => {
     if (!selectedFile) {
       message.error('Please select a file');
       return;
     }
+
     const fd = new FormData();
     fd.append('file', selectedFile);
+
     try {
       setFileUploading(true);
+
       const res = await service.saveExcelValuesToInput(fd);
+
       setFileUploading(false);
+
+      // ======================================================
+      // SUCCESS RESPONSE
+      // ======================================================
+
       if (res.status) {
-        message.success('File uploaded successfully');
+
+        // ✅ If duplicate records exist
+        if (
+          res.internalMessage &&
+          res.internalMessage.includes('already exists')
+        ) {
+          notification.warning({
+            message: 'Duplicate Records Found',
+            description: (
+              <div
+                style={{
+                  whiteSpace: 'pre-line',
+                  maxHeight: 300,
+                  overflowY: 'auto',
+                  paddingRight: 6,
+                }}
+              >
+                {res.internalMessage}
+              </div>
+            ),
+            duration: 8,
+            placement: 'topRight',
+          });
+        } else {
+
+          // ✅ Normal success message
+          message.success(
+            res.internalMessage || 'File uploaded successfully'
+          );
+        }
+
         setFileUploadDrawerOpen(false);
+
+        setSelectedFile(null);
+
         getData();
-      } else
+      }
+
+      // ======================================================
+      // FAILED RESPONSE
+      // ======================================================
+
+      else {
         message.error({
           content: (
             <div style={{ whiteSpace: 'pre-line' }}>
@@ -3551,12 +3630,17 @@ const InputData: React.FC = () => {
           ),
           duration: 5,
         });
-    } catch {
+      }
+
+    } catch (err) {
+
+      console.error(err);
+
       setFileUploading(false);
-      message.error('An error occurred');
+
+      message.error('An error occurred while uploading the file');
     }
   };
-
   /* ─────────────── Tab change ─────────────── */
   const handleChange = (key: string) => {
     setValue(key as StatusEnum);
@@ -3779,18 +3863,29 @@ const InputData: React.FC = () => {
         <Checkbox
           checked={selectedRows.includes(record.id)}
           onChange={() => handleRowSelection(record.id)}
-          // disabled={record.freeze_status === 'FREEZE'}
+        // disabled={record.freeze_status === 'FREEZE'}
         />
       ),
     },
+    // {
+    //   title: '#Slno',
+    //   dataIndex: 'sNo',
+    //   key: 'sNo',
+    //   width: 55,
+    //   fixed: 'left',
+    //   render: (v: number) => (
+    //     <Text style={{ color: '#8c8c8c', fontSize: 12 }}>{v}</Text>
+    //   ),
+    // },
     {
       title: '#Slno',
-      dataIndex: 'sNo',
       key: 'sNo',
       width: 55,
       fixed: 'left',
-      render: (v: number) => (
-        <Text style={{ color: '#8c8c8c', fontSize: 12 }}>{v}</Text>
+      render: (_: any, __: any, index: number) => (
+        <Text style={{ color: '#8c8c8c', fontSize: 12 }}>
+          {(currentPage - 1) * pageSize + index + 1}
+        </Text>
       ),
     },
     // {
@@ -4211,6 +4306,8 @@ const InputData: React.FC = () => {
                       <Badge
                         count={tab.count}
                         showZero
+                        overflowCount={999999}
+
                         style={{
                           backgroundColor:
                             value === tab.key ? cfg.dot : '#e5e7eb',
@@ -4253,14 +4350,16 @@ const InputData: React.FC = () => {
                   >
                     Download
                   </Button>
-                  <Button
-                    danger
-                    icon={<DeleteOutlined />}
-                    onClick={DeleteData}
-                    style={{ borderRadius: 8, fontWeight: 600 }}
-                  >
-                    Delete
-                  </Button>
+                  {/* 
+                    <Button
+                      danger
+                      icon={<DeleteOutlined />}
+                      onClick={DeleteData}
+                      style={{ borderRadius: 8, fontWeight: 600 }}
+                    >
+                      Delete
+                    </Button> 
+                    */}
                 </>
               )}
 
@@ -4549,7 +4648,7 @@ const InputData: React.FC = () => {
               rowKey="id"
               scroll={{ x: 'max-content' }}
               pagination={{
-                current: page,
+                current: currentPage,
                 pageSize,
                 onChange: (p, ps) => {
                   setPage(p);
