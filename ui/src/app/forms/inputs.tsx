@@ -3347,16 +3347,17 @@ const InputData: React.FC = () => {
   /* ─────────────── check box selection ─────────────── */
   const handleHeaderCheckboxSelection = (checked: boolean) => {
     if (checked) {
-      let vis: RowData[] = [];
-      if (tabName === 'COMPLETED')
-        vis = mainData.filter((r) => r.status === 'COMPLETED');
-      else if (tabName === 'OPEN')
-        vis = mainData.filter((r) => r.status === 'OPEN');
-      else if (tabName === 'FAILED')
-        vis = mainData.filter((r) => r.status === 'FAILED');
-      else vis = mainData;
-      setSelectedRows(vis.map((r) => r.id));
-      setDisable(false);
+      // let vis: RowData[] = [];
+      // if (tabName === 'COMPLETED')
+      //   vis = mainData.filter((r) => r.status === 'COMPLETED');
+      // else if (tabName === 'OPEN')
+      //   vis = mainData.filter((r) => r.status === 'OPEN');
+      // else if (tabName === 'FAILED')
+      //   vis = mainData.filter((r) => r.status === 'FAILED');
+      // else vis = mainData;
+      const visibleIds = filteredRows.map((r) => r.id);
+    setSelectedRows(visibleIds);
+    setDisable(visibleIds.length === 0);
     } else {
       setSelectedRows([]);
       setDisable(true);
@@ -3421,8 +3422,11 @@ const InputData: React.FC = () => {
   const downloadFiles = async () => {
     setLoading1(true);
     await new Promise((r) => setTimeout(r, 2000));
-    const ids = selectedRows;
-    if (!ids.length) {
+const filteredIds = filteredRows.map((r) => r.id);
+
+const ids = selectedRows.filter((id) =>
+  filteredIds.includes(id)
+);    if (!ids.length) {
       setDisable(false);
       setLoading1(false);
       return;
@@ -3706,10 +3710,19 @@ const InputData: React.FC = () => {
 
   /* ─────────────── Row selection state ─────────────── */
   const currentTabRows = filteredRows;
-  const allSelected =
-    currentTabRows.length > 0 && selectedRows.length === currentTabRows.length;
-  const someSelected =
-    selectedRows.length > 0 && selectedRows.length < currentTabRows.length;
+  // const allSelected =
+  //   currentTabRows.length > 0 && selectedRows.length === currentTabRows.length;
+  // const someSelected =
+  //   selectedRows.length > 0 && selectedRows.length < currentTabRows.length;
+
+  const currentIds = currentTabRows.map((r) => r.id);
+
+const allSelected =
+  currentIds.length > 0 &&
+  currentIds.every((id) => selectedRows.includes(id));
+
+const someSelected =
+  currentIds.some((id) => selectedRows.includes(id)) && !allSelected;
 
   /* ══════════════════════════════════════════════════════════════════════
      Columns
