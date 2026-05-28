@@ -3532,22 +3532,99 @@ const InputData: React.FC = () => {
     }
   };
 
+  // const handleFileUpload = async () => {
+  //   if (!selectedFile) {
+  //     message.error('Please select a file');
+  //     return;
+  //   }
+  //   const fd = new FormData();
+  //   fd.append('file', selectedFile);
+  //   try {
+  //     setFileUploading(true);
+  //     const res = await service.saveExcelValuesToInput(fd);
+  //     setFileUploading(false);
+  //     if (res.status) {
+  //       message.success('File uploaded successfully');
+  //       setFileUploadDrawerOpen(false);
+  //       getData();
+  //     } else
+  //       message.error({
+  //         content: (
+  //           <div style={{ whiteSpace: 'pre-line' }}>
+  //             {res.internalMessage || 'File upload failed'}
+  //           </div>
+  //         ),
+  //         duration: 5,
+  //       });
+  //   } catch {
+  //     setFileUploading(false);
+  //     message.error('An error occurred');
+  //   }
+  // };
   const handleFileUpload = async () => {
     if (!selectedFile) {
       message.error('Please select a file');
       return;
     }
+
     const fd = new FormData();
     fd.append('file', selectedFile);
+
     try {
       setFileUploading(true);
+
       const res = await service.saveExcelValuesToInput(fd);
+
       setFileUploading(false);
+
+      // ======================================================
+      // SUCCESS RESPONSE
+      // ======================================================
+
       if (res.status) {
-        message.success('File uploaded successfully');
+
+        // ✅ If duplicate records exist
+        if (
+          res.internalMessage &&
+          res.internalMessage.includes('already exists')
+        ) {
+          notification.warning({
+            message: 'Duplicate Records Found',
+            description: (
+              <div
+                style={{
+                  whiteSpace: 'pre-line',
+                  maxHeight: 300,
+                  overflowY: 'auto',
+                  paddingRight: 6,
+                }}
+              >
+                {res.internalMessage}
+              </div>
+            ),
+            duration: 8,
+            placement: 'topRight',
+          });
+        } else {
+
+          // ✅ Normal success message
+          message.success(
+            res.internalMessage || 'File uploaded successfully'
+          );
+        }
+
         setFileUploadDrawerOpen(false);
+
+        setSelectedFile(null);
+
         getData();
-      } else
+      }
+
+      // ======================================================
+      // FAILED RESPONSE
+      // ======================================================
+
+      else {
         message.error({
           content: (
             <div style={{ whiteSpace: 'pre-line' }}>
@@ -3556,9 +3633,15 @@ const InputData: React.FC = () => {
           ),
           duration: 5,
         });
-    } catch {
+      }
+
+    } catch (err) {
+
+      console.error(err);
+
       setFileUploading(false);
-      message.error('An error occurred');
+
+      message.error('An error occurred while uploading the file');
     }
   };
 
@@ -4279,6 +4362,7 @@ const InputData: React.FC = () => {
                   >
                     Download
                   </Button>
+                  {/* 
                   <Button
                     danger
                     icon={<DeleteOutlined />}
@@ -4286,7 +4370,8 @@ const InputData: React.FC = () => {
                     style={{ borderRadius: 8, fontWeight: 600 }}
                   >
                     Delete
-                  </Button>
+                  </Button> 
+                  */}
                 </>
               )}
 
