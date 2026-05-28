@@ -200,12 +200,21 @@ export class columbiaService {
       }
 
       // Update records
+      // records.forEach((record) => {
+      //   record.remarks = ''; // or ''
+      //   record.status = StatusEnum.OPEN;
+      // });
+      // console.log('Before Save =>', records);
+
       records.forEach((record) => {
-        record.remarks = ''; // or ''
+        const remark = record.remarks?.trim().toLowerCase();
+
+        if (remark !== 'price mismatch - validated') {
+          record.remarks = '';
+        }
+
         record.status = StatusEnum.OPEN;
       });
-      console.log('Before Save =>', records);
-
 
       // Save all at once
       await this.inputRepo.save(records);
