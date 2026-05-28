@@ -3802,9 +3802,11 @@ const someSelected =
       key: 'sNo',
       width: 55,
       fixed: 'left',
-      render: (v: number) => (
-        <Text style={{ color: '#8c8c8c', fontSize: 12 }}>{v}</Text>
-      ),
+       render: (_: any, __: any, index: number) => (
+    <Text style={{ color: '#8c8c8c', fontSize: 12 }}>
+      {(page - 1) * pageSize + index + 1}
+    </Text>
+  ),
     },
     // {
     //   title: 'CI Number',
