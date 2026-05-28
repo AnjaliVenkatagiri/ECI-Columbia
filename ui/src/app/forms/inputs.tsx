@@ -3130,6 +3130,7 @@ const InputData: React.FC = () => {
   const [value, setValue] = useState<StatusEnum>(StatusEnum.OPEN);
   const [tabName, setTabName] = useState<string>('OPEN');
   const [ciSearchInput, setCiSearchInput] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [searchedCiNumbers, setSearchedCiNumbers] = useState<string[]>([]);
   const [hasSearched, setHasSearched] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
@@ -3356,8 +3357,8 @@ const InputData: React.FC = () => {
       //   vis = mainData.filter((r) => r.status === 'FAILED');
       // else vis = mainData;
       const visibleIds = filteredRows.map((r) => r.id);
-    setSelectedRows(visibleIds);
-    setDisable(visibleIds.length === 0);
+      setSelectedRows(visibleIds);
+      setDisable(visibleIds.length === 0);
     } else {
       setSelectedRows([]);
       setDisable(true);
@@ -3422,11 +3423,11 @@ const InputData: React.FC = () => {
   const downloadFiles = async () => {
     setLoading1(true);
     await new Promise((r) => setTimeout(r, 2000));
-const filteredIds = filteredRows.map((r) => r.id);
+    const filteredIds = filteredRows.map((r) => r.id);
 
-const ids = selectedRows.filter((id) =>
-  filteredIds.includes(id)
-);    if (!ids.length) {
+    const ids = selectedRows.filter((id) =>
+      filteredIds.includes(id)
+    ); if (!ids.length) {
       setDisable(false);
       setLoading1(false);
       return;
@@ -3717,12 +3718,12 @@ const ids = selectedRows.filter((id) =>
 
   const currentIds = currentTabRows.map((r) => r.id);
 
-const allSelected =
-  currentIds.length > 0 &&
-  currentIds.every((id) => selectedRows.includes(id));
+  const allSelected =
+    currentIds.length > 0 &&
+    currentIds.every((id) => selectedRows.includes(id));
 
-const someSelected =
-  currentIds.some((id) => selectedRows.includes(id)) && !allSelected;
+  const someSelected =
+    currentIds.some((id) => selectedRows.includes(id)) && !allSelected;
 
   /* ══════════════════════════════════════════════════════════════════════
      Columns
@@ -3792,18 +3793,29 @@ const someSelected =
         <Checkbox
           checked={selectedRows.includes(record.id)}
           onChange={() => handleRowSelection(record.id)}
-          // disabled={record.freeze_status === 'FREEZE'}
+        // disabled={record.freeze_status === 'FREEZE'}
         />
       ),
     },
+    // {
+    //   title: '#Slno',
+    //   dataIndex: 'sNo',
+    //   key: 'sNo',
+    //   width: 55,
+    //   fixed: 'left',
+    //   render: (v: number) => (
+    //     <Text style={{ color: '#8c8c8c', fontSize: 12 }}>{v}</Text>
+    //   ),
+    // },
     {
       title: '#Slno',
-      dataIndex: 'sNo',
       key: 'sNo',
       width: 55,
       fixed: 'left',
-      render: (v: number) => (
-        <Text style={{ color: '#8c8c8c', fontSize: 12 }}>{v}</Text>
+      render: (_: any, __: any, index: number) => (
+        <Text style={{ color: '#8c8c8c', fontSize: 12 }}>
+          {(currentPage - 1) * pageSize + index + 1}
+        </Text>
       ),
     },
     // {
@@ -4224,6 +4236,7 @@ const someSelected =
                       <Badge
                         count={tab.count}
                         showZero
+                        overflowCount={999999}
                         style={{
                           backgroundColor:
                             value === tab.key ? cfg.dot : '#e5e7eb',
@@ -4562,7 +4575,7 @@ const someSelected =
               rowKey="id"
               scroll={{ x: 'max-content' }}
               pagination={{
-                current: page,
+                current: currentPage,
                 pageSize,
                 onChange: (p, ps) => {
                   setPage(p);
